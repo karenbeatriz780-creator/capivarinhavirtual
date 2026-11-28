@@ -7828,9 +7828,7 @@ function ipTextos(){ document.querySelectorAll('#ouvirPagar').forEach(function(b
   var w=el('wzNext'); if(w&&w.textContent==='Pagar e gerar o link') w.textContent='Pagar (Pix ou cartão)'; }
 function htmlAvisoZapPix(payload){
   var z=W && (W.musicaWhatsapp||'').replace(/\D/g,'').length>=10 ? fmtTelBR(W.musicaWhatsapp) : '';
-  var ajuda='<small>Não chegou ou a página fechou? <a href="https://wa.me/'+CONFIG.whatsapp+'?text='+encodeURIComponent('Oi! Já paguei meu pedido')+'" target="_blank" rel="noopener">Mande "oi" no nosso WhatsApp</a> ou entre em <a href="#/meus">Meus pedidos</a> com o seu número. Problema com o pedido? Resolvemos ou devolvemos seu dinheiro em até 24 h.</small>';
-  if(pixEhManual(payload)) return '<div class="pxc-zapav">📲 <b>Pode ir ao app do banco tranquilo.</b> Depois de pagar, volte e toque em <b>Já paguei</b>'+(z?' — sua música também é enviada para o WhatsApp <b>'+esc(z)+'</b>':'')+'.'+ajuda+'</div>';
-  return '<div class="pxc-zapav">📲 <b>Pode ir ao app do banco tranquilo.</b> Assim que o pagamento for confirmado, sua música é <b>enviada automaticamente'+(z?' para o WhatsApp '+esc(z):' para o seu WhatsApp')+'</b>, mesmo se esta página fechar.'+ajuda+'</div>';
+  return '<div class="pxc-zapav">📲 Após o pagamento, seu pedido fica disponível <b>aqui</b>, em <b>Meus pedidos</b> no site, e também é <b>enviado automaticamente para o seu WhatsApp'+(z?' '+esc(z):'')+'</b>.</div>';
 }
 function htmlPixLimpo(payload, valor, teste, info){
   info=info||{titulo:'Música Personalizada', itens:['Liberada assim que o Pix cair']};
