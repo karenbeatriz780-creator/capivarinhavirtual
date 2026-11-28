@@ -1,8 +1,8 @@
 import { getStore } from '@netlify/blobs';
-import { enviarTexto, marcarConversa, entregarMusica, entregarAudiosPagos, chaveNum, registrar, SITE, entregarPedidoPagoZap } from './_zap.mjs';
+import { enviarTexto, marcarConversa, entregarMusica, entregarAudiosPagos, chaveNum, registrar, SITE, entregarPedidoPagoZap, linkPedido } from './_zap.mjs';
 import { tratarBot, boasVindas, linkDaPessoa, msgSemPix } from './_bot.mjs';
 import { entregarPreviaLivro, reservar } from './_livros.mjs';
-import { analisarComprovante } from './_comprovante.mjs';
+import { analisarComprovante, acharPedidoPeloComprovante } from './_comprovante.mjs';
 import { idsDoTel, lerIndice } from './_indice.mjs';
 
 // 🧾 cliente mandou FOTO/print no WhatsApp e tem pedido no Pix manual esperando → confere o comprovante
@@ -40,8 +40,9 @@ const BOAS_VINDAS =
   'Como podemos ajudar?\n\n' +
   '🎶 *Já comprou sua música?*\nAcesse agora:\n' + SITE + '/#/meus\n\n' +
   'Basta informar o número do WhatsApp utilizado na compra.\n\n' +
+  '🧾 *Fez o pedido com outro número?*\nMande aqui o *comprovante do Pix* que eu acho o seu pedido na hora.\n\n' +
   '🎤 *Quer criar uma música personalizada?*\nAcesse:\n' + SITE + '/#/criar/musica\n\n' +
-  '💬 *Precisa de atendimento?*\nEnvie sua dúvida por aqui que nossa equipe responderá assim que possível.\n\n' +
+  '💬 *Precisa de atendimento?*\nEscreva *atendente* que uma pessoa da nossa equipe responde por aqui.\n\n' +
   'A Capivarinha Love agradece seu contato! 💗';
 
 export async function processar(corpo) {
@@ -138,7 +139,34 @@ export async function processar(corpo) {
               if (ehDoc && !(await loja.get('pagoaud_' + chaveNum(msg.from), { type: 'json' }).catch(() => null))) {
                 const ent = await idsDoTel(msg.from, await lerIndice()).catch(() => null);
                 const gs = (await Promise.all([...new Set((ent && ent.p) || [])].slice(-20).map((x) => getStore('presentes').get(x, { type: 'json' }).catch(() => null)))).filter((x) => x && Date.now() - (x.criadoEm || 0) < 72 * 3600e3);
-                if (!gs.some((x) => x.pago)) { await enviarTexto(msg.from, msgSemPix(await linkDaPessoa(msg.from))); continue; }
+                if (!gs.some((x) => x.pago)) {
+                  // 28/11 (plano MED): pedido feito com OUTRO número (ou número digitado errado) → acha pelo comprovante
+                  const mt2 = String((msg.document && msg.document.mime_type) || 'image/jpeg');
+                  await enviarTexto(msg.from, '🧾 Recebi! Vou procurar o seu pedido por este comprovante, um instante…');
+                  let achou = null;
+                  try {
+                    const md2 = await baixarMidia((msg.image || msg.document).id);
+                    const r2 = await acharPedidoPeloComprovante(md2.buf, md2.mime || mt2);
+                    if (r2 && r2.g) {
+                      let g2 = r2.g;
+                      if (!g2.pago && g2.pagamento && g2.pagamento.provedor === 'manual') {
+                        const ra = await analisarComprovante(g2.id, md2.buf, md2.mime || mt2, 'whatsapp-outro-numero', msg.from);
+                        g2 = (await getStore('presentes').get(g2.id, { type: 'json' }).catch(() => null)) || g2;
+                        if (!g2.pago && ra.status === 'conferir') achou = 'conferir';
+                      }
+                      if (g2.pago) {
+                        achou = 'ok';
+                        await enviarTexto(msg.from, '✅ *Achei o seu pedido pelo comprovante!*' + (g2.musicaParaNome ? ' Música pra *' + g2.musicaParaNome + '*.' : '') + '\n\nAqui estão suas músicas, completas:\n' + linkPedido(g2) + '\n\n⚠️ Baixe suas músicas no celular 💗');
+                        await registrar('comprovante_outro_numero', { para: String(msg.from), pedido: g2.id, como: r2.como, numeroDoPedido: g2.musicaWhatsapp || g2.whatsapp || '' });
+                        await entregarPedidoPagoZap(g2).catch(() => {});
+                      }
+                    }
+                  } catch (e) { console.error('comprovante outro número:', e && e.message); }
+                  if (achou === 'conferir') await enviarTexto(msg.from, '⏳ Achei o pedido e estou conferindo o comprovante. Assim que confirmar, mando suas músicas aqui. Não precisa pagar de novo 💗');
+                  else if (!achou) await enviarTexto(msg.from, msgSemPix(await linkDaPessoa(msg.from)) + '\n\n💬 Se preferir, escreva *atendente* que uma pessoa da nossa equipe resolve pra você.');
+                  await loja.setJSON('bv_' + String(msg.from).replace(/\D/g, ''), { em: Date.now() }).catch(() => {});
+                  continue;
+                }
               }
             }
           } catch (e) { console.error('comprovante whatsapp:', e && e.message); }

@@ -827,6 +827,17 @@ textarea.inp{resize:vertical;min-height:7rem;line-height:1.6;}
 .lw-in{animation:lwIn .35s ease both}@keyframes lwIn{from{opacity:.25;transform:translateY(4px)}to{opacity:1;transform:none}}
 .mc-bar i{transition:width .35s linear}.mc-fase{transition:opacity .25s}
 .mv-cta{margin:1rem 0 .4rem;text-align:center}.mv-fim{background:#fff6d6;border:1px solid #f1d27a;color:#6b4e00;border-radius:12px;padding:.6rem .8rem;font-size:.88rem;font-weight:700;margin-bottom:.6rem}.mv-cta-b{display:block;width:100%;border:0;border-radius:16px;padding:1rem;font-size:1.02rem;font-weight:900;color:#fff;background:linear-gradient(90deg,#E91E63,#ff5c8a);box-shadow:0 10px 24px rgba(233,30,99,.35);cursor:pointer;font-family:inherit}.mv-cta-b.pulsa{animation:mvPulsa 1.2s ease-in-out 4}@keyframes mvPulsa{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}.mv-cta-s{font-size:.75rem;color:var(--muted,#8a7380);margin-top:.35rem}.wz-rapido{display:inline-block;margin:.1rem 0 .7rem;padding:.35rem .7rem;border-radius:999px;background:#fff0f6;color:#a0144a;font-size:.8rem;font-weight:700}.sem-nome{display:block;margin:.8rem auto 0;background:none;border:1.5px dashed #d9b8c7;border-radius:12px;padding:.6rem .9rem;color:#7a5a68;font-weight:700;font-size:.85rem;cursor:pointer;font-family:inherit}
+.zc-num{font-size:1.55rem;font-weight:800;letter-spacing:.02em;text-align:center;margin:.6rem 0 .2rem;color:#1f1a24}
+.zc-sub{font-size:.85rem;text-align:center;color:#6b5560;line-height:1.45}
+.zc-bts{display:flex;flex-direction:column;gap:.5rem;margin-top:1rem}
+.zc-corr{background:none;border:0;color:#b02a5b;font-weight:700;text-decoration:underline;padding:.4rem;cursor:pointer;font-size:.92rem}
+.pxc-zapav{margin:.7rem 0 .3rem;padding:.7rem .8rem;border-radius:12px;background:#eefaf3;border:1px solid #bfe8cf;color:#14532d;font-size:.86rem;line-height:1.45}
+.pxc-zapav small{display:block;margin-top:.35rem;color:#2f6b47;font-size:.78rem}
+.pxc-zapav a{color:#14532d;font-weight:700}
+.ajuda-fab{position:fixed;right:12px;bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:80;display:flex;align-items:center;gap:.35rem;background:#25D366;color:#fff;font-weight:800;font-size:.86rem;text-decoration:none;padding:.6rem .85rem;border-radius:999px;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.ajuda-fab svg{width:18px;height:18px;fill:#fff}
+.ajuda-fab[hidden]{display:none}
+.rb-wrap h2{font-family:inherit;font-weight:800;font-size:1.15rem;margin:1.2rem 0 .4rem}.rb-wrap p,.rb-wrap li{font-size:.93rem;line-height:1.55;color:#3d3038}.rb-wrap li{margin:.35rem 0}
 .pxc-volte{margin:.6rem 0 .2rem;padding:.55rem .7rem;border-radius:12px;background:#eefaf3;color:#14532d;font-size:.82rem}
 .mh-ditar2{display:flex;align-items:center;justify-content:center;gap:.4rem;width:100%;padding:.85rem;border-radius:14px;border:0;background:linear-gradient(90deg,#E91E63,#ff5c8a);color:#fff;font-weight:800;font-size:.95rem;box-shadow:0 8px 20px rgba(233,30,99,.25);cursor:pointer;font-family:inherit}details.sug-musica>summary{cursor:pointer;list-style:none}details.sug-musica>summary::-webkit-details-marker{display:none}
 .mv-34b{display:flex;align-items:center;gap:.75rem;width:100%;margin-top:.7rem;padding:.85rem .9rem;border-radius:18px;border:2px solid transparent;background:linear-gradient(#fff,#fff) padding-box,linear-gradient(90deg,#E91E63,#f5c542) border-box;text-align:left;cursor:pointer;font-family:inherit;box-shadow:0 6px 18px rgba(233,30,99,.12)}.mv-34-ic{flex:0 0 42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.25rem;background:linear-gradient(135deg,#ffe3ee,#fff3cf)}.mv-34-tx{flex:1;min-width:0}.mv-34-tx b{display:flex;align-items:center;justify-content:space-between;gap:.5rem;font-size:1rem;color:#2A0F1E;white-space:nowrap}.mv-34-tx small{display:block;font-size:.78rem;color:#7a5a68;margin-top:2px;line-height:1.3}.mv-34-go{flex:0 0 auto;margin-left:auto;font-size:.8rem;font-weight:900;color:#fff;background:#E91E63;border-radius:999px;padding:.45rem .7rem;white-space:nowrap}
@@ -4587,6 +4598,7 @@ function navegar(){
   if(r.nome==='bonus' && r.arg){ telaBonus(r.arg); return; }
   if(r.nome==='liberadas' && r.arg){ telaLiberadas(r.arg); return; }
   if(r.nome==='meus'){ telaMeus(); return; }
+  if(r.nome==='reembolso'){ telaReembolso(); return; }
   if(r.nome==='avaliar' && r.arg){ telaAvaliar(r.arg); return; }
   if(r.nome==='ouvir' && r.arg){ if(W && !W.pago && W.musicaPreviewId && r.arg==='t.'+W.musicaPreviewId){ wStep=Math.max(0,passos().indexOf('musicaFinal')); telaWizard(W.produto||'musica'); return; } telaOuvir(r.arg); return; }
   if(r.nome==='oferta' && r.arg){ telaOferta(r.arg); return; }
@@ -4603,6 +4615,17 @@ function navegar(){
   telaHome();
 }
 window.addEventListener('hashchange', navegar);
+/* 28/11 (plano MED): botão fixo de ajuda no WhatsApp em todas as telas (menos painel/telão/página do presente aberta pelo presenteado) */
+(function(){
+  var a=document.createElement('a'); a.className='ajuda-fab'; a.id='ajudaFab'; a.target='_blank'; a.rel='noopener';
+  a.href='https://wa.me/'+CONFIG.whatsapp+'?text='+encodeURIComponent('Oi! Preciso de ajuda com meu pedido');
+  a.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.2 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.7-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.4Z"/></svg>Ajuda';
+  a.onclick=function(){ try{ gaEvento('ajuda_fab',{tela:(location.hash||'#/').slice(0,30)}); }catch(e){} };
+  function ver(){ var h=location.hash||''; a.hidden=/^#\/(painel-capivarinha|tela-aovivo|exemplo|sou-eu)/.test(h) || (/^#\/p\/[^/]+\/?$/.test(h)); }
+  function por(){ if(document.body && !el('ajudaFab')) document.body.appendChild(a); ver(); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',por); else por();
+  window.addEventListener('hashchange',ver);
+})();
 
 /* =========================================================
    TELA 1 — LANDING
@@ -4849,7 +4872,7 @@ function telaHome(){
       '<div><a class="logo" href="#/"><img src="'+MASCOTE+'" alt="" style="width:38px"><span class="wm" style="font-size:1.2rem">Capivarinha <i>Love</i></span></a>'+
         '<p>Músicas personalizadas feitas pra emocionar, com o nome e a história de quem você ama.</p></div>'+
       '<div><h4>Música</h4><a href="#pacotes">Preço</a><a href="#comofunciona">Como funciona</a><a href="#/meus">Meus presentes</a><a href="#/criar/musica">Criar música</a></div>'+
-      '<div><h4>Ajuda</h4><a href="https://wa.me/'+CONFIG.whatsapp+'" target="_blank" rel="noopener">Falar no WhatsApp</a><a href="mailto:'+CONFIG.email+'">'+CONFIG.email+'</a><a href="#depoimentos">Depoimentos</a></div>'+
+      '<div><h4>Ajuda</h4><a href="https://wa.me/'+CONFIG.whatsapp+'" target="_blank" rel="noopener">Falar no WhatsApp</a><a href="mailto:'+CONFIG.email+'">'+CONFIG.email+'</a><a href="#/reembolso">Reembolso e suporte</a><a href="#depoimentos">Depoimentos</a></div>'+
     '</div>'+
     '<div class="ft-bot"><span>© '+new Date().getFullYear()+' '+CONFIG.marca+'. Feito com carinho no Brasil.</span>'+
       '<span>Pagamento único via Pix ou cartão • Sem assinatura</span></div>'+
@@ -7643,7 +7666,39 @@ function verExemploExtra(k){
   v.querySelector('.xp-x').onclick=fechar;
   document.body.appendChild(v);
 }
+/* 28/11 (plano MED): antes de gerar o Pix, o cliente confere o WhatsApp em destaque — é pra ele que a música vai */
+function fmtTelBR(t){ var d=String(t||'').replace(/\D/g,''); if(d.length>11 && d.indexOf('55')===0) d=d.slice(2);
+  if(d.length===11) return '('+d.slice(0,2)+') '+d.slice(2,7)+'-'+d.slice(7); if(d.length===10) return '('+d.slice(0,2)+') '+d.slice(2,6)+'-'+d.slice(6); return t||''; }
+function telValidoBR(t){ var d=String(t||'').replace(/\D/g,''); if(d.length>11 && d.indexOf('55')===0) d=d.slice(2);
+  if(d.length<10||d.length>11) return false; if(+d.slice(0,2)<11||d.charAt(0)==='0') return false; if(d.length===11 && d.charAt(2)!=='9') return false; return true; }
+function confirmarZapAntesPix(seguir){
+  var d=(W.musicaWhatsapp||'').replace(/\D/g,'');
+  if(W._zapConf && W._zapConf===d){ seguir(); return; }
+  var box=document.createElement('div'); box.className='upsell-fundo'; box.id='zcFundo';
+  function tela(editando, erro, digitado){
+    box.innerHTML='<div class="upsell-card zap-card">'+
+      '<div class="upsell-top">📲<h3>Confira seu WhatsApp</h3>'+
+      '<p>Assim que o pagamento for confirmado, sua música é <b>enviada automaticamente</b> para este número:</p></div>'+
+      (editando
+        ? '<input class="inp" id="zcInp" inputmode="tel" autocomplete="tel" placeholder="(00) 00000-0000" value="'+esc(digitado!=null?digitado:fmtTelBR(W.musicaWhatsapp))+'"><div class="zap-err" id="zcErr">'+(erro||'')+'</div>'+
+          '<div class="zc-bts"><button type="button" class="btn btn-primary btn-block" id="zcSalvar">Salvar e continuar</button></div>'
+        : '<div class="zc-num">'+esc(fmtTelBR(W.musicaWhatsapp))+'</div><div class="zc-sub">Confira os números com calma. Se estiver errado, você não recebe no WhatsApp.</div>'+
+          '<div class="zc-bts"><button type="button" class="btn btn-primary btn-block" id="zcOk">✅ Está certo, continuar</button>'+
+          '<button type="button" class="zc-corr" id="zcCorr">✏️ Corrigir número</button></div>')+
+    '</div>';
+    if(editando){ var i=el('zcInp'); setTimeout(function(){ if(i) i.focus(); },200);
+      var salvar=function(){ var v=i.value; if(!telValidoBR(v)){ tela(true,'Confira o número: DDD + 9 dígitos do celular.',v); return; } W.musicaWhatsapp=fmtTelBR(v); tela(false); };
+      el('zcSalvar').onclick=salvar; i.onkeydown=function(e){ if(e.key==='Enter') salvar(); };
+    } else {
+      el('zcOk').onclick=function(){ W._zapConf=(W.musicaWhatsapp||'').replace(/\D/g,''); gaEvento('zap_confirmado',{}); box.remove(); seguir(); };
+      el('zcCorr').onclick=function(){ gaEvento('zap_corrigir',{}); tela(true); };
+    }
+  }
+  document.body.appendChild(box);
+  if(!telValidoBR(W.musicaWhatsapp)) tela(true,'Confira o número: DDD + 9 dígitos do celular.'); else tela(false);
+}
 function finalizarDeVerdade(){
+  if(W && !W.bonusDe && !W.dobroDe && W._zapConf!==(W.musicaWhatsapp||'').replace(/\D/g,'')){ confirmarZapAntesPix(finalizarDeVerdade); return; }
   gaEvento('begin_checkout',{produto:W.produto, duracao:W.duracao, valor:precoTotal(W)});
   if(W.produto==='musica') funilM('pagamento');
   fbEvento('InitiateCheckout',{value:precoTotal(W), currency:'BRL', content_name:W.produto, content_type:'product'});
@@ -7771,6 +7826,12 @@ function noPix(){ return IP_ON?' no Pix ou cartão':' no Pix'; }
 function ipTextos(){ document.querySelectorAll('#ouvirPagar').forEach(function(b){ b.textContent=b.textContent.replace(/ no Pix$/,' no Pix ou cartão'); });
   ['xpGo','xpGo2'].forEach(function(k){ var b=el(k); if(b) b.textContent=b.textContent.replace(/^(Concluir e g|G)erar Pix/,function(m,a){ return a==='G'?'Pagar (Pix ou cartão)':'Concluir e pagar'; }); });
   var w=el('wzNext'); if(w&&w.textContent==='Pagar e gerar o link') w.textContent='Pagar (Pix ou cartão)'; }
+function htmlAvisoZapPix(payload){
+  var z=W && (W.musicaWhatsapp||'').replace(/\D/g,'').length>=10 ? fmtTelBR(W.musicaWhatsapp) : '';
+  var ajuda='<small>Não chegou ou a página fechou? <a href="https://wa.me/'+CONFIG.whatsapp+'?text='+encodeURIComponent('Oi! Já paguei meu pedido')+'" target="_blank" rel="noopener">Mande "oi" no nosso WhatsApp</a> ou entre em <a href="#/meus">Meus pedidos</a> com o seu número. Problema com o pedido? Resolvemos ou devolvemos seu dinheiro em até 24 h.</small>';
+  if(pixEhManual(payload)) return '<div class="pxc-zapav">📲 <b>Pode ir ao app do banco tranquilo.</b> Depois de pagar, volte e toque em <b>Já paguei</b>'+(z?' — sua música também é enviada para o WhatsApp <b>'+esc(z)+'</b>':'')+'.'+ajuda+'</div>';
+  return '<div class="pxc-zapav">📲 <b>Pode ir ao app do banco tranquilo.</b> Assim que o pagamento for confirmado, sua música é <b>enviada automaticamente'+(z?' para o WhatsApp '+esc(z):' para o seu WhatsApp')+'</b>, mesmo se esta página fechar.'+ajuda+'</div>';
+}
 function htmlPixLimpo(payload, valor, teste, info){
   info=info||{titulo:'Música Personalizada', itens:['Liberada assim que o Pix cair']};
   var svg=''; try{ svg=QRCodeGen.toSVG(payload,{ec:'M',quiet:2}); }catch(e){}
@@ -7787,7 +7848,7 @@ function htmlPixLimpo(payload, valor, teste, info){
         '<div class="pxc-bts"><button type="button" class="pxc-copiar" id="pxCopiar">Copiar código Pix</button>'+
           '<button type="button" class="pxc-ja" id="pxJa">Já paguei</button></div>'+
         '<div class="pix-msg" id="pxMsg" hidden></div>'+
-        '<div class="pxc-volte">📲 Pagou no app do banco? <b>Volte para esta página</b> — sua música libera aqui mesmo.</div>'+
+        htmlAvisoZapPix(payload)+
         '<div class="pxc-lb">Código Pix Copia e Cola</div>'+
         '<textarea class="pxc-cod" id="pxTxt" readonly rows="6">'+esc(payload)+'</textarea>'+
         '<details class="pxc-qr"><summary>Ver QR Code para pagar em outro aparelho</summary>'+(svg?'<div class="qr">'+svg+'</div>':'')+'<p>Escaneie com o app do banco em outro celular.</p></details>'+
@@ -10962,6 +11023,22 @@ function desenharPainel(pedidos, visitas, musicas){
    TELA — MEUS PRESENTES
    ========================================================= */
 /* MEUS PRESENTES — entra com o WhatsApp da compra + um nome; aparece em qualquer navegador */
+/* 28/11 (plano MED): política de entrega, suporte e reembolso */
+function telaReembolso(){
+  var zap='https://wa.me/'+CONFIG.whatsapp+'?text='+encodeURIComponent('Oi! Preciso de ajuda com meu pedido');
+  el('app').innerHTML='<div class="wz-top"><a class="wz-back" href="#/">'+IC.back+'</a><div class="wz-track"><div class="wz-fill" style="width:100%"></div></div><span class="wz-count">Suporte</span></div>'+
+    '<div class="wz-wrap rb-wrap"><div class="wz-t">Entrega, suporte e reembolso</div>'+
+    '<h2>📲 Como você recebe</h2><ul>'+
+      '<li>Assim que o pagamento é confirmado, o seu pedido é liberado e o link é <b>enviado automaticamente para o WhatsApp</b> que você informou — mesmo se a página fechar.</li>'+
+      '<li>O pedido fica salvo no nosso sistema: em <a href="#/meus"><b>Meus pedidos</b></a> você encontra tudo informando <b>apenas o seu número de telefone</b>.</li></ul>'+
+    '<h2>💬 Não recebeu?</h2><ul>'+
+      '<li>Mande <b>"oi"</b> no nosso WhatsApp: o robô reconhece o seu número e envia a sua música na hora.</li>'+
+      '<li>Fez o pedido com outro número ou digitou errado? <b>Mande o comprovante do Pix</b> no WhatsApp que a gente acha o seu pedido.</li>'+
+      '<li>Prefere falar com uma pessoa? Escreva <b>"atendente"</b> no WhatsApp.</li></ul>'+
+    '<h2>💸 Reembolso</h2><p>Se tiver qualquer problema com o seu pedido, fale com a gente no WhatsApp: <b>resolvemos ou devolvemos o seu dinheiro em até 24 horas</b>, direto pelo Pix. Não precisa contestar no banco.</p>'+
+    '<a class="btn btn-primary btn-block" style="margin-top:1rem" href="'+zap+'" target="_blank" rel="noopener">Falar no WhatsApp</a></div>';
+  try{ window.scrollTo(0,0); }catch(e){}
+}
 function telaMeus(){
   var sess=null; try{ sess=JSON.parse(Store.get('cl_meus')||'null'); }catch(e){}
   el('app').innerHTML=
@@ -10980,6 +11057,7 @@ function meusLogin(msg, tel, nome){
       '<input class="inp" id="meusTel" type="tel" inputmode="tel" autocomplete="tel" placeholder="(00) 00000-0000" value="'+esc(tel||'')+'">'+
       (msg?'<div class="ms-erro">'+esc(msg)+'</div>':'')+
       '<button class="btn btn-primary btn-block" id="meusEntrar" type="submit" style="margin-top:1rem">Ver meus presentes</button>'+
+      '<div class="hint" style="margin-top:.7rem;line-height:1.45">Fez o pedido com outro número ou digitou errado? <a href="https://wa.me/'+CONFIG.whatsapp+'?text='+encodeURIComponent('Oi! Vou mandar o comprovante do meu pedido')+'" target="_blank" rel="noopener"><b>Mande o comprovante do Pix no nosso WhatsApp</b></a> que a gente acha o seu pedido na hora.</div>'+
     '</form>'+
     meusLocalHtml();
   ligarMeusLocal();

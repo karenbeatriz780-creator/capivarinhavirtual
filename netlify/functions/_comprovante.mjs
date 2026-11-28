@@ -181,3 +181,57 @@ export async function tentarComprovantesDeNovo() {
   }
   return out;
 }
+
+// 🔎 28/11 (plano MED): comprovante de quem fez o pedido com OUTRO número (ou digitou o número errado).
+// Acha o pedido pelo próprio comprovante: 1º pelo código E2E na Efí; 2º pelo valor + horário + recebedor
+// (só se existir UM pedido que bate). Devolve { g, como, L } ou { nada, L }.
+export async function acharPedidoPeloComprovante(imagem, mime) {
+  let L = null;
+  try { L = await lerIA('data:' + (mime || 'image/jpeg') + ';base64,' + imagem.toString('base64')); } catch (e) { return { nada: 'ia', erro: e && e.message }; }
+  if (!L || !L.comprovante) return { nada: 'nao-e-comprovante', L };
+  const pres = getStore('presentes');
+  const idT = soAlnum(L.idTransacao);
+  // código da transação já usado em outro pedido → é desse pedido
+  if (idT.length >= 10) {
+    const u = await loja().get('t_' + idT, { type: 'json' }).catch(() => null);
+    const g = u && u.id ? await pres.get(u.id, { type: 'json' }).catch(() => null) : null;
+    if (g) return { g, como: 'codigo-ja-registrado', L };
+  }
+  // 1) E2E da Efí → txid → pedido
+  if (/^E[0-9A-Z]{31}$/.test(idT)) {
+    try {
+      const { obterToken, efiRequest } = await import('./_efi.mjs');
+      const tk = await obterToken();
+      const r = await efiRequest('/v2/pix/' + encodeURIComponent(String(L.idTransacao).replace(/\s/g, '')), { token: tk });
+      const txid = r && r.ok && r.data && r.data.txid;
+      const map = txid ? await getStore('efi-txid').get(txid, { type: 'json' }).catch(() => null) : null;
+      const gid = map && (map.giftId || map.id);
+      const g = gid ? await pres.get(gid, { type: 'json' }).catch(() => null) : null;
+      if (g) {
+        if (!g.pago) { aplicarPagamento(g, { e2eid: r.data.endToEndId || idT, valor: r.data.valor }, 'comprovante-e2e'); await pres.setJSON(g.id, g); try { await indexarDia('pg', g.id, g.pagoEm); } catch (e) {} }
+        return { g, como: 'e2e-efi', L };
+      }
+    } catch (e) { console.error('comprovante e2e:', e && e.message); }
+  }
+  // 2) valor + horário + recebedor: pedidos criados nos últimos 3 dias
+  const vL = numValor(L.valor), q = quandoBR(L.dataHora);
+  const nome = norm(L.recebedorNome), chave = String(L.recebedorChave || '').toLowerCase().replace(/[^a-f0-9-]/g, '');
+  const recOk = /GUST+H?AVO/.test(nome) || (/SANTOS/.test(nome) && /JESUS/.test(nome)) || (chave.length >= 8 && PIX_MANUAL.chave.toLowerCase().indexOf(chave.slice(0, 8)) >= 0);
+  if (vL == null || !q || !q.temHora || !recOk) return { nada: 'sem-dados', L };
+  const { idsDoDia, diaBR } = await import('./_indice.mjs');
+  const dias = [0, 1, 2].map((i) => diaBR(q.t - i * 86400000));
+  const ids = [...new Set((await Promise.all(dias.map((d) => idsDoDia(d, 'p').catch(() => [])))).flat())].slice(-1500);
+  const gs = [];
+  for (let i = 0; i < ids.length; i += 40) {
+    (await Promise.all(ids.slice(i, i + 40).map((id) => pres.get(id, { type: 'json' }).catch(() => null)))).forEach((g) => { if (g) gs.push(g); });
+  }
+  const bate = gs.filter((g) => {
+    const pg = g.pagamento || {};
+    if (g.cancelado || pg.provedor !== 'manual') return false;
+    if (Math.abs(Number(pg.valor || 0) - vL) > 0.011) return false;
+    const gerado = pg.manualEm || g.criadoEm || 0;
+    return q.t >= gerado - 3 * 60e3 && q.t <= gerado + 6 * 3600e3;
+  });
+  if (bate.length !== 1) return { nada: bate.length ? 'varios' : 'nenhum', L };
+  return { g: bate[0], como: 'valor-horario', L };
+}

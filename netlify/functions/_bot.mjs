@@ -105,6 +105,14 @@ async function mandarTudoDoNumero(para, tel) {
 
 
 
+// pedidos PAGOS (com música) deste número — qualquer data
+async function pedidosPagosDoNumero(tel) {
+  const ent = await idsDoTel(tel, await lerIndice()).catch(() => null);
+  const ids = [...new Set(((ent && ent.p) || []))].slice(-15), pres = getStore('presentes');
+  const gs = (await Promise.all(ids.map((id) => pres.get(id, { type: 'json' }).catch(() => null)))).filter(Boolean);
+  return gs.filter((g) => g.pago && !g.cancelado && (g.produto === 'livro' || temMusica(g)));
+}
+
 // pedidos do número, do MAIS NOVO pro mais velho (só últimas 72 h)
 async function pedidosRecentes(tel) {
   const ent = await idsDoTel(tel, await lerIndice()).catch(() => null);
@@ -305,6 +313,24 @@ export async function tratarBot(msg) {
     return true;
   }
 
+  // 28/11 (plano MED): pediu pessoa → atendimento humano (o robô fica quieto 12 h)
+  if (/\b(atendente|atendimento|humano|falar com (alguem|algu[eé]m|uma pessoa|voc[eê]s)|suporte)\b/.test(baixo)) {
+    await limpar(de); await loja().setJSON('humano_' + chaveNum(de), { em: Date.now() }).catch(() => {});
+    await enviarTexto(de, '💬 Certo! Uma pessoa da nossa equipe vai te responder por aqui. Pode deixar sua mensagem 💗');
+    try { const { avisar } = await import('./_meta.mjs'); await avisar('💬 Cliente pediu atendente no WhatsApp: ' + de); } catch (e) {}
+    return true;
+  }
+  // 28/11 (plano MED): mandou "oi" (ou qualquer saudação) e tem pedido PAGO neste número → já manda a música
+  if (/^(oi+|ol[aá]|opa|bom dia|boa tarde|boa noite|eai|e a[ií]|hey|hello|alo|al[oô])(?=$|[\s!,.?💗❤😊🙏]|\W)/.test(baixo) && Date.now() - (((await loja().get('oipago_' + chaveNum(de), { type: 'json' }).catch(() => null)) || {}).em || 0) > 10 * 60e3) { // no máx. 1 vez a cada 10 min
+    const pagos = await pedidosPagosDoNumero(de).catch(() => []);
+    if (pagos.length) {
+      await loja().setJSON('oipago_' + chaveNum(de), { em: Date.now() }).catch(() => {});
+      await enviarTexto(de, 'Oi! 💗 Encontrei seu pedido pelo seu número:');
+      await mandarTudoDoNumero(de, de);
+      await enviarBotoes(de, 'Precisa de mais alguma coisa?', [['ini:musica', '🎵 Criar outra música'], ['ini:humano', '💬 Falar c/ atendente']]);
+      return true;
+    }
+  }
   // texto livre: entende os pedidos mais comuns
   const sa = baixo.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   if (/(ja|eu) (paguei|pague|paguei ja|comprei|fiz o pix|fiz o pagamento|transferi|mandei o pix)|\bpaguei\b|\bpago\b|fiz (o )?pix|fiz (o )?pagamento|nao (recebi|chegou|veio|enviou|enviaram|mandou|mandaram|liberou|apareceu)|recebi nao|cade|cad[eê]|ainda nada|nada ainda|demorando|ta demorando|nao recebi|minha musica|a musica (nao|ainda)|enviar (a|minha) musica|mandar (a|minha) musica|(problema|erro|ajuda|duvida).{0,30}(pagamento|pix|compra|musica)|comprovante|pix (feito|pago|enviado)|(mandei|enviei|fiz|paguei) (o )?pix|transferi|ja fiz a musica|vcs nao|voces nao/.test(sa)) { await pagouTexto(de); return true; }
