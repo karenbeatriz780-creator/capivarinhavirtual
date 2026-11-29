@@ -20,12 +20,18 @@
     var k=irmaos.indexOf(el); if(k>0 && !el.style.transitionDelay) el.style.transitionDelay=Math.min(k*0.09,0.5)+'s';
     io.observe(el);
   });
-  // contadores
+  // contadores estilo placar: cada dígito roda até o número final
   var cio=new IntersectionObserver(function(es){ es.forEach(function(e){ if(!e.isIntersecting) return; cio.unobserve(e.target);
-    var el=e.target, fim=parseFloat(el.dataset.count), dec=(el.dataset.count.split('.')[1]||'').length, t0=null;
-    function f(t){ if(!t0) t0=t; var p=Math.min((t-t0)/1800,1), v=fim*(1-Math.pow(1-p,4)); el.textContent=(el.dataset.pre||'')+v.toLocaleString('pt-BR',{minimumFractionDigits:dec,maximumFractionDigits:dec})+(el.dataset.suf||''); if(p<1) requestAnimationFrame(f); }
-    requestAnimationFrame(f); }); },{threshold:.5});
-  document.querySelectorAll('[data-count]').forEach(function(el){ cio.observe(el); });
+    var el=e.target, fim=parseFloat(el.dataset.count), dec=(el.dataset.count.split('.')[1]||'').length;
+    var txt=(el.dataset.pre||'')+fim.toLocaleString('pt-BR',{minimumFractionDigits:dec,maximumFractionDigits:dec})+(el.dataset.suf||'');
+    el.textContent=''; var cols=[], k=0;
+    txt.split('').forEach(function(ch){ if(/\d/.test(ch)){ var o=document.createElement('span'); o.className='odo'; var c=document.createElement('span');
+        for(var r=0;r<2;r++) for(var d=0;d<10;d++){ var i=document.createElement('i'); i.textContent=d; c.appendChild(i); }
+        o.appendChild(c); el.appendChild(o); cols.push([c,+ch,k++]); }
+      else el.appendChild(document.createTextNode(ch)); });
+    requestAnimationFrame(function(){ requestAnimationFrame(function(){ cols.forEach(function(x){ x[0].style.transitionDelay=(x[2]*0.12)+'s'; x[0].style.transform='translateY(-'+((10+x[1])*5)+'%)'; }); }); });
+  }); },{threshold:.5});
+  document.querySelectorAll('[data-count]').forEach(function(el){ el.textContent=(el.dataset.pre||'')+'0'+(el.dataset.suf||''); cio.observe(el); });
   // header, barra de progresso e parallax
   var hd=document.querySelector('.hd'), prog=document.querySelector('.prog'), par=Array.from(document.querySelectorAll('[data-par]'));
   function rolar(){ var y=scrollY, h=document.documentElement.scrollHeight-innerHeight;
