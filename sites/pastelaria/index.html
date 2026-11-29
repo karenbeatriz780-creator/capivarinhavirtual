@@ -10,8 +10,23 @@
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../_fx/base.css">
 <style>:root{--bg:#FFF6E8;--bg2:#FCE9CE;--fg:#2A1608;--muted:#7A5A40;--acc:#E8461E;--acc2:#FFC23A;--onacc:#fff;--card:#FFFFFF;--line:rgba(42,22,8,.12);--fd:"Bricolage Grotesque";--fdw:800;--fb:"DM Sans";--hdbg:rgba(42,22,8,.85)}.hd{color:#FFF6E8}
+.sv{position:relative;height:260vh;background:#1A0D05}
+.sv-pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;display:flex;align-items:center}
+.sv-m{position:absolute;inset:0;background:#1A0D05}.sv-m img,.sv-m canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 45%}.sv-m canvas{opacity:0}
+.sv-sh{position:absolute;inset:0;background:linear-gradient(90deg,rgba(26,13,5,.9),rgba(26,13,5,.45) 34%,rgba(26,13,5,0) 52%),linear-gradient(0deg,rgba(26,13,5,.92),rgba(26,13,5,0) 38%),linear-gradient(180deg,rgba(26,13,5,.55),rgba(26,13,5,0) 18%)}
+.sv-b1,.sv-b2{position:relative;color:#FFF6E8;will-change:opacity,transform}
+.sv-b1{padding-top:90px}
+.sv-b1 h1{font-size:clamp(46px,5.4vw,86px);line-height:.92;margin-top:16px;max-width:620px;text-transform:uppercase}
+.sv-lead{margin-top:22px;max-width:440px;font-size:18px;color:#F1DCC2}
+.sv-st{display:flex;gap:38px;flex-wrap:wrap;margin-top:40px}
+.sv-b2{position:absolute;left:0;right:0;bottom:7vh;text-align:center;opacity:0;pointer-events:none}
+.sv-b2 h2{font-family:var(--fd),sans-serif;font-weight:800;font-size:clamp(56px,9vw,150px);line-height:.9;text-transform:uppercase;letter-spacing:-.02em;margin-top:12px}
+.sv-b2 .sv-lead{margin:16px auto 0}.sv-cta{justify-content:center}
+.sv-hint{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:10px;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#F1DCC2}
+.sv-hint span{width:22px;height:36px;border:2px solid rgba(255,246,232,.6);border-radius:12px;position:relative}.sv-hint span::after{content:"";position:absolute;left:50%;top:7px;width:4px;height:8px;margin-left:-2px;border-radius:2px;background:#FFC23A;animation:svh 1.6s infinite}
+@keyframes svh{0%{opacity:0;transform:translateY(-3px)}40%{opacity:1}100%{opacity:0;transform:translateY(10px)}}
 .num{font-family:var(--fd);font-weight:800;font-size:46px;line-height:1;color:#FFF6E8}.nl{font-size:13px;color:#D9C2A6;margin-top:6px}
-.selo{position:absolute;right:6%;bottom:9%;width:170px;height:170px;display:grid;place-items:center;z-index:2}.selo>svg{position:absolute;inset:0;animation:spin 16s linear infinite}.selo text{font:800 14px var(--fb);letter-spacing:.08em;fill:#FFC23A}.selo span{font-size:40px;width:96px;height:96px;border-radius:50%;background:#E8461E;display:grid;place-items:center;box-shadow:0 12px 30px -8px #E8461E}
+.selo{transition:opacity .2s;position:absolute;right:6%;bottom:9%;width:170px;height:170px;display:grid;place-items:center;z-index:2}.selo>svg{position:absolute;inset:0;animation:spin 16s linear infinite}.selo text{font:800 14px var(--fb);letter-spacing:.08em;fill:#FFC23A}.selo span{font-size:40px;width:96px;height:96px;border-radius:50%;background:#E8461E;display:grid;place-items:center;box-shadow:0 12px 30px -8px #E8461E}
 .s2{right:4%;top:-50px;bottom:auto;width:150px;height:150px}.s2 text{fill:#2A1608}.s2 span{background:#2A1608}
 @keyframes spin{to{transform:rotate(360deg)}}
 .pc{position:relative;background:var(--card);border-radius:28px;overflow:hidden;border:1px solid var(--line);transition:transform .6s cubic-bezier(.2,.7,.1,1),box-shadow .6s}.pc:hover{transform:translateY(-10px) rotate(-1deg);box-shadow:0 40px 70px -35px rgba(120,40,0,.55)}
@@ -21,23 +36,58 @@
 .cb{border-radius:30px;padding:36px 32px;transition:transform .6s cubic-bezier(.2,.7,.1,1)}
 .lt{font-size:30px;text-transform:uppercase;margin-bottom:12px;color:var(--acc)}.li{display:flex;align-items:baseline;gap:10px;padding:11px 0;font-size:17px}.li i{flex:1;border-bottom:2px dotted rgba(42,22,8,.25);transform:translateY(-4px)}.li b{font-family:var(--fd)}
 .cta{position:relative;border-radius:40px;padding:clamp(56px,8vw,110px) clamp(24px,5vw,72px);background:linear-gradient(135deg,#FFC23A,#FF8A1F);color:#2A1608;overflow:visible}
-@media (max-width:760px){.hero{display:block !important;min-height:0 !important}.hero>div:first-child{position:relative !important;height:56svh}.hsh{height:56svh;background:linear-gradient(0deg,#1A0D05,rgba(26,13,5,0) 40%),linear-gradient(180deg,rgba(26,13,5,.7),rgba(26,13,5,0) 22%) !important}.htx{margin-top:-90px;padding-top:0 !important}.selo{width:120px;height:120px;top:calc(56svh - 250px);bottom:auto;right:14px}.selo span{width:66px;height:66px;font-size:28px}.s2{top:-60px;width:110px;height:110px}}</style>
+@media (max-width:760px){.sv{height:210svh}.sv-pin{display:block}.sv-m{inset:0 0 auto 0;height:114vw}.sv-sh{height:114vw;background:linear-gradient(0deg,#1A0D05,rgba(26,13,5,0) 34%),linear-gradient(180deg,rgba(26,13,5,.65),rgba(26,13,5,0) 24%)}.sv-b1{position:absolute;left:0;right:0;top:calc(114vw - 34px);padding-top:0}.sv-b1 h1{font-size:clamp(36px,10.4vw,46px);margin-top:12px}.sv-b1 .sv-lead,.sv-st{display:none}.sv-b2{top:calc(114vw - 34px);bottom:auto}.sv-b2 h2{font-size:clamp(50px,15vw,70px)}.sv-hint{display:none}.selo{width:104px;height:104px;top:calc(114vw - 150px);bottom:auto;right:12px}.selo span{width:58px;height:58px}.selo>span svg{width:28px;height:28px}.s2{top:-60px;width:110px;height:110px}}</style>
 </head>
 <body>
 <div class="prog"></div>
 <header class="hd"><div class="wrap"><a class="logo" href="#topo"><span style="font-weight:800;letter-spacing:-.02em">Pastelaria <span style="color:var(--acc2)">Dourado</span></span></a><nav class="nav" aria-label="Principal"><a href="#cardapio">Cardápio</a><a href="#combos">Combos</a><a href="#menu">Preços</a><a href="#contato">Pedir</a></nav></div></header>
 <main id="topo">
 
-<section class="hero" style="position:relative;min-height:100svh;display:flex;align-items:center;overflow:hidden;background:#1A0D05">
-<div style="position:absolute;inset:0;overflow:hidden"><div class="kb" aria-hidden="true" style="background:url(capa.webp) 70% center/cover no-repeat,radial-gradient(70% 70% at 70% 40%,#6B3A12,#1A0D05);position:absolute;inset:0"></div></div>
-<div class="hsh" style="position:absolute;inset:0;background:linear-gradient(90deg,rgba(26,13,5,.94),rgba(26,13,5,.55) 42%,rgba(26,13,5,0) 62%),linear-gradient(0deg,rgba(26,13,5,.85),transparent 35%)"></div>
-<div class="wrap htx" style="position:relative;color:#FFF6E8;padding-top:100px;padding-bottom:60px">
+<section class="hero sv" id="sv">
+<div class="sv-pin">
+<div class="sv-m"><img class="sv-p" src="f/001.webp" alt="Mãos abrindo um pastel de queijo quentinho, com o queijo esticando" fetchpriority="high"><canvas id="svc" aria-hidden="true"></canvas></div>
+<div class="sv-sh"></div>
+<div class="wrap sv-b1" id="svb1">
 <p class="eyebrow" data-r style="color:var(--acc2)">Pastelaria Dourado · Parauapebas</p>
-<h1 class="split" style="font-size:clamp(50px,7vw,104px);line-height:.92;margin-top:18px;max-width:780px;text-transform:uppercase">Crocante por fora. <span style="color:var(--acc2)">Recheado</span> de verdade.</h1>
-<p data-r style="margin-top:24px;max-width:460px;font-size:18px;color:#F1DCC2">Pastel feito na hora, com massa sequinha e recheio até a borda. Peça pelo WhatsApp e receba quentinho.</p>
-<div data-r style="display:flex;gap:14px;flex-wrap:wrap;margin-top:34px"><a class="btn btn-p" href="#contato"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21l1.6-4.6A8.5 8.5 0 1 1 7.7 19.6z"/><path d="M9 9.5c.5 2.5 2.5 4.5 5 5l1.2-1.2 2 1-.6 1.7c-4 .3-8.6-4.3-8.3-8.3L10 7.1l1 2z"/></svg>Pedir agora</a><a class="btn btn-g" href="#cardapio" style="color:#FFF6E8;border-color:rgba(255,246,232,.35)">Ver cardápio</a></div>
-<div data-r style="display:flex;gap:38px;flex-wrap:wrap;margin-top:44px"><div><p class="num" data-count="18">0</p><p class="nl">sabores</p></div><div><p class="num" data-count="25" data-suf=" min">0</p><p class="nl">entrega média</p></div><div><p class="num" data-count="4.9" data-suf="★">0</p><p class="nl">no Google</p></div></div>
-</div><div class="selo" aria-hidden="true"><svg viewBox="0 0 200 200"><defs><path id="cir" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0"/></defs><text><textPath href="#cir">FEITO NA HORA · SEMPRE CROCANTE · QUENTINHO ·</textPath></text></svg><span><svg width="40" height="40" viewBox="0 0 24 24" fill="#FFC23A" aria-hidden="true"><path d="M12 2c1 3.5 5 5.5 5 10.5A5 5 0 0 1 7 12.5c0-2 .8-3.3 2-4.3 0 2 .8 3 2 3.3C11 8.5 10.5 5 12 2z"/></svg></span></div></section>
+<h1 class="split">Crocante por fora. <span style="color:var(--acc2)">Recheado</span> de verdade.</h1>
+<p class="sv-lead" data-r>Pastel feito na hora, com massa sequinha e recheio até a borda. Peça pelo WhatsApp e receba quentinho.</p>
+<div data-r style="display:flex;gap:14px;flex-wrap:wrap;margin-top:30px"><a class="btn btn-p" href="#contato"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21l1.6-4.6A8.5 8.5 0 1 1 7.7 19.6z"/><path d="M9 9.5c.5 2.5 2.5 4.5 5 5l1.2-1.2 2 1-.6 1.7c-4 .3-8.6-4.3-8.3-8.3L10 7.1l1 2z"/></svg>Pedir agora</a><a class="btn btn-g" href="#cardapio" style="color:#FFF6E8;border-color:rgba(255,246,232,.35)">Ver cardápio</a></div>
+<div class="sv-st" data-r><div><p class="num" data-count="18">0</p><p class="nl">sabores</p></div><div><p class="num" data-count="25" data-suf=" min">0</p><p class="nl">entrega média</p></div><div><p class="num" data-count="4.9" data-suf="★">0</p><p class="nl">no Google</p></div></div>
+</div>
+<div class="wrap sv-b2" id="svb2" aria-hidden="true">
+<p class="eyebrow" style="color:var(--acc2)">Muçarela de verdade</p>
+<h2>Puxa que <span style="color:var(--acc2)">estica.</span></h2>
+<p class="sv-lead">Do começo ao fim, sem economizar no recheio.</p>
+<div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:26px" class="sv-cta"><a class="btn btn-p" href="#contato"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21l1.6-4.6A8.5 8.5 0 1 1 7.7 19.6z"/><path d="M9 9.5c.5 2.5 2.5 4.5 5 5l1.2-1.2 2 1-.6 1.7c-4 .3-8.6-4.3-8.3-8.3L10 7.1l1 2z"/></svg>Quero o meu</a></div>
+</div>
+<div class="sv-hint" id="svh" aria-hidden="true"><span></span>Role pra abrir o pastel</div>
+<div class="selo" aria-hidden="true"><svg viewBox="0 0 200 200"><defs><path id="cir" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0"/></defs><text><textPath href="#cir">FEITO NA HORA · SEMPRE CROCANTE · QUENTINHO ·</textPath></text></svg><span><svg width="40" height="40" viewBox="0 0 24 24" fill="#FFC23A" aria-hidden="true"><path d="M12 2c1 3.5 5 5.5 5 10.5A5 5 0 0 1 7 12.5c0-2 .8-3.3 2-4.3 0 2 .8 3 2 3.3C11 8.5 10.5 5 12 2z"/></svg></span></div>
+</div></section>
+<script>
+(function(){
+  var sec=document.getElementById('sv'), cv=document.getElementById('svc'), cx=cv.getContext('2d'), b1=document.getElementById('svb1'), b2=document.getElementById('svb2'), hint=document.getElementById('svh'), selo=sec.querySelector('.selo');
+  var N=95, fr=new Array(N), alvo=0, atual=0, desenhado=-1;
+  function src(i){ return 'f/'+('00'+(i+1)).slice(-3)+'.webp'; }
+  function carrega(i){ var im=new Image(); im.decoding='async'; im.onload=function(){ fr[i]=im; desenhado=-1; }; im.src=src(i); }
+  carrega(0); var ordem=[]; for(var st=16; st>=1; st=st>>1) for(var i=0;i<N;i+=st) if(ordem.indexOf(i)<0) ordem.push(i);
+  var fila=0; (function prox(){ var lote=ordem.slice(fila,fila+6); fila+=6; lote.forEach(carrega); if(fila<ordem.length) setTimeout(prox,120); })();
+  function tam(){ var r=cv.getBoundingClientRect(), d=Math.min(devicePixelRatio||1,2); cv.width=Math.round(r.width*d); cv.height=Math.round(r.height*d); desenhado=-1; }
+  function perto(i){ for(var k=0;k<N;k++){ if(fr[i-k]) return fr[i-k]; if(fr[i+k]) return fr[i+k]; } return null; }
+  function desenha(i){ var im=fr[i]||perto(i); if(!im) return; var W=cv.width,H=cv.height,s=Math.max(W/im.width,H/im.height),w=im.width*s,h=im.height*s; cx.drawImage(im,(W-w)/2,(H-h)*0.45,w,h); cv.style.opacity=1; }
+  function suave(a,b,x){ x=Math.min(Math.max((x-a)/(b-a),0),1); return x*x*(3-2*x); }
+  function prog(){ var r=sec.getBoundingClientRect(), tot=sec.offsetHeight-innerHeight; return tot>0?Math.min(Math.max(-r.top/tot,0),1):0; }
+  function loop(){
+    var p=prog(); alvo=p*(N-1); atual+=(alvo-atual)*0.22; if(Math.abs(alvo-atual)<0.05) atual=alvo;
+    var i=Math.round(atual); if(i!==desenhado){ desenha(i); if(fr[i]) desenhado=i; }
+    var o1=1-suave(.1,.32,p), o2=suave(.4,.62,p); if(selo) selo.style.opacity=o1;
+    b1.style.opacity=o1; b1.style.transform='translateY('+(-40*(1-o1))+'px)'; b1.style.pointerEvents=o1<.2?'none':'';
+    b2.style.opacity=o2; b2.style.transform='translateY('+(30*(1-o2))+'px)'; b2.style.pointerEvents=o2<.5?'none':''; b2.setAttribute('aria-hidden',o2<.5);
+    hint.style.opacity=1-suave(0,.06,p);
+    requestAnimationFrame(loop);
+  }
+  addEventListener('resize',tam); tam(); requestAnimationFrame(loop);
+})();
+</script>
 <div class="mq" style="background:var(--acc);border:0;padding:24px 0;transform:rotate(-2deg) scale(1.04);margin:-24px 0 0;position:relative;z-index:3"><div class="mq-t" style="color:#FFF6E8;--mqs:#FFC23A;text-transform:uppercase"><span>Carne</span><span>Queijo</span><span>Pizza</span><span>Frango com catupiry</span><span>Calabresa</span><span>Camarão</span><span>Chocolate com morango</span><span>Carne</span><span>Queijo</span><span>Pizza</span><span>Frango com catupiry</span><span>Calabresa</span><span>Camarão</span><span>Chocolate com morango</span></div></div>
 <section class="sec" id="cardapio"><div class="wrap"><div style="display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-bottom:46px"><div><p class="eyebrow" data-r>Os queridinhos</p><h2 class="h2 split" style="text-transform:uppercase">Escolha o seu favorito</h2></div><p class="lead" data-r>Massa feita todo dia, fritura sequinha e recheio generoso. Do jeito que pastel tem que ser.</p></div>
 <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))"><article class="pc" data-r="s"><div class="pc-img" style="background:url(carne.webp) center/cover,#F2B35B"></div>
