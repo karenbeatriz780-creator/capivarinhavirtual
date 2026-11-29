@@ -9,7 +9,20 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../_fx/base.css">
-<style>:root{--bg:#FAFAF8;--bg2:#F0F2F1;--fg:#111514;--muted:#5D6765;--acc:#0F766E;--onacc:#fff;--card:#FFFFFF;--line:rgba(17,21,20,.1);--fd:Outfit;--fdw:700;--fb:Inter;--hdbg:rgba(250,250,248,.85)}.hd:not(.scrolled){color:#fff}@media (max-width:760px){.ihero{display:block !important;min-height:0 !important;padding:0 0 60px !important}.iph{position:relative !important;height:58svh}.iph>div{background-position:68% center !important}.ish{height:58svh;background:linear-gradient(0deg,#0E1513,rgba(14,21,19,0) 45%),linear-gradient(180deg,rgba(14,21,19,.6),rgba(14,21,19,0) 22%) !important}.itx{margin-top:-80px}}.sf{display:grid;gap:2px;padding:10px 16px;border-radius:16px;background:#F3F5F4;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#5A6661}
+<style>:root{--bg:#FAFAF8;--bg2:#F0F2F1;--fg:#111514;--muted:#5D6765;--acc:#0F766E;--onacc:#fff;--card:#FFFFFF;--line:rgba(17,21,20,.1);--fd:Outfit;--fdw:700;--fb:Inter;--hdbg:rgba(250,250,248,.85)}.sv{position:relative;height:185vh;background:#0E1513}
+.sv-pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;display:flex;align-items:center}
+.sv-m{position:absolute;inset:0;background:#0E1513}.sv-m img,.sv-m canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.sv-m canvas{opacity:0}
+.sv-sh{position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,14,13,.82),rgba(10,14,13,.35) 38%,rgba(10,14,13,0) 58%),linear-gradient(0deg,rgba(10,14,13,.9),rgba(10,14,13,0) 40%),linear-gradient(180deg,rgba(10,14,13,.55),rgba(10,14,13,0) 18%)}
+.sv-b1,.sv-b2{position:relative;color:#fff;will-change:opacity,transform}
+.sv-b1{padding-top:40px}.sv-b1 h1{font-size:clamp(46px,6vw,96px);line-height:1;margin-top:16px;max-width:760px}
+.sv-lead{margin-top:22px;max-width:480px;font-size:18px;color:#D3DAD8}
+.sv-b2{position:absolute;left:0;right:0;bottom:12vh;text-align:center;opacity:0;pointer-events:none}
+.sv-b2 h2{font-family:var(--fd),sans-serif;font-weight:var(--fdw);font-size:clamp(48px,7.4vw,120px);line-height:.98;letter-spacing:-.03em;margin-top:12px}
+.sv-hint{position:absolute;left:50%;bottom:84px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:10px;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#D3DAD8}
+.sv-hint span{width:22px;height:36px;border:2px solid rgba(255,255,255,.6);border-radius:12px;position:relative}.sv-hint span::after{content:"";position:absolute;left:50%;top:7px;width:4px;height:8px;margin-left:-2px;border-radius:2px;background:#7EE0CF;animation:svh 1.6s infinite}
+@keyframes svh{0%{opacity:0;transform:translateY(-3px)}40%{opacity:1}100%{opacity:0;transform:translateY(10px)}}
+@media (max-width:760px){.sv{height:150svh}.sv-pin{display:block}.sv-m{inset:0 0 auto 0;height:104vw}.sv-sh{height:104vw;background:linear-gradient(0deg,#0E1513,rgba(14,21,19,0) 34%),linear-gradient(180deg,rgba(14,21,19,.6),rgba(14,21,19,0) 24%)}.sv-b1{position:absolute;left:0;right:0;top:calc(104vw - 30px);padding-top:0}.sv-b1 h1{font-size:clamp(36px,10.6vw,46px)}.sv-b1 .sv-lead{font-size:16px}.sv-b2{top:calc(104vw - 30px);bottom:auto}.sv-b2 h2{font-size:clamp(40px,12vw,56px)}.sv-hint{display:none}}
+.hd:not(.scrolled){color:#fff}.sf{display:grid;gap:2px;padding:10px 16px;border-radius:16px;background:#F3F5F4;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#5A6661}
 .sf select{border:0;background:transparent;font:600 15px var(--fb);color:#111;padding:0;min-height:26px;text-transform:none;letter-spacing:0}
 .trk{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;aspect-ratio:4/3}.trk::-webkit-scrollbar{display:none}.sl{flex:0 0 100%;scroll-snap-align:start}
 .cnt{position:absolute;right:14px;top:14px;background:rgba(0,0,0,.55);color:#fff;font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px}
@@ -20,21 +33,30 @@
 <header class="hd"><div class="wrap"><a class="logo" href="#topo"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 11l9-7 9 7M5 9.5V20h14V9.5M10 20v-6h4v6"/></svg>Habitar</a><nav class="nav" aria-label="Principal"><a href="#imoveis">Imóveis</a><a href="#bairros">Bairros</a><a href="#anunciar">Anunciar</a><a href="#contato">Contato</a></nav></div></header>
 <main id="topo">
 
-<section class="ihero" style="position:relative;min-height:100svh;display:flex;align-items:center;overflow:hidden;padding:120px 0 70px;background:#0E1513">
-<div class="iph" style="position:absolute;inset:0;overflow:hidden"><div class="kb" aria-hidden="true" style="background:url(capa.webp) center/cover no-repeat,linear-gradient(130deg,#2C3A36,#0E1513);position:absolute;inset:0"></div></div>
-<div class="ish" style="position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,14,13,.78),rgba(10,14,13,.25) 50%,rgba(10,14,13,0) 70%),linear-gradient(0deg,rgba(10,14,13,.55),transparent 35%)"></div>
-<div class="wrap itx" style="position:relative;color:#fff">
+<section class="sv" id="sv" data-n="95" data-fy="0.5">
+<div class="sv-pin">
+<div class="sv-m"><img src="f/001.webp" alt="Casa moderna com piscina ao entardecer" fetchpriority="high"><canvas id="svc" aria-hidden="true"></canvas></div>
+<div class="sv-sh"></div>
+<div class="wrap sv-b1" id="svb1">
 <p class="eyebrow" data-r style="color:#7EE0CF">Habitar Imóveis · Parauapebas</p>
-<h1 class="split" style="font-size:clamp(48px,7vw,108px);margin-top:18px;max-width:900px">O lugar certo para a sua próxima história.</h1>
-<p data-r style="margin-top:22px;max-width:520px;font-size:18px;color:#D3DAD8">Casas, apartamentos e terrenos selecionados, com corretores que conhecem cada bairro da cidade.</p>
-<div class="srch" data-r style="margin-top:40px;max-width:900px;background:#fff;color:#111;border-radius:24px;padding:10px;box-shadow:0 40px 80px -30px rgba(0,0,0,.6)">
+<h1 class="split">O lugar certo para a sua próxima história.</h1>
+<p class="sv-lead" data-r>Casas, apartamentos e terrenos selecionados, com corretores que conhecem cada bairro da cidade.</p>
+</div>
+<div class="wrap sv-b2" id="svb2" aria-hidden="true">
+<p class="eyebrow" style="color:#7EE0CF">Chegou em casa</p>
+<h2>Sua casa nova <span style="color:#7EE0CF">começa aqui.</span></h2>
+<div style="display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-top:26px"><a class="btn btn-p" href="#imoveis">Ver imóveis</a><a class="btn btn-p" href="#contato"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21l1.6-4.6A8.5 8.5 0 1 1 7.7 19.6z"/><path d="M9 9.5c.5 2.5 2.5 4.5 5 5l1.2-1.2 2 1-.6 1.7c-4 .3-8.6-4.3-8.3-8.3L10 7.1l1 2z"/></svg>Falar com corretor</a></div>
+</div>
+<div class="sv-hint" id="svh" aria-hidden="true"><span></span>Role pra chegar</div>
+</div></section>
+<div class="wrap" style="position:relative;z-index:3;margin-top:-56px"><div class="srch" data-r style="max-width:980px;margin:0 auto;background:#fff;color:#111;border-radius:24px;padding:10px;box-shadow:0 40px 80px -30px rgba(0,0,0,.6)">
 <div style="display:flex;gap:6px;padding:4px 4px 10px"><span class="pill" style="background:#111;color:#fff;border:0">Comprar</span><span class="pill">Alugar</span><span class="pill">Lançamentos</span></div>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px">
 <label class="sf">Bairro<select><option>Todos os bairros</option><option>Cidade Jardim</option><option>Centro</option><option>Rio Verde</option><option>Novo Horizonte</option><option>Parque dos Carajás</option><option>Vale do Sol</option><option>Liberdade</option><option>Beira Rio</option></select></label>
 <label class="sf">Tipo<select><option>Casa</option><option>Apartamento</option><option>Terreno</option><option>Comercial</option></select></label>
 <label class="sf">Quartos<select><option>Qualquer</option><option>1+</option><option>2+</option><option>3+</option><option>4+</option></select></label>
-<a class="btn btn-p" href="#imoveis" style="justify-content:center;min-height:64px;border-radius:16px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Buscar imóveis</a></div></div>
-</div></section>
+<a class="btn btn-p" href="#imoveis" style="justify-content:center;min-height:64px;border-radius:16px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Buscar imóveis</a></div></div></div>
+<script src="../_fx/sv.js" defer></script>
 <section style="padding:70px 0;border-bottom:1px solid var(--line)"><div class="wrap grid" style="text-align:center">
 <div data-r><p style="font-family:var(--fd);font-weight:700;font-size:54px;line-height:1;color:var(--acc)" data-count="480" data-pre="+">0</p><p style="color:var(--muted)">imóveis disponíveis</p></div>
 <div data-r><p style="font-family:var(--fd);font-weight:700;font-size:54px;line-height:1;color:var(--acc)" data-count="1200" data-pre="+">0</p><p style="color:var(--muted)">famílias atendidas</p></div>
