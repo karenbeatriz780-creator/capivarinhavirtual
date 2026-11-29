@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Valença Advocacia — exemplo de site</title>
+<meta name="robots" content="noindex">
+<meta property="og:title" content="Exemplo de site para advogados">
+<meta property="og:image" content="capa.webp">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500;1,9..144,600&amp;family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0E1217}a{color:#C9A46A}a:hover{color:#E2C48E}
+@keyframes rise{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}@keyframes fadein{from{opacity:0}to{opacity:1}}
+@keyframes slowzoom{from{transform:scale(1.12)}to{transform:scale(1)}}@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}@keyframes shine{0%{left:-60%}60%,100%{left:130%}}
+@keyframes linegrow{from{transform:scaleX(0)}to{transform:scaleX(1)}}@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(201,164,106,.55)}100%{box-shadow:0 0 0 18px rgba(201,164,106,0)}}
+.r1{animation:rise 1s cubic-bezier(.2,.7,.1,1) both .2s}.r2{animation:rise 1s cubic-bezier(.2,.7,.1,1) both .4s}.r3{animation:rise 1s cubic-bezier(.2,.7,.1,1) both .6s}.r4{animation:rise 1s cubic-bezier(.2,.7,.1,1) both .8s}
+.zoom{animation:slowzoom 2.4s cubic-bezier(.2,.7,.1,1) both}.bob{animation:bob 5s ease-in-out infinite}.track{animation:marquee 32s linear infinite}
+.btn{position:relative;overflow:hidden;transition:transform .35s cubic-bezier(.2,.7,.1,1),background .35s}.btn:hover{transform:translateY(-3px)}
+.btn::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-20deg);animation:shine 3.6s ease-in-out infinite}
+.card{transition:transform .5s cubic-bezier(.2,.7,.1,1),border-color .5s,background .5s}.card:hover{transform:translateY(-8px);border-color:#C9A46A !important;background:#161C24 !important}
+.lawyer img,.lawyer .ph{transition:transform .8s cubic-bezier(.2,.7,.1,1)}.lawyer:hover .ph{transform:scale(1.04)}
+.gold-line{transform-origin:left;animation:linegrow 1.4s cubic-bezier(.2,.7,.1,1) both 1s}.pulse{animation:pulse 2.2s ease-out infinite}
+@supports (animation-timeline: view()){.rv{animation:rise linear both;animation-timeline:view();animation-range:entry 0% entry 45%}}
+@media (max-width:760px){.navlinks{display:none !important}.hero{display:block !important;min-height:0 !important}.hero-img{position:relative !important;height:64vh !important;object-position:68% 20% !important}.hero-shade{background:linear-gradient(0deg,#0E1217 0%,rgba(14,18,23,0) 30%) !important;height:64vh !important}.hero-txt{margin-top:-80px !important;padding:0 22px 64px !important}}
+details summary{list-style:none;cursor:pointer}details summary::-webkit-details-marker{display:none}details[open] .plus{transform:rotate(45deg)}.plus{transition:transform .4s}
+</style>
+
+<style>.pre{opacity:0;transform:translateY(40px);transition:opacity 1s cubic-bezier(.2,.7,.1,1),transform 1s cubic-bezier(.2,.7,.1,1)}.pre.in{opacity:1;transform:none}html{scroll-behavior:smooth}</style>
+</head>
+<body>
+<div style="font-family:Inter,system-ui,sans-serif;color:#EDE6DA;background:#0E1217;overflow:hidden">
+
+<header style="position:absolute;top:0;left:0;right:0;z-index:20;background:linear-gradient(180deg,rgba(14,18,23,.7),rgba(14,18,23,0));backdrop-filter:blur(14px);">
+<nav aria-label="Principal" style="max-width:1280px;margin:0 auto;padding:18px 32px;display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap">
+<a href="#inicio" style="text-decoration:none;display:flex;align-items:center;gap:12px;color:#EDE6DA">
+<svg width="34" height="34" viewBox="0 0 34 34" fill="none" stroke="#C9A46A" stroke-width="1.4" aria-hidden="true"><path d="M17 4v26M8 30h18M6 10h22M10 10l-4 9a4 4 0 0 0 8 0zM28 10l-4 9a4 4 0 0 0 8 0z"></path></svg>
+<span style="font-family:Fraunces,Georgia,serif;font-size:26px;letter-spacing:.02em">Valença <span style="color:#C9A46A">Advocacia</span></span></a>
+<div class="navlinks" style="display:flex;gap:28px;font-size:14px;letter-spacing:.04em;flex-wrap:wrap">
+<a href="#areas" style="color:#BFB6A8;text-decoration:none">Áreas</a><a href="#equipe" style="color:#BFB6A8;text-decoration:none">Especialistas</a><a href="#depoimentos" style="color:#BFB6A8;text-decoration:none">Depoimentos</a><a href="#duvidas" style="color:#BFB6A8;text-decoration:none">Dúvidas</a></div>
+</nav>
+</header>
+
+<section id="inicio" class="hero" style="position:relative;min-height:860px;display:flex;align-items:flex-end;overflow:hidden">
+<img class="zoom hero-img" src="capa.webp" alt="Advogado sorrindo de braços cruzados em seu escritório" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:75% 30%">
+<div class="hero-shade" style="position:absolute;inset:0;background:linear-gradient(90deg,rgba(14,18,23,.88) 0%,rgba(14,18,23,.45) 42%,rgba(14,18,23,0) 65%),linear-gradient(0deg,#0E1217 0%,rgba(14,18,23,0) 30%)"></div>
+<div class="hero-txt" style="position:relative;width:100%;max-width:1280px;margin:0 auto;padding:0 32px 96px;box-sizing:border-box">
+<p class="r1" style="margin:0 0 20px;font-size:13px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:#C9A46A">Dr. Rafael Valença · Advogado</p>
+<h1 class="r2" style="margin:0;max-width:760px;font-family:Fraunces,Georgia,serif;font-weight:600;font-size:clamp(48px,6vw,88px);line-height:1.02;letter-spacing:-.025em">Precisa de um advogado? <span style="font-style:italic;color:#C9A46A">Fale direto comigo.</span></h1>
+<p class="r3" style="margin:28px 0 0;max-width:520px;font-size:18px;line-height:1.65;color:#C7CCD2">Previdenciário, trabalhista, família e consumidor. Atendimento próximo, do primeiro contato até a solução do seu caso.</p>
+<div class="r4" style="display:flex;gap:14px;margin-top:40px;flex-wrap:wrap">
+<a class="btn" href="#contato" style="display:inline-flex;align-items:center;gap:10px;background:#C9A46A;color:#0E1217;text-decoration:none;font-weight:700;font-size:16px;padding:18px 30px;border-radius:999px">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0E1217" stroke-width="1.8" aria-hidden="true"><path d="M3 21l1.6-4.6A8.5 8.5 0 1 1 7.7 19.6z"></path></svg>Chamar o advogado</a>
+<a href="#areas" style="display:inline-flex;align-items:center;gap:8px;color:#EDE6DA;text-decoration:none;font-weight:600;font-size:16px;padding:18px 30px;border-radius:999px;border:1px solid rgba(237,230,218,.35);backdrop-filter:blur(6px)">Conheça nosso trabalho →</a></div>
+</div></section>
+
+<div style="border-top:1px solid rgba(201,164,106,.18);border-bottom:1px solid rgba(201,164,106,.18);padding:26px 0;overflow:hidden">
+<div class="track" style="display:flex;gap:56px;width:max-content;font-family:Fraunces,Georgia,serif;font-size:30px;font-style:italic;color:#8C8375;white-space:nowrap">
+<span>Previdenciário</span><span style="color:#C9A46A">✦</span><span>Trabalhista</span><span style="color:#C9A46A">✦</span><span>Família e Sucessões</span><span style="color:#C9A46A">✦</span><span>Consumidor</span><span style="color:#C9A46A">✦</span><span>Cível</span><span style="color:#C9A46A">✦</span><span>Imobiliário</span><span style="color:#C9A46A">✦</span>
+<span>Previdenciário</span><span style="color:#C9A46A">✦</span><span>Trabalhista</span><span style="color:#C9A46A">✦</span><span>Família e Sucessões</span><span style="color:#C9A46A">✦</span><span>Consumidor</span><span style="color:#C9A46A">✦</span><span>Cível</span><span style="color:#C9A46A">✦</span><span>Imobiliário</span><span style="color:#C9A46A">✦</span>
+</div></div>
+
+<section id="areas" style="max-width:1280px;margin:0 auto;padding:120px 32px">
+<div class="rv" style="display:flex;justify-content:space-between;align-items:flex-end;gap:32px;flex-wrap:wrap;margin-bottom:56px">
+<div><p style="margin:0 0 16px;font-size:13px;letter-spacing:.28em;text-transform:uppercase;color:#C9A46A">Áreas de atuação</p>
+<h2 style="margin:0;font-family:Fraunces,Georgia,serif;font-weight:600;font-size:clamp(36px,4vw,56px);line-height:1.08;letter-spacing:-.02em">Como podemos<br>ajudar você</h2></div>
+<p style="margin:0;max-width:420px;color:#BFB6A8;line-height:1.7">Cada caso recebe um plano claro: o que pode ser feito, em quanto tempo e quais documentos reunir.</p></div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px">
+
+<a class="card rv" href="#contato" style="display:block;text-decoration:none;color:#EDE6DA;background:#12171E;border:1px solid rgba(237,230,218,.08);border-radius:22px;padding:36px 32px">
+<span style="display:block;font-family:Fraunces,Georgia,serif;font-size:20px;color:#C9A46A">01</span>
+<span style="display:block;margin:28px 0 12px;font-family:Fraunces,Georgia,serif;font-size:32px">Previdenciário</span>
+<span style="display:block;color:#A39A8C;line-height:1.65;font-size:15px">Aposentadorias, BPC/LOAS, auxílio-doença e revisões de benefícios negados pelo INSS.</span>
+<span style="display:inline-block;margin-top:28px;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#C9A46A">Saiba mais →</span></a>
+
+<a class="card rv" href="#contato" style="display:block;text-decoration:none;color:#EDE6DA;background:#12171E;border:1px solid rgba(237,230,218,.08);border-radius:22px;padding:36px 32px">
+<span style="display:block;font-family:Fraunces,Georgia,serif;font-size:20px;color:#C9A46A">02</span>
+<span style="display:block;margin:28px 0 12px;font-family:Fraunces,Georgia,serif;font-size:32px">Trabalhista</span>
+<span style="display:block;color:#A39A8C;line-height:1.65;font-size:15px">Verbas rescisórias, horas extras, insalubridade, periculosidade e acidentes de trabalho.</span>
+<span style="display:inline-block;margin-top:28px;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#C9A46A">Saiba mais →</span></a>
+
+<a class="card rv" href="#contato" style="display:block;text-decoration:none;color:#EDE6DA;background:#12171E;border:1px solid rgba(237,230,218,.08);border-radius:22px;padding:36px 32px">
+<span style="display:block;font-family:Fraunces,Georgia,serif;font-size:20px;color:#C9A46A">03</span>
+<span style="display:block;margin:28px 0 12px;font-family:Fraunces,Georgia,serif;font-size:32px">Família e Sucessões</span>
+<span style="display:block;color:#A39A8C;line-height:1.65;font-size:15px">Divórcio, guarda, pensão alimentícia, inventário e planejamento sucessório.</span>
+<span style="display:inline-block;margin-top:28px;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#C9A46A">Saiba mais →</span></a>
+
+<a class="card rv" href="#contato" style="display:block;text-decoration:none;color:#EDE6DA;background:#12171E;border:1px solid rgba(237,230,218,.08);border-radius:22px;padding:36px 32px">
+<span style="display:block;font-family:Fraunces,Georgia,serif;font-size:20px;color:#C9A46A">04</span>
+<span style="display:block;margin:28px 0 12px;font-family:Fraunces,Georgia,serif;font-size:32px">Consumidor</span>
+<span style="display:block;color:#A39A8C;line-height:1.65;font-size:15px">Cobranças indevidas, negativação, problemas com bancos, companhias aéreas e operadoras.</span>
+<span style="display:inline-block;margin-top:28px;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#C9A46A">Saiba mais →</span></a>
+
+<a class="card rv" href="#contato" style="display:block;text-decoration:none;color:#EDE6DA;background:#12171E;border:1px solid rgba(237,230,218,.08);border-radius:22px;padding:36px 32px">
+<span style="display:block;font-family:Fraunces,Georgia,serif;font-size:20px;color:#C9A46A">05</span>
+<span style="display:block;margin:28px 0 12px;font-family:Fraunces,Georgia,serif;font-size:32px">Cível</span>
+<span style="display:block;color:#A39A8C;line-height:1.65;font-size:15px">Contratos, indenizações, cobranças e responsabilidade civil.</span>
+<span style="display:inline-block;margin-top:28px;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#C9A46A">Saiba mais →</span></a>
+
+<a class="card rv" href="#contato" style="display:block;text-decoration:none;color:#EDE6DA;background:#12171E;border:1px solid rgba(237,230,218,.08);border-radius:22px;padding:36px 32px">
+<span style="display:block;font-family:Fraunces,Georgia,serif;font-size:20px;color:#C9A46A">06</span>
+<span style="display:block;margin:28px 0 12px;font-family:Fraunces,Georgia,serif;font-size:32px">Imobiliário</span>
+<span style="display:block;color:#A39A8C;line-height:1.65;font-size:15px">Compra e venda, usucapião, regularização e contratos de locação.</span>
+<span style="display:inline-block;margin-top:28px;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#C9A46A">Saiba mais →</span></a>
+</div>
+</section>
+
+<section id="equipe" style="background:#F3EEE6;color:#14181D;padding:120px 32px">
+<div style="max-width:1280px;margin:0 auto">
+<div class="rv" style="text-align:center;margin-bottom:64px"><p style="margin:0 0 16px;font-size:13px;letter-spacing:.28em;text-transform:uppercase;color:#9A7A45">Especialistas</p>
+<h2 style="margin:0;font-family:Fraunces,Georgia,serif;font-weight:600;font-size:clamp(36px,4vw,56px);line-height:1.08;letter-spacing:-.02em">Quem cuida do seu caso</h2></div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:28px">
+
+<div class="lawyer rv" style="display:flex;flex-direction:column;gap:18px">
+<div style="aspect-ratio:3/4;border-radius:20px;overflow:hidden;background:#E4DCCF">
+<div class="ph" style="width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#8E8474">
+<svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#8E8474" stroke-width="1" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1.5-4.5 5-6 8-6s6.5 1.5 8 6"></path></svg>
+<span style="font-size:12px;letter-spacing:.18em;text-transform:uppercase">Foto</span></div></div>
+<div><p style="margin:0;font-family:Fraunces,Georgia,serif;font-size:28px">Dr. Rafael Valença</p>
+<p style="margin:6px 0 0;font-size:14px;color:#6E6455">Sócio fundador · Previdenciário e Trabalhista</p></div></div>
+
+<div class="lawyer rv" style="display:flex;flex-direction:column;gap:18px">
+<div style="aspect-ratio:3/4;border-radius:20px;overflow:hidden;background:#E4DCCF">
+<div class="ph" style="width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#8E8474">
+<svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#8E8474" stroke-width="1" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1.5-4.5 5-6 8-6s6.5 1.5 8 6"></path></svg>
+<span style="font-size:12px;letter-spacing:.18em;text-transform:uppercase">Foto</span></div></div>
+<div><p style="margin:0;font-family:Fraunces,Georgia,serif;font-size:28px">Dra. Helena Duarte</p>
+<p style="margin:6px 0 0;font-size:14px;color:#6E6455">Família e Sucessões</p></div></div>
+
+<div class="lawyer rv" style="display:flex;flex-direction:column;gap:18px">
+<div style="aspect-ratio:3/4;border-radius:20px;overflow:hidden;background:#E4DCCF">
+<div class="ph" style="width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#8E8474">
+<svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#8E8474" stroke-width="1" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1.5-4.5 5-6 8-6s6.5 1.5 8 6"></path></svg>
+<span style="font-size:12px;letter-spacing:.18em;text-transform:uppercase">Foto</span></div></div>
+<div><p style="margin:0;font-family:Fraunces,Georgia,serif;font-size:28px">Dr. Marcos Lima</p>
+<p style="margin:6px 0 0;font-size:14px;color:#6E6455">Consumidor e Cível</p></div></div>
+</div></div>
+</section>
+
+<section style="max-width:1280px;margin:0 auto;padding:120px 32px">
+<div class="rv" style="margin-bottom:56px"><p style="margin:0 0 16px;font-size:13px;letter-spacing:.28em;text-transform:uppercase;color:#C9A46A">Como funciona</p>
+<h2 style="margin:0;font-family:Fraunces,Georgia,serif;font-weight:600;font-size:clamp(36px,4vw,56px);line-height:1.08;letter-spacing:-.02em">Do primeiro contato<br>à solução</h2></div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0;border-top:1px solid rgba(201,164,106,.3)">
+
+<div class="rv" style="padding:40px 32px 0 0">
+<p style="margin:0;font-family:Fraunces,Georgia,serif;font-size:72px;line-height:1;color:#C9A46A">01</p>
+<p style="margin:20px 0 10px;font-size:20px;font-weight:600">Você conta o seu caso</p>
+<p style="margin:0;color:#A39A8C;line-height:1.7;max-width:340px">Pelo WhatsApp ou no escritório, sem compromisso.</p></div>
+
+<div class="rv" style="padding:40px 32px 0 0">
+<p style="margin:0;font-family:Fraunces,Georgia,serif;font-size:72px;line-height:1;color:#C9A46A">02</p>
+<p style="margin:20px 0 10px;font-size:20px;font-weight:600">Analisamos e explicamos</p>
+<p style="margin:0;color:#A39A8C;line-height:1.7;max-width:340px">Você recebe um parecer claro sobre seus direitos e as opções possíveis.</p></div>
+
+<div class="rv" style="padding:40px 32px 0 0">
+<p style="margin:0;font-family:Fraunces,Georgia,serif;font-size:72px;line-height:1;color:#C9A46A">03</p>
+<p style="margin:20px 0 10px;font-size:20px;font-weight:600">Cuidamos de tudo</p>
+<p style="margin:0;color:#A39A8C;line-height:1.7;max-width:340px">Acompanhamos cada etapa e mantemos você informado do andamento.</p></div>
+</div>
+</section>
+
+<section id="depoimentos" style="background:#12171E;padding:120px 32px">
+<div style="max-width:1280px;margin:0 auto">
+<div class="rv" style="display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;margin-bottom:56px">
+<div><p style="margin:0 0 16px;font-size:13px;letter-spacing:.28em;text-transform:uppercase;color:#C9A46A">Depoimentos</p>
+<h2 style="margin:0;font-family:Fraunces,Georgia,serif;font-weight:600;font-size:clamp(36px,4vw,56px);line-height:1.08;letter-spacing:-.02em">O que dizem<br>nossos clientes</h2></div>
+<p style="margin:0;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#7E7568">Depoimentos de exemplo</p></div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px">
+
+<figure class="card rv" style="margin:0;background:#0E1217;border:1px solid rgba(237,230,218,.08);border-radius:22px;padding:36px 32px;display:flex;flex-direction:column;gap:24px">
+<div style="display:flex;gap:4px" role="img" aria-label="5 de 5 estrelas">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="#C9A46A" aria-hidden="true"><path d="M12 2l3 7 7 .6-5.3 4.6 1.7 7.1L12 17.6 5.6 21.3l1.7-7.1L2 9.6 9 9z"></path></svg><svg width="16" height="16" viewBox="0 0 24 24" fill="#C9A46A" aria-hidden="true"><path d="M12 2l3 7 7 .6-5.3 4.6 1.7 7.1L12 17.6 5.6 21.3l1.7-7.1L2 9.6 9 9z"></path></svg><svg width="16" height="16" viewBox="0 0 24 24" fill="#C9A46A" aria-hidden="true"><path d="M12 2l3 7 7 .6-5.3 4.6 1.7 7.1L12 17.6 5.6 21.3l1.7-7.1L2 9.6 9 9z"></path></svg><svg width="16" height="16" viewBox="0 0 24 24" fill="#C9A46A" aria-hidden="true"><path d="M12 2l3 7 7 .6-5.3 4.6 1.7 7.1L12 17.6 5.6 21.3l1.7-7.1L2 9.6 9 9z"></path></svg><svg width="16" height="16" viewBox="0 0 24 24" fill="#C9A46A" aria-hidden="true"><path d="M12 2l3 7 7 .6-5.3 4.6 1.7 7.1L12 17.6 5.6 21.3l1.7-7.1L2 9.6 9 9z"></path></svg></div>
+<blockquote style="margin:0;font-family:Fraunces,Georgia,serif;font-size:24px;line-height:1.4;font-style:italic">“Explicaram tudo com paciência e me mantiveram informada do começo ao fim.”</blockquote>
+<figcaption style="display:flex;align-items:center;gap:14px;margin-top:auto">
+<span style="width:46px;height:46px;border-radius:50%;background:#C9A46A;color:#0E1217;display:flex;align-items:center;justify-content:center;font-weight:700">MS</span>
+<span><span style="display:block;font-weight:600">Maria S.</span><span style="display:block;font-size:13px;color:#7E7568">Previdenciário</span></span></figcaption>
+</figure>
+
+<figure class="card rv" style="margin:0;background:#0E1217;border:1px solid rgba(237,230,218,.08);border-radius:22px;padding:36px 32px;display:flex;flex-direction:column;gap:24px">
+<div style="display:flex;gap:4px" role="img" aria-label="5 de 5 estrelas">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="#C9A46A" aria-hidden="true"><path d="M12 2l3 7 7 .6-5.3 4.6 1.7 7.1L12 17.6 5.6 21.3l1.7-7.1L2 9.6 9 9z"></path></svg><svg width="16" height="16" viewBox="0 0 24 24" fill="#C9A46A" aria-hidden="true"><path d="M12 2l3 7 7 .6-5.3 4.6 1.7 7.1L12 17.6 5.6 21.3l1.7-7.1L2 9.6 9 9z"></path></svg><svg width="16" height="16" viewBox="0 0 24 24" fill="#C9A46A" aria-hidden="true"><path d="M12 2l3 7 7 .6-5.3 4.6 1.7 7.1L12 17.6 5.6 21.3l1.7-7.1L2 9.6 9 9z"></path></svg><svg width="16" height="16" viewBox="0 0 24 24" fill="#C9A46A" aria-hidden="true"><path d="M12 2l3 7 7 .6-5.3 4.6 1.7 7.1L12 17.6 5.6 21.3l1.7-7.1L2 9.6 9 9z"></path></svg><svg width="16" height="16" viewBox="0 0 24 24" fill="#C9A46A" aria-hidden="true"><path d="M12 2l3 7 7 .6-5.3 4.6 1.7 7.1L12 17.6 5.6 21.3l1.7-7.1L2 9.6 9 9z"></path></svg></div>
+<blockquote style="margin:0;font-family:Fraunces,Georgia,serif;font-size:24px;line-height:1.4;font-style:italic">“Atendimento rápido pelo WhatsApp e muita clareza sobre o que esperar.”</blockquote>
+<figcaption style="display:flex;align-items:center;gap:14px;margin-top:auto">
+<span style="width:46px;height:46px;border-radius:50%;background:#C9A46A;color:#0E1217;display:flex;align-items:center;justify-content:center;font-weight:700">JR</span>
+<span><span style="display:block;font-weight:600">João R.</span><span style="display:block;font-size:13px;color:#7E7568">Trabalhista</span></span></figcaption>
+</figure>
+
+<figure class="card rv" style="margin:0;background:#0E1217;border:1px solid rgba(237,230,218,.08);border-radius:22px;padding:36px 32px;display:flex;flex-direction:column;gap:24px">
+<div style="display:flex;gap:4px" role="img" aria-label="5 de 5 estrelas">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="#C9A46A" aria-hidden="true"><path d="M12 2l3 7 7 .6-5.3 4.6 1.7 7.1L12 17.6 5.6 21.3l1.7-7.1L2 9.6 9 9z"></path></svg><svg width="16" height="16" viewBox="0 0 24 24" fill="#C9A46A" aria-hidden="true"><path d="M12 2l3 7 7 .6-5.3 4.6 1.7 7.1L12 17.6 5.6 21.3l1.7-7.1L2 9.6 9 9z"></path></svg><svg width="16" height="16" viewBox="0 0 24 24" fill="#C9A46A" aria-hidden="true"><path d="M12 2l3 7 7 .6-5.3 4.6 1.7 7.1L12 17.6 5.6 21.3l1.7-7.1L2 9.6 9 9z"></path></svg><svg width="16" height="16" viewBox="0 0 24 24" fill="#C9A46A" aria-hidden="true"><path d="M12 2l3 7 7 .6-5.3 4.6 1.7 7.1L12 17.6 5.6 21.3l1.7-7.1L2 9.6 9 9z"></path></svg><svg width="16" height="16" viewBox="0 0 24 24" fill="#C9A46A" aria-hidden="true"><path d="M12 2l3 7 7 .6-5.3 4.6 1.7 7.1L12 17.6 5.6 21.3l1.7-7.1L2 9.6 9 9z"></path></svg></div>
+<blockquote style="margin:0;font-family:Fraunces,Georgia,serif;font-size:24px;line-height:1.4;font-style:italic">“Num momento difícil, encontrei acolhimento e orientação segura.”</blockquote>
+<figcaption style="display:flex;align-items:center;gap:14px;margin-top:auto">
+<span style="width:46px;height:46px;border-radius:50%;background:#C9A46A;color:#0E1217;display:flex;align-items:center;justify-content:center;font-weight:700">AC</span>
+<span><span style="display:block;font-weight:600">Ana C.</span><span style="display:block;font-size:13px;color:#7E7568">Família</span></span></figcaption>
+</figure>
+</div></div>
+</section>
+
+<section id="duvidas" style="max-width:960px;margin:0 auto;padding:120px 32px">
+<div class="rv" style="text-align:center;margin-bottom:48px"><p style="margin:0 0 16px;font-size:13px;letter-spacing:.28em;text-transform:uppercase;color:#C9A46A">Dúvidas frequentes</p>
+<h2 style="margin:0;font-family:Fraunces,Georgia,serif;font-weight:600;font-size:clamp(36px,4vw,56px);line-height:1.08;letter-spacing:-.02em">Antes de conversar</h2></div>
+
+<details class="rv" style="border-bottom:1px solid rgba(237,230,218,.12);padding:26px 0">
+<summary style="display:flex;justify-content:space-between;align-items:center;gap:24px;font-size:20px;font-weight:500">A primeira conversa tem custo?<span class="plus" style="font-size:28px;color:#C9A46A;font-weight:400">+</span></summary>
+<p style="margin:16px 0 0;color:#A39A8C;line-height:1.75;max-width:720px">A primeira conversa serve para entender o seu caso e explicar os caminhos possíveis. Os valores são combinados com transparência antes de qualquer contratação.</p></details>
+
+<details class="rv" style="border-bottom:1px solid rgba(237,230,218,.12);padding:26px 0">
+<summary style="display:flex;justify-content:space-between;align-items:center;gap:24px;font-size:20px;font-weight:500">Atendem pessoas de outras cidades?<span class="plus" style="font-size:28px;color:#C9A46A;font-weight:400">+</span></summary>
+<p style="margin:16px 0 0;color:#A39A8C;line-height:1.75;max-width:720px">Sim. Boa parte do atendimento pode ser feita online, com reuniões por vídeo e envio de documentos pelo WhatsApp.</p></details>
+
+<details class="rv" style="border-bottom:1px solid rgba(237,230,218,.12);padding:26px 0">
+<summary style="display:flex;justify-content:space-between;align-items:center;gap:24px;font-size:20px;font-weight:500">Quais documentos devo separar?<span class="plus" style="font-size:28px;color:#C9A46A;font-weight:400">+</span></summary>
+<p style="margin:16px 0 0;color:#A39A8C;line-height:1.75;max-width:720px">Depende do caso. Na primeira conversa enviamos uma lista personalizada do que reunir.</p></details>
+
+<details class="rv" style="border-bottom:1px solid rgba(237,230,218,.12);padding:26px 0">
+<summary style="display:flex;justify-content:space-between;align-items:center;gap:24px;font-size:20px;font-weight:500">Como acompanho meu processo?<span class="plus" style="font-size:28px;color:#C9A46A;font-weight:400">+</span></summary>
+<p style="margin:16px 0 0;color:#A39A8C;line-height:1.75;max-width:720px">Você recebe atualizações a cada movimentação importante e pode tirar dúvidas diretamente com o advogado responsável.</p></details>
+
+</section>
+
+<section id="contato" style="padding:0 32px 120px">
+<div class="rv" style="max-width:1280px;margin:0 auto;border-radius:32px;padding:96px 48px;text-align:center;background:radial-gradient(120% 140% at 50% 0%,#2A2418 0%,#12171E 60%);border:1px solid rgba(201,164,106,.3)">
+<p style="margin:0 0 20px;font-size:13px;letter-spacing:.28em;text-transform:uppercase;color:#C9A46A">Primeira conversa</p>
+<h2 style="margin:0 auto;max-width:820px;font-family:Fraunces,Georgia,serif;font-weight:500;font-size:clamp(44px,5vw,76px);line-height:1.02">Converse com um advogado <span style="font-style:italic;color:#C9A46A">ainda hoje</span>.</h2>
+<p style="margin:24px auto 40px;max-width:520px;color:#BFB6A8;line-height:1.7">Conte sua situação pelo WhatsApp. Retornamos com os próximos passos e os documentos que você vai precisar.</p>
+<a class="btn pulse" href="#contato" style="display:inline-flex;align-items:center;gap:12px;background:#C9A46A;color:#0E1217;text-decoration:none;font-weight:700;font-size:17px;padding:20px 36px;border-radius:999px">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0E1217" stroke-width="1.8" aria-hidden="true"><path d="M3 21l1.6-4.6A8.5 8.5 0 1 1 7.7 19.6z"></path></svg>Chamar no WhatsApp</a>
+</div></section>
+
+<footer style="border-top:1px solid rgba(201,164,106,.18);padding:56px 32px">
+<div style="max-width:1280px;margin:0 auto;display:flex;justify-content:space-between;gap:40px;flex-wrap:wrap;font-size:14px;color:#8C8375;line-height:1.8">
+<div><p style="margin:0 0 8px;font-family:Fraunces,Georgia,serif;font-size:26px;color:#EDE6DA">Valença <span style="color:#C9A46A">Advocacia</span></p><p style="margin:0">Site de demonstração</p></div>
+<div><p style="margin:0;color:#EDE6DA;font-weight:600">Endereço</p><p style="margin:0">Av. Principal, 100 — Centro<br>Parauapebas — PA</p></div>
+<div><p style="margin:0;color:#EDE6DA;font-weight:600">Atendimento</p><p style="margin:0">Segunda a sexta, 8h às 18h<br>Atendimento pelo WhatsApp</p></div>
+<p style="margin:0;max-width:320px;font-size:12px">Conteúdo informativo, em conformidade com o Código de Ética e o Provimento 205/2021 da OAB.</p>
+</div></footer>
+
+<a class="pulse" href="#contato" aria-label="Chamar no WhatsApp" style="position:fixed;right:28px;bottom:28px;z-index:30;width:62px;height:62px;border-radius:50%;background:#C9A46A;display:flex;align-items:center;justify-content:center">
+<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#0E1217" stroke-width="1.8" aria-hidden="true"><path d="M3 21l1.6-4.6A8.5 8.5 0 1 1 7.7 19.6z"></path><path d="M9 9.5c.5 2.5 2.5 4.5 5 5l1.2-1.2 2 1-.6 1.7c-4 .3-8.6-4.3-8.3-8.3L10 7.1l1 2z"></path></svg></a>
+</div>
+<script>
+(function(){var els=document.querySelectorAll('.rv');if(CSS.supports&&CSS.supports('animation-timeline','view()'))return;
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.15});
+els.forEach(function(el){el.classList.add('pre');io.observe(el)});})();
+</script>
+</body>
+</html>
