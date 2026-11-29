@@ -39,12 +39,6 @@ p{margin:0}
 .zap svg{width:28px;height:28px;stroke:var(--onacc,#111);fill:none;stroke-width:1.8}
 /* barra de progresso */
 .prog{position:fixed;top:0;left:0;height:3px;width:100%;background:var(--acc);transform-origin:left;transform:scaleX(0);z-index:70}
-/* cursor */
-.cur,.cur2{position:fixed;top:0;left:0;pointer-events:none;z-index:80;border-radius:50%;transform:translate(-50%,-50%);display:none}
-.cur{width:8px;height:8px;background:var(--acc)}
-.cur2{width:38px;height:38px;border:1px solid var(--acc);transition:width .3s,height .3s,background .3s}
-.cur2.big{width:74px;height:74px;background:color-mix(in srgb,var(--acc) 14%,transparent)}
-@media (hover:hover) and (pointer:fine){.cur,.cur2{display:block}}
 /* animações de entrada */
 [data-r]{opacity:0;transform:translateY(46px);transition:opacity 1.1s cubic-bezier(.2,.7,.1,1),transform 1.1s cubic-bezier(.2,.7,.1,1)}
 [data-r="l"]{transform:translateX(-50px)}[data-r="r"]{transform:translateX(50px)}[data-r="s"]{transform:scale(.92)}
@@ -53,9 +47,11 @@ p{margin:0}
 .split .w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.08em}
 .split .w>span{display:inline-block;transform:translateY(110%);transition:transform 1.1s cubic-bezier(.2,.7,.1,1)}
 .split.in .w>span{transform:none}
-.kb{animation:fxkb 18s ease-in-out infinite alternate}
+.kb{animation:fxkb 18s ease-in-out infinite alternate;will-change:transform}
+main>section:first-child>div:first-child{animation:fxintro 1.8s cubic-bezier(.7,0,.2,1) both}
 .float{animation:fxfloat 6s ease-in-out infinite}
 .grain{position:fixed;inset:-50%;z-index:90;pointer-events:none;opacity:.05;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:fxgrain 1s steps(4) infinite}
+@keyframes fxintro{from{clip-path:inset(14% 10% 14% 10% round 40px);transform:scale(1.04)}to{clip-path:inset(0 0 0 0 round 0);transform:none}}
 @keyframes fxshine{0%,55%{transform:translateX(-120%)}85%,100%{transform:translateX(120%)}}
 @keyframes fxmq{to{transform:translateX(-50%)}}
 @keyframes fxpulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--acc) 55%,transparent)}100%{box-shadow:0 0 0 20px transparent}}

@@ -33,13 +33,8 @@
     if(prog) prog.style.transform='scaleX('+(h>0?y/h:0)+')';
     if(!reduz) par.forEach(function(el){ var r=el.getBoundingClientRect(), c=(r.top+r.height/2-innerHeight/2); el.style.transform='translate3d(0,'+(c*-parseFloat(el.dataset.par)).toFixed(1)+'px,0)'; });
   }
-  addEventListener('scroll',function(){ requestAnimationFrame(rolar); },{passive:true}); rolar();
+  var tk=false; addEventListener('scroll',function(){ if(tk) return; tk=true; requestAnimationFrame(function(){ rolar(); tk=false; }); },{passive:true}); rolar();
   if(reduz || !matchMedia('(hover:hover) and (pointer:fine)').matches) return;
-  // cursor
-  var c1=document.createElement('div'), c2=document.createElement('div'); c1.className='cur'; c2.className='cur2'; c1.style.opacity=c2.style.opacity='0'; document.body.append(c1,c2);
-  var mx=0,my=0,rx=0,ry=0; addEventListener('mousemove',function(e){ c1.style.opacity=c2.style.opacity='1'; mx=e.clientX; my=e.clientY; c1.style.transform='translate('+mx+'px,'+my+'px) translate(-50%,-50%)'; });
-  (function loop(){ rx+=(mx-rx)*.16; ry+=(my-ry)*.16; c2.style.transform='translate('+rx+'px,'+ry+'px) translate(-50%,-50%)'; requestAnimationFrame(loop); })();
-  document.querySelectorAll('a,button,.card,.tilt').forEach(function(el){ el.addEventListener('mouseenter',function(){c2.classList.add('big');}); el.addEventListener('mouseleave',function(){c2.classList.remove('big');}); });
   // botões magnéticos
   document.querySelectorAll('.btn').forEach(function(b){ b.addEventListener('mousemove',function(e){ var r=b.getBoundingClientRect(); b.style.transform='translate('+((e.clientX-r.left-r.width/2)*.18)+'px,'+((e.clientY-r.top-r.height/2)*.3)+'px)'; }); b.addEventListener('mouseleave',function(){ b.style.transform=''; }); });
   // cards com inclinação 3D
