@@ -47,23 +47,4 @@
   document.querySelectorAll('.tilt').forEach(function(el){ el.addEventListener('mousemove',function(e){ var r=el.getBoundingClientRect(), x=(e.clientX-r.left)/r.width-.5, y=(e.clientY-r.top)/r.height-.5; el.style.transform='perspective(900px) rotateY('+(x*8)+'deg) rotateX('+(-y*8)+'deg) translateY(-6px)'; }); el.addEventListener('mouseleave',function(){ el.style.transform=''; }); });
 })();
 
-// navegação de apresentação: bolinhas + seta no canto direito (e seta → do teclado)
-(function(){
-  var S=[['imobiliaria','Imobiliária'],['advogado','Advocacia'],['odontologia','Odontologia'],['energia-solar','Energia solar'],['pastelaria','Pastelaria']];
-  var m=location.pathname.match(/\/sites\/([^\/]+)\//); if(!m) return;
-  var at=-1; S.forEach(function(s,i){ if(s[0]===m[1]) at=i; }); if(at<0) return;
-  var st=document.createElement('style');
-  st.textContent='.pnav{position:fixed;right:14px;top:50%;transform:translateY(-50%);z-index:9999;display:flex;flex-direction:column;align-items:center;gap:10px;padding:12px 8px;border-radius:999px;background:rgba(20,20,20,.28);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);opacity:.45;transition:opacity .3s}.pnav:hover{opacity:1}.pnav a{display:block;width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.55);transition:transform .25s,background .25s}.pnav a:hover{transform:scale(1.4)}.pnav a.on{background:#fff;transform:scale(1.35)}.pnav .nx{width:auto;height:auto;background:none;color:#fff;font:700 18px/1 system-ui,sans-serif;margin-top:2px}.pnav .nx:hover{transform:translateX(2px)}.pfade{position:fixed;inset:0;background:#000;z-index:10000;opacity:0;pointer-events:none;transition:opacity .35s}.pfade.on{opacity:1}@media (max-width:760px){.pnav{right:6px;gap:8px;padding:10px 6px}}';
-  document.head.appendChild(st);
-  var fd=document.createElement('div'); fd.className='pfade'; document.body.appendChild(fd);
-  function ir(i){ fd.classList.add('on'); setTimeout(function(){ location.href='../'+S[i][0]+'/'; },350); }
-  var nv=document.createElement('nav'); nv.className='pnav'; nv.setAttribute('aria-label','Outros sites de exemplo');
-  S.forEach(function(s,i){ var a=document.createElement('a'); a.href='../'+s[0]+'/'; a.title=s[1]; a.setAttribute('aria-label',s[1]); if(i===at) a.className='on';
-    a.addEventListener('click',function(e){ e.preventDefault(); if(i!==at) ir(i); }); nv.appendChild(a); });
-  var nx=document.createElement('a'); nx.className='nx'; nx.href='#'; nx.textContent='›'; nx.title='Próximo site'; nx.setAttribute('aria-label','Próximo site');
-  nx.addEventListener('click',function(e){ e.preventDefault(); ir((at+1)%S.length); }); nv.appendChild(nx);
-  document.body.appendChild(nv);
-  addEventListener('keydown',function(e){ if(/input|select|textarea/i.test(e.target.tagName)) return;
-    if(e.key==='ArrowRight') ir((at+1)%S.length); if(e.key==='ArrowLeft') ir((at+S.length-1)%S.length); });
-  addEventListener('pageshow',function(e){ if(e.persisted) fd.classList.remove('on'); });
-})();
+(function(){ var s=document.createElement('script'); s.src=(document.currentScript&&document.currentScript.src||'../_fx/fx.js').replace(/fx\.js.*$/,'nav.js'); document.body.appendChild(s); })();
