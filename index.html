@@ -9845,20 +9845,20 @@ function pnlCampLigar(body){
 
 /* 🚀 Divulgar sites: campanha de mensagens no WhatsApp pra capivarinha.sites (separada das músicas) */
 var _pnlSi=null, _pnlSiCarr=false;
-var SITES_TEXTO='⭐⭐⭐⭐⭐ Crie seu site profissional!\n\n✨ Pronto em 2 horas, totalmente personalizado, do seu jeito e do seu estilo.\n\n⭐ Perfeito no celular e no computador\n⭐ Botão e pedidos direto no seu WhatsApp\n⭐ Painel administrativo de brinde\n\n💰 Promoção de lançamento: R$ 199\n🤝 Você só paga quando receber o site pronto\n\n👀 Veja exemplos: capivarinhalove.com.br/sites\n👇 Toque em "Enviar mensagem" e garanta o seu!';
+var SITES_TEXTO='⭐⭐⭐⭐⭐ Crie seu site profissional!\n\n✨ Pronto em 2 horas, totalmente personalizado, do seu jeito e do seu estilo.\n\n⭐ Perfeito no celular e no computador\n⭐ Botão e pedidos direto no seu WhatsApp\n⭐ Painel administrativo de brinde\n\n💰 Promoção de lançamento: R$ 199\n🤝 Você só paga quando receber o site pronto\n\n👀 Veja exemplos: capivarinhalove.com.br/sites\n👇 Toque em "Saiba mais" e garanta o seu!';
 function pnlSitesHtml(){
   var d=_pnlSi||{};
   var POS=[['ig_reels','Reels do Instagram'],['ig_story','Stories do Instagram'],['ig_feed','Feed do Instagram'],['fb_reels','Reels do Facebook'],['fb_story','Stories do Facebook'],['fb_feed','Feed do Facebook']];
   var zap=d.zap?'<b>'+esc(d.zap)+'</b>':(d.erroPagina?'<span style="color:#c0392b">'+esc(d.erroPagina)+'</span>':(_pnlSi?'<span style="color:#c0392b">nenhum WhatsApp ligado a essa Página</span>':'carregando…'));
   return '<div class="dsh-card gst-card robo"><div class="dsh-t">🚀 Divulgar sites · capivarinha.sites</div>'+
-    '<div class="dsh-nota" style="margin:0 0 .6rem">Campanha de <b>mensagens no WhatsApp</b> (Engajamento → Mensagens → WhatsApp → Maximizar conversas), <b>Brasil todo</b>, vídeo <b>vertical 9:16</b>. Fica separada das músicas: os robôs das músicas não mexem nela. Nasce <b>pausada</b> pra você conferir e ligar.</div>'+
-    '<div class="na-blk"><b>📞 Página e Instagram</b><div class="na-info">Usando os mesmos das músicas: <b>'+esc(d.pagina||'Capivarinha Love')+'</b> e o Instagram dela · WhatsApp ligado à Página: '+zap+'</div></div>'+
+    '<div class="dsh-nota" style="margin:0 0 .6rem">Campanha de <b>tráfego pro site</b> (Tráfego → Visualizações da página de destino → <b>capivarinhalove.com.br/sites</b>, botão "Saiba mais"). De lá a pessoa chama no WhatsApp. <b>Brasil todo</b>, vídeo <b>vertical 9:16</b>. Fica separada das músicas: os robôs das músicas não mexem nela. Nasce <b>pausada</b> pra você conferir e ligar.</div>'+
+    '<div class="na-blk"><b>📞 Página e Instagram</b><div class="na-info">Usando os mesmos das músicas: <b>'+esc(d.pagina||'Capivarinha Love')+'</b> e o Instagram dela.</div></div>'+
     '<div class="robo-cfg">'+
       '<label>🎬 Vídeo vertical (9:16)<input type="file" id="siVideo" accept="video/*"><small id="siVInfo" class="na-info"></small></label>'+
       '<label>Nome (só pra você)<input type="text" id="siNome" maxlength="50" value="Site R$ 199"></label>'+
       '<label>Texto do anúncio<textarea id="siTexto" rows="8">'+esc(SITES_TEXTO)+'</textarea></label>'+
       '<div class="robo-g"><label>Orçamento total (R$/dia)<input type="number" id="siOrc" min="6" step="1" value="50"></label><label>Idade mínima<input type="number" id="siIMin" min="18" max="64" value="25"></label><label>Idade máxima<input type="number" id="siIMax" min="19" max="65" value="55"></label></div>'+
-      '<div class="na-blk"><b>📍 Onde aparecer</b><div class="na-pos">'+POS.map(function(o){ return '<label class="na-ck"><input type="checkbox" data-sipos="'+o[0]+'" checked> '+o[1]+'</label>'; }).join('')+'</div></div>'+
+      '<div class="na-blk"><b>📍 Onde aparecer</b><div class="na-pos">'+POS.map(function(o){ return '<label class="na-ck"><input type="checkbox" data-sipos="'+o[0]+'"'+(o[0]==='fb_story'?'':' checked')+'> '+o[1]+'</label>'; }).join('')+'</div></div>'+
       '<div class="na-blk"><b>🎯 Público</b> <small>marcando os dois, viram 2 conjuntos com o mesmo valor pra comparar</small><div class="na-pos">'+
         '<label class="na-ck"><input type="checkbox" data-sipub="interesses" checked> Interesses de empreendedor (pequenas empresas, empreendedorismo…)</label>'+
         '<label class="na-ck"><input type="checkbox" data-sipub="meta" checked> Meta descobre (Advantage+)</label></div></div>'+

@@ -175,7 +175,8 @@ h1,h2,h3,.sora{font-family:Sora,Inter,sans-serif;letter-spacing:-.03em;line-heig
 .mz .hd{background:var(--hdbg,rgba(7,6,14,.88))!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 .mz [data-dz] .btn,.mz [data-dz] .bt{zoom:2.1}
 .mz .sv-pin{top:calc(var(--hh,64px) / var(--z));z-index:6}
-.mz .sv[data-dz]{height:2000px!important;margin-bottom:-1180px;position:relative;z-index:5;background:transparent!important}</style></head><body>
+.mz .sv[data-dz]{height:2000px!important;margin-bottom:-1180px;position:relative;z-index:5;background:transparent!important}</style><script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','2102013347063288');fbq('track','PageView');</script>
+</head><body>
 <header class="hd" id="hd"><div class="wrap">
 <a class="lg" href="#"><img src="/favicon-96.png" alt="" width="40" height="40"><span>capivarinha<em class="grad">.sites</em></span></a>
 <nav class="nav"><a href="#exemplos">Exemplos</a><a href="#recursos">O que vem</a><a href="#preco">Preço</a><a class="bt bt-z" href="https://wa.me/5594991156831?text=Ol%C3%A1%21%20Quero%20meu%20site%20personalizado%20por%20R%24%20199%20%F0%9F%9A%80" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7a2.8 2.8 0 0 0 1.8-1.3 2.3 2.3 0 0 0 .2-1.3c-.1-.1-.2-.2-.5-.3z"/></svg>Chamar no WhatsApp</a></nav>
@@ -255,6 +256,7 @@ if(location.hash){history.replaceState(null,'',location.pathname+location.search
 scrollTo(0,0);addEventListener('load',function(){scrollTo(0,0)});addEventListener('pageshow',function(e){if(e.persisted)scrollTo(0,0)});
 var R=matchMedia('(prefers-reduced-motion: reduce)').matches;
 document.querySelectorAll('a[href^="#"]').forEach(function(a){a.addEventListener('click',function(e){var id=a.getAttribute('href').slice(1),t=id&&document.getElementById(id);if(!t)return;e.preventDefault();t.scrollIntoView({behavior:'smooth'})})});
+document.querySelectorAll('a[href*="wa.me"]').forEach(function(a){a.addEventListener('click',function(){try{fbq('track','Contact',{content_name:'site 199'})}catch(e){}})});
 // header
 var hd=document.getElementById('hd');addEventListener('scroll',function(){hd.classList.toggle('sc',scrollY>20)},{passive:true});
 // sites rodando nas telas

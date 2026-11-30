@@ -1,4 +1,6 @@
-// Cria a campanha da capivarinha.sites: Engajamento → Mensagens → WhatsApp, vídeo vertical, tudo PAUSADO pra conferir.
+// Cria a campanha da capivarinha.sites: Tráfego → Visualizações da página de destino (capivarinhalove.com.br/sites/), vídeo vertical, tudo PAUSADO pra conferir.
+// Da página a pessoa chama no WhatsApp (o clique vira o evento "Contact" no pixel).
+const DESTINO = 'https://capivarinhalove.com.br/sites/';
 import { getStore } from '@netlify/blobs';
 import { graph, graphConta, logRobo } from './_meta.mjs';
 const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -48,18 +50,18 @@ export default async (req) => {
     const data = new Date(Date.now() - 3 * 3600000).toISOString().slice(0, 10).split('-').reverse().join('/');
     const base = 'Sites · ' + a.nome + ' · ' + data;
     // 4) anúncio (vídeo + botão "Enviar mensagem" no WhatsApp)
-    await etapa('Montando o anúncio com o botão do WhatsApp…');
+    await etapa('Montando o anúncio com o botão "Saiba mais" → capivarinha.sites…');
     const criativo = await graphConta('POST', 'adcreatives', {
       name: base,
       object_story_spec: Object.assign({ page_id: a.pageId }, a.igId ? { instagram_user_id: a.igId } : {}, {
-        video_data: { video_id: a.videoId, image_url: thumb, message: a.texto, call_to_action: { type: 'WHATSAPP_MESSAGE', value: { app_destination: 'WHATSAPP' } } }
+        video_data: { video_id: a.videoId, image_url: thumb, message: a.texto, title: 'Seu site profissional em 2 horas', link_description: 'Promoção de lançamento: R$ 199', call_to_action: { type: 'LEARN_MORE', value: { link: DESTINO } } }
       })
     });
     criados.push(criativo.id);
 
     // 5) campanha (sem orçamento próprio: cada conjunto tem o seu, valores iguais)
-    await etapa('Criando a campanha de mensagens no WhatsApp…');
-    const camp = await graphConta('POST', 'campaigns', { name: base, objective: 'OUTCOME_ENGAGEMENT', status: 'PAUSED', special_ad_categories: [], buying_type: 'AUCTION', is_adset_budget_sharing_enabled: false });
+    await etapa('Criando a campanha de tráfego pro site…');
+    const camp = await graphConta('POST', 'campaigns', { name: base, objective: 'OUTCOME_TRAFFIC', status: 'PAUSED', special_ad_categories: [], buying_type: 'AUCTION', is_adset_budget_sharing_enabled: false });
     criados.unshift(camp.id);
     const cada = Math.max(6, Math.round(a.orcamento / a.publicos.length * 100) / 100);
     const conjuntos = [];
@@ -69,19 +71,19 @@ export default async (req) => {
       const targeting = Object.assign({ geo_locations: { countries: ['BR'] }, age_min: a.idadeMin, age_max: a.idadeMax }, POS,
         pub === 'interesses' ? { flexible_spec: [{ interests: ints }], targeting_automation: { advantage_audience: 0 } } : { targeting_automation: { advantage_audience: 1 } });
       const s = await graphConta('POST', 'adsets', {
-        name: nm, campaign_id: camp.id, billing_event: 'IMPRESSIONS', optimization_goal: 'CONVERSATIONS', destination_type: 'WHATSAPP',
-        bid_strategy: 'LOWEST_COST_WITHOUT_CAP', daily_budget: String(Math.round(cada * 100)), promoted_object: { page_id: a.pageId }, targeting, status: 'PAUSED'
+        name: nm, campaign_id: camp.id, billing_event: 'IMPRESSIONS', optimization_goal: 'LANDING_PAGE_VIEWS', destination_type: 'WEBSITE',
+        bid_strategy: 'LOWEST_COST_WITHOUT_CAP', daily_budget: String(Math.round(cada * 100)), targeting, status: 'PAUSED'
       });
       await graphConta('POST', 'ads', { name: nm, adset_id: s.id, creative: { creative_id: criativo.id }, status: 'PAUSED' });
       conjuntos.push(nm);
     }
     j.feito = true; j.ok = true; j.campanha = camp.id;
     j.etapa = 'Pronto ✓ Criei a campanha "' + base + '" com ' + conjuntos.length + ' conjunto(s), ' + a.posicoes.length + ' posicionamentos, Brasil, ' + a.idadeMin + '–' + a.idadeMax + ' anos' + (ints.length && a.publicos.indexOf('interesses') >= 0 ? ', interesses: ' + ints.map((x) => x.name).join(', ') : '') +
-      '. Ela está PAUSADA: abra o Gerenciador de Anúncios, confira se o botão leva pro WhatsApp certo e ligue.';
+      '. Ela está PAUSADA: abra o Gerenciador de Anúncios, confira e ligue.';
     await L.setJSON(k, j);
     const sc = (await L.get('sites_anuncio_cfg', { type: 'json' }).catch(() => null)) || {};
     await L.setJSON('sites_anuncio_cfg', Object.assign(sc, { ultimo: { nome: base, id: camp.id, em: Date.now() } })).catch(() => {});
-    await logRobo({ tipo: 'publicou', camp: base, id: camp.id, motivo: '🚀 campanha de sites (WhatsApp) criada pausada · R$ ' + a.orcamento + '/dia' }).catch(() => {});
+    await logRobo({ tipo: 'publicou', camp: base, id: camp.id, motivo: '🚀 campanha de sites (tráfego pro site) criada pausada · R$ ' + a.orcamento + '/dia' }).catch(() => {});
   } catch (e) {
     for (const id of criados) { try { await graph('DELETE', id, {}); } catch (x) {} }
     j.feito = true; j.ok = false; j.erro = e.message; j.etapa = 'Não deu certo: ' + e.message;
