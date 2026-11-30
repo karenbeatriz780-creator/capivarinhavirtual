@@ -9845,16 +9845,14 @@ function pnlCampLigar(body){
 
 /* 🚀 Divulgar sites: campanha de mensagens no WhatsApp pra capivarinha.sites (separada das músicas) */
 var _pnlSi=null, _pnlSiCarr=false;
-var SITES_TEXTO='🚀 Seu site profissional pronto em 2 horas!\n\nTotalmente personalizado, do seu jeito e do seu estilo: você escolhe as cores e o estilo.\n\n✅ Perfeito no celular e no computador\n✅ Botão e pedidos direto no seu WhatsApp\n✅ Painel administrativo de brinde\n\n💰 Promoção de lançamento: R$ 199\n🤝 Você só paga quando receber o site pronto\n\n👇 Toque em "Enviar mensagem" e garanta o seu';
+var SITES_TEXTO='⭐⭐⭐⭐⭐ Crie seu site profissional!\n\n✨ Pronto em 2 horas, totalmente personalizado, do seu jeito e do seu estilo.\n\n⭐ Perfeito no celular e no computador\n⭐ Botão e pedidos direto no seu WhatsApp\n⭐ Painel administrativo de brinde\n\n💰 Promoção de lançamento: R$ 199\n🤝 Você só paga quando receber o site pronto\n\n👀 Veja exemplos: capivarinhalove.com.br/sites\n👇 Toque em "Enviar mensagem" e garanta o seu!';
 function pnlSitesHtml(){
   var d=_pnlSi||{};
   var POS=[['ig_reels','Reels do Instagram'],['ig_story','Stories do Instagram'],['ig_feed','Feed do Instagram'],['fb_reels','Reels do Facebook'],['fb_story','Stories do Facebook'],['fb_feed','Feed do Facebook']];
   var zap=d.zap?'<b>'+esc(d.zap)+'</b>':(d.erroPagina?'<span style="color:#c0392b">'+esc(d.erroPagina)+'</span>':(_pnlSi?'<span style="color:#c0392b">nenhum WhatsApp ligado a essa Página</span>':'carregando…'));
   return '<div class="dsh-card gst-card robo"><div class="dsh-t">🚀 Divulgar sites · capivarinha.sites</div>'+
     '<div class="dsh-nota" style="margin:0 0 .6rem">Campanha de <b>mensagens no WhatsApp</b> (Engajamento → Mensagens → WhatsApp → Maximizar conversas), <b>Brasil todo</b>, vídeo <b>vertical 9:16</b>. Fica separada das músicas: os robôs das músicas não mexem nela. Nasce <b>pausada</b> pra você conferir e ligar.</div>'+
-    '<div class="na-blk"><b>📞 Para onde vão as conversas</b><div class="na-info">Página: <b>'+esc(d.pagina||d.pageId||'…')+'</b> · WhatsApp ligado: '+zap+'</div>'+
-      '<div class="robo-cfg" style="margin-top:.4rem"><div class="robo-g"><label>ID da Página<input type="text" id="siPage" value="'+esc(d.pageId||'')+'"></label><label>ID do Instagram<input type="text" id="siIg" value="'+esc(d.igId||'')+'"></label></div></div>'+
-      '<small class="na-info">O anúncio abre o WhatsApp que está ligado a essa Página. Pra cair no +55 94 99115-6831, ligue esse número à Página (Configurações da Página → WhatsApp).</small></div>'+
+    '<div class="na-blk"><b>📞 Página e Instagram</b><div class="na-info">Usando os mesmos das músicas: <b>'+esc(d.pagina||'Capivarinha Love')+'</b> e o Instagram dela · WhatsApp ligado à Página: '+zap+'</div></div>'+
     '<div class="robo-cfg">'+
       '<label>🎬 Vídeo vertical (9:16)<input type="file" id="siVideo" accept="video/*"><small id="siVInfo" class="na-info"></small></label>'+
       '<label>Nome (só pra você)<input type="text" id="siNome" maxlength="50" value="Site R$ 199"></label>'+
@@ -9892,7 +9890,7 @@ function pnlSitesLigar(){
     if(!confirm('Criar a campanha de sites com R$ '+fmtPreco(orc)+' por dia, Brasil todo, '+pos.length+' posicionamentos e '+pubs.length+' público(s)?\n\nEla vai nascer PAUSADA pra você conferir no Gerenciador.')) return;
     if(!pedirSenhaAdmin()) return;
     pub.disabled=true;
-    var info={acao:'publicar',nome:el('siNome').value,texto:el('siTexto').value,orcamento:orc,idadeMin:Number(el('siIMin').value)||25,idadeMax:Number(el('siIMax').value)||55,posicoes:pos,publicos:pubs,pageId:el('siPage').value,igId:el('siIg').value};
+    var info={acao:'publicar',nome:el('siNome').value,texto:el('siTexto').value,orcamento:orc,idadeMin:Number(el('siIMin').value)||25,idadeMax:Number(el('siIMax').value)||55,posicoes:pos,publicos:pubs};
     function b64de(blob){ return new Promise(function(ok,no){ var fr=new FileReader(); fr.onload=function(){ ok(String(fr.result).split(',')[1]); }; fr.onerror=no; fr.readAsDataURL(blob); }); }
     var PED=3*1024*1024;
     post('/.netlify/functions/admin-criativo',{acao:'video-inicio',tamanho:f.size}).then(function(s0){

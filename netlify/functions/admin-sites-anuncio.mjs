@@ -20,7 +20,7 @@ export default async (req) => {
   const cfg = await lerCfg();
   const sc = (await L.get('sites_anuncio_cfg', { type: 'json' }).catch(() => null)) || {};
   if (req.method === 'GET') {
-    const pageId = sc.pageId || cfg.pageId || '', out = { pageId, igId: sc.igId || (pageId === cfg.pageId ? cfg.igId : '') || '', ultimo: sc.ultimo || null };
+    const pageId = cfg.pageId || '', out = { pageId, igId: cfg.igId || '', ultimo: sc.ultimo || null }; // mesma Página e Instagram das músicas
     try { const p = await graph('GET', pageId, { fields: 'name,whatsapp_number' }); out.pagina = p.name || ''; out.zap = p.whatsapp_number || ''; } catch (e) { out.erroPagina = e.message; }
     return json(out);
   }
@@ -29,9 +29,8 @@ export default async (req) => {
   const videoId = String(b.videoId || '').replace(/\D/g, '');
   if (!videoId) return json({ erro: 'Falta o vídeo.' }, 400);
   const POS_OK = ['ig_reels', 'ig_story', 'ig_feed', 'fb_reels', 'fb_story', 'fb_feed'];
-  const pageId = String(b.pageId || sc.pageId || cfg.pageId || '').replace(/\D/g, '');
-  let igId = String(b.igId || '').replace(/\D/g, '');
-  if (!igId && pageId === String(cfg.pageId)) igId = String(cfg.igId || '');
+  const pageId = String(cfg.pageId || '').replace(/\D/g, ''); // mesma Página e Instagram das músicas
+  let igId = String(cfg.igId || '').replace(/\D/g, '');
   if (!igId) { try { igId = String((await acharInstagram(pageId)).id || ''); } catch (e) {} }
   const dados = {
     videoId, pageId, igId,
@@ -43,7 +42,6 @@ export default async (req) => {
   };
   if (!dados.posicoes.length) return json({ erro: 'Marque pelo menos um posicionamento.' }, 400);
   if (!dados.publicos.length) dados.publicos = ['meta'];
-  await L.setJSON('sites_anuncio_cfg', Object.assign(sc, { pageId, igId })).catch(() => {});
   const job = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
   await L.setJSON('sjob_' + job, { etapa: 'Na fila…', em: Date.now(), dados });
   await fetch((process.env.URL || 'https://capivarinhalove.com.br') + '/.netlify/functions/sites-anuncio-background', {
