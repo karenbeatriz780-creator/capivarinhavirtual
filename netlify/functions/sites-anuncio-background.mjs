@@ -68,12 +68,21 @@ export default async (req) => {
     for (const pub of a.publicos) {
       const nm = base + (pub === 'interesses' ? ' · Interesses de empreendedor' : ' · Meta descobre');
       await etapa('Criando o conjunto "' + (pub === 'interesses' ? 'Interesses de empreendedor' : 'Meta descobre') + '" (Brasil, ' + a.idadeMin + '–' + a.idadeMax + ' anos, R$ ' + cada + '/dia)…');
-      const targeting = Object.assign({ geo_locations: { countries: ['BR'] }, age_min: a.idadeMin, age_max: a.idadeMax }, POS,
-        pub === 'interesses' ? { flexible_spec: [{ interests: ints }], targeting_automation: { advantage_audience: 0 } } : { targeting_automation: { advantage_audience: 1 } });
-      const s = await graphConta('POST', 'adsets', {
+      // Advantage+ ("Meta descobre"): a Meta não aceita idade máxima fixa — a faixa vai como SUGESTÃO (age_range)
+      const targeting = pub === 'interesses'
+        ? Object.assign({ geo_locations: { countries: ['BR'] }, age_min: a.idadeMin, age_max: a.idadeMax }, POS, { flexible_spec: [{ interests: ints }], targeting_automation: { advantage_audience: 0 } })
+        : Object.assign({ geo_locations: { countries: ['BR'] }, age_min: Math.min(a.idadeMin, 25), age_max: 65, age_range: [a.idadeMin, a.idadeMax] }, POS, { targeting_automation: { advantage_audience: 1 } });
+      const corpoSet = (tg) => ({
         name: nm, campaign_id: camp.id, billing_event: 'IMPRESSIONS', optimization_goal: 'LANDING_PAGE_VIEWS', destination_type: 'WEBSITE',
-        bid_strategy: 'LOWEST_COST_WITHOUT_CAP', daily_budget: String(Math.round(cada * 100)), targeting, status: 'PAUSED'
+        bid_strategy: 'LOWEST_COST_WITHOUT_CAP', daily_budget: String(Math.round(cada * 100)), targeting: tg, status: 'PAUSED'
       });
+      let s;
+      try { s = await graphConta('POST', 'adsets', corpoSet(targeting)); }
+      catch (e) { // se a conta não aceitar a sugestão de idade, cria sem ela (a Meta procura em todas as idades a partir da mínima)
+        if (pub !== 'meta') throw e;
+        const t2 = Object.assign({}, targeting); delete t2.age_range;
+        s = await graphConta('POST', 'adsets', corpoSet(t2));
+      }
       await graphConta('POST', 'ads', { name: nm, adset_id: s.id, creative: { creative_id: criativo.id }, status: 'PAUSED' });
       conjuntos.push(nm);
     }
