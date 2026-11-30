@@ -41,10 +41,18 @@
   }
   var tk=false; addEventListener('scroll',function(){ if(tk) return; tk=true; requestAnimationFrame(function(){ rolar(); tk=false; }); },{passive:true}); rolar();
   if(reduz || !matchMedia('(hover:hover) and (pointer:fine)').matches) return;
-  // botões magnéticos
-  document.querySelectorAll('.btn').forEach(function(b){ b.addEventListener('mousemove',function(e){ var r=b.getBoundingClientRect(); b.style.transform='translate('+((e.clientX-r.left-r.width/2)*.18)+'px,'+((e.clientY-r.top-r.height/2)*.3)+'px)'; }); b.addEventListener('mouseleave',function(){ b.style.transform=''; }); });
-  // cards com inclinação 3D
-  document.querySelectorAll('.tilt').forEach(function(el){ el.addEventListener('mousemove',function(e){ var r=el.getBoundingClientRect(), x=(e.clientX-r.left)/r.width-.5, y=(e.clientY-r.top)/r.height-.5; el.style.transform='perspective(900px) rotateY('+(x*8)+'deg) rotateX('+(-y*8)+'deg) translateY(-6px)'; }); el.addEventListener('mouseleave',function(){ el.style.transform=''; }); });
+  // botões e cartões ficam parados (sem seguir o mouse)
 })();
 
 (function(){ var s=document.createElement('script'); s.src=(document.currentScript&&document.currentScript.src||'../_fx/fx.js').replace(/fx\.js.*$/,'nav.js'); document.body.appendChild(s); })();
+// celular: pontinhos embaixo das listas que passam pro lado
+(function(){
+  if(innerWidth>820) return;
+  document.querySelectorAll('.grid').forEach(function(g){
+    if(g.closest('[data-dz]')) return; var n=g.children.length; if(n<3) return;
+    var pg=Math.ceil(n/2), d=document.createElement('div'); d.className='gdots';
+    for(var i=0;i<pg;i++){ var b=document.createElement('i'); if(!i) b.className='on'; d.appendChild(b); }
+    g.parentNode.insertBefore(d,g.nextSibling);
+    g.addEventListener('scroll',function(){ var k=Math.round(g.scrollLeft/(g.clientWidth+12)); [].forEach.call(d.children,function(x,i){x.className=i===k?'on':''}); },{passive:true});
+  });
+})();
