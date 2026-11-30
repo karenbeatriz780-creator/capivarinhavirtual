@@ -60,7 +60,7 @@
 (function(){
   var m=location.pathname.match(/\/sites\/([^\/]+)\/(?!painel)/); if(!m) return;
   var N={pastelaria:'Pastelaria',imobiliaria:'Imobiliária',odontologia:'Clínica odontológica',advogado:'Advocacia','energia-solar':'Energia solar'}[m[1]]; if(!N) return;
-  var url='https://wa.me/5594991156831?text='+encodeURIComponent('Olá! Vi o site de exemplo da '+N+' e quero um site assim pro meu negócio 🚀');
+  var url='https://wa.me/5591988039960?text='+encodeURIComponent('Olá! Vi o site de exemplo da '+N+' e quero um site assim pro meu negócio 🚀');
   document.querySelectorAll('a[href="#contato"]').forEach(function(a){ if(a.closest('.nav')) return; a.href=url; a.target='_blank'; a.rel='noopener'; });
   document.querySelectorAll('form').forEach(function(f){ f.addEventListener('submit',function(){ window.open(url,'_blank'); }); });
 })();
