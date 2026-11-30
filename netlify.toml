@@ -78,6 +78,13 @@
   [headers.values]
     Cache-Control = "public, max-age=2592000"
 
+# vídeo da prospecção de sites: pode ser baixado/compartilhado pela página de prospecção
+[[headers]]
+  for = "/sites/video/*"
+  [headers.values]
+    Access-Control-Allow-Origin = "*"
+    Cache-Control = "public, max-age=604800"
+
 # 20/11: exemplos (vídeo da retrospectiva, capa) e scripts com ?v= ficam guardados no celular → abrem na hora da 2ª vez
 [[headers]]
   for = "/*.mp4"
