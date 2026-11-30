@@ -1,7 +1,7 @@
 // Navegação de apresentação: bolinhas + seta + botão do painel no canto direito.
 // Teclado: → próximo site, ← anterior, P alterna site/painel.
 (function(){
-  if(document.querySelector('.pnav')) return;
+  if(document.querySelector('.pnav')||innerWidth<760) return;
   var S=[['imobiliaria','Imobiliária'],['advogado','Advocacia'],['odontologia','Odontologia'],['energia-solar','Energia solar'],['pastelaria','Pastelaria']];
   var m=location.pathname.match(/\/sites\/([^\/]+)\/(painel\/)?/); if(!m) return;
   var at=-1; S.forEach(function(s,i){ if(s[0]===m[1]) at=i; }); if(at<0) return;

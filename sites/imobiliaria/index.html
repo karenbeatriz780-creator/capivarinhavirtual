@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=1280,viewport-fit=cover"><script>if(Math.min(screen.width,screen.height)<900)document.documentElement.style.setProperty("--vh","8.2px")</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><script>(function(){var d=document.documentElement;function z(){var w=d.clientWidth||innerWidth;if(Math.min(screen.width,screen.height)<820&&w<900){d.classList.add('mz');d.style.setProperty('--z',(w/1280).toFixed(4))}else{d.classList.remove('mz')}}z();addEventListener('resize',z)})()</script>
 <title>Habitar Imóveis — Parauapebas</title>
 <meta name="description" content="Exemplo de site para imobiliárias.">
 <meta name="robots" content="noindex">
@@ -14,26 +14,30 @@
 .sv-m{position:absolute;inset:0;background:#0E1513}.sv-m img,.sv-m canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.sv-m canvas{opacity:0}
 .sv-sh{position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,14,13,.82),rgba(10,14,13,.35) 38%,rgba(10,14,13,0) 58%),linear-gradient(0deg,rgba(10,14,13,.9),rgba(10,14,13,0) 40%),linear-gradient(180deg,rgba(10,14,13,.55),rgba(10,14,13,0) 18%)}
 .sv-b1,.sv-b2{position:relative;color:#fff;will-change:opacity,transform}
-.sv-b1{padding-top:40px}.sv-b1 h1{font-size:clamp(46px,6vw,96px);line-height:1;margin-top:16px;max-width:760px}
+.sv-b1{padding-top:40px}.sv-b1 h1{font-size:clamp(46px,calc(var(--vw,1vw)*6),96px);line-height:1;margin-top:16px;max-width:760px}
 .sv-lead{margin-top:22px;max-width:480px;font-size:18px;color:#D3DAD8}
 .sv-b2{position:absolute;left:0;right:0;bottom:calc(var(--vh,1vh)*12);text-align:center;opacity:0;pointer-events:none}
-.sv-b2 h2{font-family:var(--fd),sans-serif;font-weight:var(--fdw);font-size:clamp(48px,7.4vw,120px);line-height:.98;letter-spacing:-.03em;margin-top:12px}
+.sv-b2 h2{font-family:var(--fd),sans-serif;font-weight:var(--fdw);font-size:clamp(48px,calc(var(--vw,1vw)*7.4),120px);line-height:.98;letter-spacing:-.03em;margin-top:12px}
 .sv-hint{position:absolute;left:50%;bottom:84px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:10px;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#D3DAD8}
 .sv-hint span{width:22px;height:36px;border:2px solid rgba(255,255,255,.6);border-radius:12px;position:relative}.sv-hint span::after{content:"";position:absolute;left:50%;top:7px;width:4px;height:8px;margin-left:-2px;border-radius:2px;background:#7EE0CF;animation:svh 1.6s infinite}
 @keyframes svh{0%{opacity:0;transform:translateY(-3px)}40%{opacity:1}100%{opacity:0;transform:translateY(10px)}}
-@media (max-width:760px){.sv{height:calc(var(--vh,1vh)*150)}.sv-pin{display:block}.sv-m{inset:0 0 auto 0;height:104vw}.sv-sh{height:104vw;background:linear-gradient(0deg,#0E1513,rgba(14,21,19,0) 34%),linear-gradient(180deg,rgba(14,21,19,.6),rgba(14,21,19,0) 24%)}.sv-b1{position:absolute;left:0;right:0;top:calc(104vw - 30px);padding-top:0}.sv-b1 h1{font-size:clamp(36px,10.6vw,46px)}.sv-b1 .sv-lead{font-size:16px}.sv-b2{top:calc(104vw - 30px);bottom:auto}.sv-b2 h2{font-size:clamp(40px,12vw,56px)}.sv-hint{display:none}}
+@media (max-width:760px){.sv:not(.mz [data-dz]):not(.mz [data-dz] *){height:calc(var(--vh,1vh)*150)}.sv-pin:not(.mz [data-dz]):not(.mz [data-dz] *){display:block}.sv-m:not(.mz [data-dz]):not(.mz [data-dz] *){inset:0 0 auto 0;height:calc(var(--vw,1vw)*104)}.sv-sh:not(.mz [data-dz]):not(.mz [data-dz] *){height:calc(var(--vw,1vw)*104);background:linear-gradient(0deg,#0E1513,rgba(14,21,19,0) 34%),linear-gradient(180deg,rgba(14,21,19,.6),rgba(14,21,19,0) 24%)}.sv-b1:not(.mz [data-dz]):not(.mz [data-dz] *){position:absolute;left:0;right:0;top:calc(calc(var(--vw,1vw)*104) - 30px);padding-top:0}.sv-b1 h1:not(.mz [data-dz]):not(.mz [data-dz] *){font-size:clamp(36px,calc(var(--vw,1vw)*10.6),46px)}.sv-b1 .sv-lead:not(.mz [data-dz]):not(.mz [data-dz] *){font-size:16px}.sv-b2:not(.mz [data-dz]):not(.mz [data-dz] *){top:calc(calc(var(--vw,1vw)*104) - 30px);bottom:auto}.sv-b2 h2:not(.mz [data-dz]):not(.mz [data-dz] *){font-size:clamp(40px,calc(var(--vw,1vw)*12),56px)}.sv-hint:not(.mz [data-dz]):not(.mz [data-dz] *){display:none}}
 .hd:not(.scrolled){color:#fff}.sf{display:grid;gap:2px;padding:10px 16px;border-radius:16px;background:#F3F5F4;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#5A6661}
 .sf select{border:0;background:transparent;font:600 15px var(--fb);color:#111;padding:0;min-height:26px;text-transform:none;letter-spacing:0}
 .trk{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;aspect-ratio:4/3}.trk::-webkit-scrollbar{display:none}.sl{flex:0 0 100%;scroll-snap-align:start}
 .cnt{position:absolute;right:14px;top:14px;background:rgba(0,0,0,.55);color:#fff;font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px}
-.nv{position:absolute;top:50%;margin-top:-20px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.92);display:grid;place-items:center;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.2);opacity:0;transition:opacity .3s}.pv{left:12px}.nx{right:12px}.car:hover .nv{opacity:1}@media (hover:none){.nv{opacity:1;width:34px;height:34px;margin-top:-17px}}.bp{transition:background .3s,color .3s}.bp:hover{background:var(--acc);color:#fff;border-color:var(--acc)}</style>
+.nv{position:absolute;top:50%;margin-top:-20px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.92);display:grid;place-items:center;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.2);opacity:0;transition:opacity .3s}.pv{left:12px}.nx{right:12px}.car:hover .nv{opacity:1}@media (hover:none){.nv{opacity:1;width:34px;height:34px;margin-top:-17px}}.bp{transition:background .3s,color .3s}.bp:hover{background:var(--acc);color:#fff;border-color:var(--acc)}:root{--hh:64px}.mz [data-dz]{--vw:12.8px;--vh:8.2px;width:1280px;max-width:none;zoom:var(--z);margin-top:calc(var(--hh,64px) / var(--z))}
+.mz .hd{background:var(--hdbg,rgba(7,6,14,.88))!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.mz [data-dz] .btn,.mz [data-dz] .bt{zoom:2.1}
+.mz .sv-pin{top:calc(var(--hh,64px) / var(--z));z-index:6}
+.mz .sv[data-dz]{height:2000px!important;margin-bottom:-1180px;position:relative;z-index:5;background:transparent!important}</style>
 </head>
 <body>
 <div class="prog"></div>
 <header class="hd"><div class="wrap"><a class="logo" href="#topo"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 11l9-7 9 7M5 9.5V20h14V9.5M10 20v-6h4v6"/></svg>Habitar</a><nav class="nav" aria-label="Principal"><a href="#imoveis">Imóveis</a><a href="#bairros">Bairros</a><a href="#anunciar">Anunciar</a><a href="#contato">Contato</a></nav></div></header>
 <main id="topo">
 
-<section class="sv" id="sv" data-n="95" data-fy="0.5">
+<section data-dz class="sv" id="sv" data-n="95" data-fy="0.5">
 <div class="sv-pin">
 <div class="sv-m"><img src="f/001.webp" alt="Casa moderna com piscina ao entardecer" fetchpriority="high"><canvas id="svc" aria-hidden="true"></canvas></div>
 <div class="sv-sh"></div>
@@ -88,8 +92,8 @@
 <section class="sec" id="anunciar"><div class="wrap" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:56px;align-items:center">
 <div class="mask" style="border-radius:28px;overflow:hidden;aspect-ratio:4/3"><div class="" data-par=".06" aria-hidden="true" style="background:url(anuncie.webp) center/cover no-repeat,linear-gradient(150deg,#C9D3CF,#3C4F49);width:100%;height:120%"></div></div>
 <div><p class="eyebrow" data-r>Proprietário</p><h2 class="h2 split">Quer vender ou alugar o seu imóvel?</h2><p class="lead" data-r style="margin-top:20px">Avaliação gratuita, fotos profissionais e divulgação nos principais portais. Você acompanha tudo pelo WhatsApp.</p><div data-r style="margin-top:30px"><a class="btn btn-p" href="#contato"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21l1.6-4.6A8.5 8.5 0 1 1 7.7 19.6z"/><path d="M9 9.5c.5 2.5 2.5 4.5 5 5l1.2-1.2 2 1-.6 1.7c-4 .3-8.6-4.3-8.3-8.3L10 7.1l1 2z"/></svg>Anunciar meu imóvel</a></div></div></div></section>
-<section id="contato" style="padding:0 0 120px"><div class="wrap"><div data-r="s" style="border-radius:36px;padding:clamp(56px,8vw,110px) clamp(24px,5vw,72px);background:#0E1513;color:#fff;display:flex;flex-wrap:wrap;gap:30px;justify-content:space-between;align-items:center">
-<h2 class="split" style="font-size:clamp(40px,5.4vw,76px);max-width:700px">Fale com um corretor agora.</h2><a class="btn btn-p" href="#contato"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21l1.6-4.6A8.5 8.5 0 1 1 7.7 19.6z"/><path d="M9 9.5c.5 2.5 2.5 4.5 5 5l1.2-1.2 2 1-.6 1.7c-4 .3-8.6-4.3-8.3-8.3L10 7.1l1 2z"/></svg>Chamar no WhatsApp</a></div></div></section>
+<section id="contato" style="padding:0 0 120px"><div class="wrap"><div data-r="s" style="border-radius:36px;padding:clamp(56px,calc(var(--vw,1vw)*8),110px) clamp(24px,calc(var(--vw,1vw)*5),72px);background:#0E1513;color:#fff;display:flex;flex-wrap:wrap;gap:30px;justify-content:space-between;align-items:center">
+<h2 class="split" style="font-size:clamp(40px,calc(var(--vw,1vw)*5.4),76px);max-width:700px">Fale com um corretor agora.</h2><a class="btn btn-p" href="#contato"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21l1.6-4.6A8.5 8.5 0 1 1 7.7 19.6z"/><path d="M9 9.5c.5 2.5 2.5 4.5 5 5l1.2-1.2 2 1-.6 1.7c-4 .3-8.6-4.3-8.3-8.3L10 7.1l1 2z"/></svg>Chamar no WhatsApp</a></div></div></section>
 <footer style="border-top:1px solid var(--line);padding:48px 0 90px"><div class="wrap" style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:28px;font-size:14px;color:var(--muted)">
 <div><p style="font-family:var(--fd),serif;font-size:22px;color:var(--fg)">Habitar Imóveis</p><p>Site de demonstração</p></div>
 <div><p style="color:var(--fg);font-weight:600">Endereço</p><p>Av. Principal, 100 — Centro<br>Parauapebas — PA</p></div>
