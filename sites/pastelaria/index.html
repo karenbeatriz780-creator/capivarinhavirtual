@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=1280,viewport-fit=cover"><script>if(Math.min(screen.width,screen.height)<900)document.documentElement.style.setProperty("--vh","8.2px")</script>
 <title>Pastelaria Dourado — Pastel crocante em Parauapebas</title>
 <meta name="description" content="Exemplo de site para pastelarias e lanchonetes.">
 <meta name="robots" content="noindex">
@@ -10,8 +10,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../_fx/base.css">
 <style>:root{--bg:#FFF6E8;--bg2:#FCE9CE;--fg:#2A1608;--muted:#7A5A40;--acc:#E8461E;--acc2:#FFC23A;--onacc:#fff;--card:#FFFFFF;--line:rgba(42,22,8,.12);--fd:"Bricolage Grotesque";--fdw:800;--fb:"DM Sans";--hdbg:rgba(42,22,8,.85)}.hd{color:#FFF6E8}
-.sv{position:relative;height:185vh;background:#1A0D05}
-.sv-pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;display:flex;align-items:center}
+.sv{position:relative;height:calc(var(--vh,1vh)*185);background:#1A0D05}
+.sv-pin{position:sticky;top:0;height:calc(var(--vh,1vh)*100);height:calc(var(--vh,1vh)*100);overflow:hidden;display:flex;align-items:center}
 .sv-m{position:absolute;inset:0;background:#1A0D05}.sv-m img,.sv-m canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 45%}.sv-m canvas{opacity:0}
 .sv-sh{position:absolute;inset:0;background:linear-gradient(90deg,rgba(26,13,5,.9),rgba(26,13,5,.45) 34%,rgba(26,13,5,0) 52%),linear-gradient(0deg,rgba(26,13,5,.92),rgba(26,13,5,0) 38%),linear-gradient(180deg,rgba(26,13,5,.55),rgba(26,13,5,0) 18%)}
 .sv-b1,.sv-b2{position:relative;color:#FFF6E8;will-change:opacity,transform}
@@ -19,7 +19,7 @@
 .sv-b1 h1{font-size:clamp(46px,5.4vw,86px);line-height:.92;margin-top:16px;max-width:620px;text-transform:uppercase}
 .sv-lead{margin-top:22px;max-width:440px;font-size:18px;color:#F1DCC2}
 .sv-st{display:flex;gap:38px;flex-wrap:wrap;margin-top:40px}
-.sv-b2{position:absolute;left:0;right:0;bottom:7vh;text-align:center;opacity:0;pointer-events:none}
+.sv-b2{position:absolute;left:0;right:0;bottom:calc(var(--vh,1vh)*7);text-align:center;opacity:0;pointer-events:none}
 .sv-b2 h2{font-family:var(--fd),sans-serif;font-weight:800;font-size:clamp(56px,9vw,150px);line-height:.9;text-transform:uppercase;letter-spacing:-.02em;margin-top:12px}
 .sv-b2 .sv-lead{margin:16px auto 0}.sv-cta{justify-content:center}
 .sv-hint{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:10px;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#F1DCC2}
@@ -36,7 +36,7 @@
 .cb{border-radius:30px;padding:36px 32px;transition:transform .6s cubic-bezier(.2,.7,.1,1)}
 .lt{font-size:30px;text-transform:uppercase;margin-bottom:12px;color:var(--acc)}.li{display:flex;align-items:baseline;gap:10px;padding:11px 0;font-size:17px}.li i{flex:1;border-bottom:2px dotted rgba(42,22,8,.25);transform:translateY(-4px)}.li b{font-family:var(--fd)}
 .cta{position:relative;border-radius:40px;padding:clamp(56px,8vw,110px) clamp(24px,5vw,72px);background:linear-gradient(135deg,#FFC23A,#FF8A1F);color:#2A1608;overflow:visible}
-@media (max-width:760px){.sv{height:150svh}.sv-pin{display:block}.sv-m{inset:0 0 auto 0;height:114vw}.sv-sh{height:114vw;background:linear-gradient(0deg,#1A0D05,rgba(26,13,5,0) 34%),linear-gradient(180deg,rgba(26,13,5,.65),rgba(26,13,5,0) 24%)}.sv-b1{position:absolute;left:0;right:0;top:calc(114vw - 34px);padding-top:0}.sv-b1 h1{font-size:clamp(36px,10.4vw,46px);margin-top:12px}.sv-b1 .sv-lead,.sv-st{display:none}.sv-b2{top:calc(114vw - 34px);bottom:auto}.sv-b2 h2{font-size:clamp(50px,15vw,70px)}.sv-hint{display:none}.selo{width:104px;height:104px;top:calc(114vw - 150px);bottom:auto;right:12px}.selo span{width:58px;height:58px}.selo>span svg{width:28px;height:28px}.s2{top:-60px;width:110px;height:110px}}</style>
+@media (max-width:760px){.sv{height:calc(var(--vh,1vh)*150)}.sv-pin{display:block}.sv-m{inset:0 0 auto 0;height:114vw}.sv-sh{height:114vw;background:linear-gradient(0deg,#1A0D05,rgba(26,13,5,0) 34%),linear-gradient(180deg,rgba(26,13,5,.65),rgba(26,13,5,0) 24%)}.sv-b1{position:absolute;left:0;right:0;top:calc(114vw - 34px);padding-top:0}.sv-b1 h1{font-size:clamp(36px,10.4vw,46px);margin-top:12px}.sv-b1 .sv-lead,.sv-st{display:none}.sv-b2{top:calc(114vw - 34px);bottom:auto}.sv-b2 h2{font-size:clamp(50px,15vw,70px)}.sv-hint{display:none}.selo{width:104px;height:104px;top:calc(114vw - 150px);bottom:auto;right:12px}.selo span{width:58px;height:58px}.selo>span svg{width:28px;height:28px}.s2{top:-60px;width:110px;height:110px}}</style>
 </head>
 <body>
 <div class="prog"></div>

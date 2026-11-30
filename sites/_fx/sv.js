@@ -10,7 +10,7 @@
   function perto(i){ for(var k=0;k<N;k++){ if(fr[i-k]) return fr[i-k]; if(fr[i+k]) return fr[i+k]; } return null; }
   function desenha(i){ var im=fr[i]||perto(i); if(!im) return; var W=cv.width,H=cv.height,s=Math.max(W/im.width,H/im.height),w=im.width*s,h=im.height*s; cx.drawImage(im,(W-w)/2,(H-h)*fy,w,h); cv.style.opacity=1; }
   function suave(a,b,x){ x=Math.min(Math.max((x-a)/(b-a),0),1); return x*x*(3-2*x); }
-  function prog(){ var r=sec.getBoundingClientRect(), tot=sec.offsetHeight-innerHeight; return tot>0?Math.min(Math.max(-r.top/tot,0),1):0; }
+  function prog(){ var r=sec.getBoundingClientRect(), pin=sec.querySelector('.sv-pin'), tot=sec.offsetHeight-(pin?pin.offsetHeight:innerHeight); return tot>0?Math.min(Math.max(-r.top/tot,0),1):0; }
   function loop(){
     var p=prog(); alvo=p*(N-1); atual+=(alvo-atual)*0.3; if(Math.abs(alvo-atual)<0.05) atual=alvo;
     var i=Math.round(atual); if(i!==desenhado){ desenha(i); if(fr[i]) desenhado=i; }
