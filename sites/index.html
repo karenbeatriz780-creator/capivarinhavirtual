@@ -10,7 +10,7 @@
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{--bg:#07060E;--fg:#F4F2FF;--mut:#A9A6C8;--rosa:#FF3A8C;--roxo:#8C52FF;--ciano:#00DCFF;--ouro:#E8B44A;--zap:#25D366;--glass:rgba(255,255,255,.06);--line:rgba(255,255,255,.12)}
-html{scroll-behavior:smooth;overflow-x:hidden;overflow-x:clip}
+html{overflow-x:hidden;overflow-x:clip}
 body{background:var(--bg);color:var(--fg);font:16px/1.6 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden;overflow-x:clip}
 a{color:inherit;text-decoration:none} img{display:block;max-width:100%}
 h1,h2,h3,.sora{font-family:Sora,Inter,sans-serif;letter-spacing:-.03em;line-height:1.05}
@@ -155,19 +155,20 @@ h1,h2,h3,.sora{font-family:Sora,Inter,sans-serif;letter-spacing:-.03em;line-heig
 .exs>*:not(.mz [data-dz]):not(.mz [data-dz] *),.fts>*:not(.mz [data-dz]):not(.mz [data-dz] *){flex:0 0 calc(50% - 6px)!important;min-width:0;scroll-snap-align:start;grid-column:auto!important}.ex:not(.mz [data-dz]):not(.mz [data-dz] *){padding:8px}.ex-t:not(.mz [data-dz]):not(.mz [data-dz] *){padding:12px 4px 4px}.ex-t h3:not(.mz [data-dz]):not(.mz [data-dz] *){font-size:16px}.ex-t p:not(.mz [data-dz]):not(.mz [data-dz] *){font-size:12px}.ex-a:not(.mz [data-dz]):not(.mz [data-dz] *){width:100%;flex-direction:column}.ex-a .bt:not(.mz [data-dz]):not(.mz [data-dz] *){width:100%;padding:10px}.ex-bar em:not(.mz [data-dz]):not(.mz [data-dz] *){display:none}
 .ft:not(.mz [data-dz]):not(.mz [data-dz] *){padding:20px 16px}.ft h3:not(.mz [data-dz]):not(.mz [data-dz] *){font-size:17px}.ft p:not(.mz [data-dz]):not(.mz [data-dz] *){font-size:13.5px}.ft-i:not(.mz [data-dz]):not(.mz [data-dz] *){width:44px;height:44px;margin-bottom:14px}}
 @media (max-width:760px){
-.hero:not(.mz [data-dz]):not(.mz [data-dz] *){min-height:0;padding:92px 0 40px}
+.hero:not(.mz [data-dz]):not(.mz [data-dz] *){min-height:0;padding:86px 0 36px}
 .hero .wrap:not(.mz [data-dz]):not(.mz [data-dz] *){display:flex;flex-direction:column;align-items:stretch;gap:0}.copy:not(.mz [data-dz]):not(.mz [data-dz] *){display:contents}
-.pill:not(.mz [data-dz]):not(.mz [data-dz] *){order:1;align-self:flex-start;font-size:13px}
-.h1:not(.mz [data-dz]):not(.mz [data-dz] *){order:2;font-size:clamp(40px,calc(var(--vw,1vw)*11.6),52px);margin:16px 0 0;line-height:1.02}
+.pill:not(.mz [data-dz]):not(.mz [data-dz] *){order:1;align-self:flex-start;font-size:12px;padding:6px 12px 6px 9px}
+.h1:not(.mz [data-dz]):not(.mz [data-dz] *){order:2;font-size:clamp(34px,calc(var(--vw,1vw)*10.4),50px);margin:12px 0 0;line-height:1.02}
 .stage:not(.mz [data-dz]):not(.mz [data-dz] *){order:5;height:auto;aspect-ratio:1/.78;max-height:none;margin:22px -6px 4px}
 .lead:not(.mz [data-dz]):not(.mz [data-dz] *){order:6;font-size:17px;margin-top:22px}
-.price:not(.mz [data-dz]):not(.mz [data-dz] *){order:3;margin:18px 0 16px;gap:10px 12px;flex-wrap:wrap}.price .promo:not(.mz [data-dz]):not(.mz [data-dz] *){display:table}.price b:not(.mz [data-dz]):not(.mz [data-dz] *){font-size:46px;white-space:nowrap}.price>div:not(.mz [data-dz]):not(.mz [data-dz] *){flex:none}.price .tag:not(.mz [data-dz]):not(.mz [data-dz] *){font-size:12px;padding:7px 10px;line-height:1.35}
-.cta:not(.mz [data-dz]):not(.mz [data-dz] *){order:4;flex-direction:column;gap:12px}.cta .bt:not(.mz [data-dz]):not(.mz [data-dz] *){width:100%;padding:20px;font-size:19px}.cta .bt svg:not(.mz [data-dz]):not(.mz [data-dz] *){width:24px;height:24px}
+.price:not(.mz [data-dz]):not(.mz [data-dz] *){order:3;margin:14px 0 12px;gap:10px 12px;flex-wrap:wrap}.price .promo:not(.mz [data-dz]):not(.mz [data-dz] *){display:table}.price b:not(.mz [data-dz]):not(.mz [data-dz] *){font-size:clamp(38px,calc(var(--vw,1vw)*11),46px);white-space:nowrap}.price>div:not(.mz [data-dz]):not(.mz [data-dz] *){flex:none}.price .tag:not(.mz [data-dz]):not(.mz [data-dz] *){font-size:12px;padding:7px 10px;line-height:1.35}
+.cta:not(.mz [data-dz]):not(.mz [data-dz] *){order:4;flex-direction:column;gap:10px}.cta .bt:not(.mz [data-dz]):not(.mz [data-dz] *){width:100%;padding:17px;font-size:18px}.cta .bt svg:not(.mz [data-dz]):not(.mz [data-dz] *){width:24px;height:24px}
 .chk:not(.mz [data-dz]):not(.mz [data-dz] *){order:7;justify-content:center;gap:16px;font-size:13.5px;margin-top:20px}
 .lap:not(.mz [data-dz]):not(.mz [data-dz] *){left:0;top:2%;width:84%}.ph:not(.mz [data-dz]):not(.mz [data-dz] *){width:27%;bottom:6%}
 .c1:not(.mz [data-dz]):not(.mz [data-dz] *){left:-2%;top:56%}.c2:not(.mz [data-dz]):not(.mz [data-dz] *){right:0;top:-6%}.c3:not(.mz [data-dz]):not(.mz [data-dz] *){display:none}.chip:not(.mz [data-dz]):not(.mz [data-dz] *){font-size:11px;padding:8px 11px}.chip b:not(.mz [data-dz]):not(.mz [data-dz] *){font-size:14px}
 .lbl:not(.mz [data-dz]):not(.mz [data-dz] *){bottom:-4%;font-size:12px}.floor:not(.mz [data-dz]):not(.mz [data-dz] *){height:36%}.beam:not(.mz [data-dz]):not(.mz [data-dz] *){top:62%}
 }
+@media (max-width:760px) and (max-height:700px){.price small:not(.mz [data-dz]):not(.mz [data-dz] *){font-size:11px}.price .tag:not(.mz [data-dz]):not(.mz [data-dz] *){display:none}.h1:not(.mz [data-dz]):not(.mz [data-dz] *){font-size:clamp(32px,calc(var(--vw,1vw)*9.6),40px)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.lap,.ph,.chip,.rv,.fade,.h1 .l>span{opacity:1!important;transform:none!important}}
 :root{--hh:74px}html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:pan-x pan-y}
 .mz [data-dz]{--vw:12.8px;--vh:8.2px;width:1280px;max-width:none;zoom:var(--z);margin-top:calc(var(--hh,64px) / var(--z))}
@@ -188,7 +189,7 @@ h1,h2,h3,.sora{font-family:Sora,Inter,sans-serif;letter-spacing:-.03em;line-heig
 <h1 class="h1"><span class="l"><span>Seu site profissional</span></span><span class="l"><span class="grad">pronto em 2 horas.</span></span></h1>
 <p class="lead fade" style="animation-delay:.35s">Totalmente personalizado, do seu jeito e do seu estilo. Responsivo, perfeito no celular e no computador — e com painel administrativo de brinde.</p>
 <div class="price fade" style="animation-delay:.5s"><div><small>Preço normal <s>R$ 597</s></small><span class="promo">Promoção de lançamento</span><b>R$ 199</b></div><span class="tag">À vista ou parcelado no cartão<br>Você só paga quando receber</span></div>
-<div class="cta fade" style="animation-delay:.65s"><a class="bt bt-z" href="https://wa.me/5594991156831?text=Ol%C3%A1%21%20Quero%20meu%20site%20personalizado%20por%20R%24%20199%20%F0%9F%9A%80" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7a2.8 2.8 0 0 0 1.8-1.3 2.3 2.3 0 0 0 .2-1.3c-.1-.1-.2-.2-.5-.3z"/></svg>Quero meu site</a><a class="bt bt-o" href="#exemplos">Ver exemplos</a></div>
+<div class="cta fade" style="animation-delay:.65s"><a class="bt bt-z" href="https://wa.me/5594991156831?text=Ol%C3%A1%21%20Quero%20meu%20site%20personalizado%20por%20R%24%20199%20%F0%9F%9A%80" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7a2.8 2.8 0 0 0 1.8-1.3 2.3 2.3 0 0 0 .2-1.3c-.1-.1-.2-.2-.5-.3z"/></svg>Quero meu site</a><a class="bt bt-o" href="#exemplos" data-go="exemplos">Ver exemplos</a></div>
 <div class="chk fade" style="animation-delay:.8s"><span>Personalizado</span><span>Responsivo</span><span>Painel administrativo</span></div>
 </div>
 <div class="stage" id="stage" aria-label="Exemplos de sites rodando num notebook e num celular">
@@ -249,7 +250,11 @@ h1,h2,h3,.sora{font-family:Sora,Inter,sans-serif;letter-spacing:-.03em;line-heig
 <a class="fab" href="https://wa.me/5594991156831?text=Ol%C3%A1%21%20Quero%20meu%20site%20personalizado%20por%20R%24%20199%20%F0%9F%9A%80" target="_blank" rel="noopener" aria-label="Chamar no WhatsApp"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7a2.8 2.8 0 0 0 1.8-1.3 2.3 2.3 0 0 0 .2-1.3c-.1-.1-.2-.2-.5-.3z"/></svg></a>
 <script>
 (function(){
+try{history.scrollRestoration='manual'}catch(e){}
+if(location.hash){history.replaceState(null,'',location.pathname+location.search)}
+scrollTo(0,0);addEventListener('load',function(){scrollTo(0,0)});addEventListener('pageshow',function(e){if(e.persisted)scrollTo(0,0)});
 var R=matchMedia('(prefers-reduced-motion: reduce)').matches;
+document.querySelectorAll('a[href^="#"]').forEach(function(a){a.addEventListener('click',function(e){var id=a.getAttribute('href').slice(1),t=id&&document.getElementById(id);if(!t)return;e.preventDefault();t.scrollIntoView({behavior:'smooth'})})});
 // header
 var hd=document.getElementById('hd');addEventListener('scroll',function(){hd.classList.toggle('sc',scrollY>20)},{passive:true});
 // sites rodando nas telas

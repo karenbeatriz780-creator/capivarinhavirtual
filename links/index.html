@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><script>(function(){var d=document.documentElement;function z(){var w=d.clientWidth||innerWidth;if(Math.min(screen.width,screen.height)<820&&w<900){d.classList.add('mz');d.style.setProperty('--z',(w/1280).toFixed(4))}else{d.classList.remove('mz')}}z();addEventListener('resize',z);document.addEventListener('gesturestart',function(e){e.preventDefault()},{passive:false});document.addEventListener('gesturechange',function(e){e.preventDefault()},{passive:false});document.addEventListener('touchmove',function(e){if(e.touches.length>1||(e.scale&&e.scale!==1))e.preventDefault()},{passive:false});var lt=0;document.addEventListener('touchend',function(e){var n=Date.now();if(n-lt<300)e.preventDefault();lt=n},{passive:false})})()</script>
+<title>Capivarinha · Links</title><meta name="description" content="Música personalizada, site profissional em 2 horas e Livro Mágico.">
+<meta property="og:title" content="Capivarinha · Links"><meta property="og:image" content="https://capivarinhalove.com.br/favicon-512.png">
+<meta name="theme-color" content="#07060E"><link rel="icon" href="/favicon-96.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--rosa:#FF3A8C;--roxo:#8C52FF;--ciano:#00DCFF;--ouro:#E8B44A;--mut:#B6B2D6;--line:rgba(255,255,255,.13)}
+html,body{min-height:100%;background:#07060E;color:#F4F2FF;font:16px/1.5 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+.bg{position:fixed;inset:-10%;z-index:-2;filter:blur(70px)}.bg i{position:absolute;border-radius:50%}
+.bg i:nth-child(1){width:60%;height:45%;left:-5%;top:0;background:radial-gradient(circle,rgba(140,82,255,.7),transparent 65%);animation:a1 14s ease-in-out infinite alternate}
+.bg i:nth-child(2){width:55%;height:40%;right:-5%;top:20%;background:radial-gradient(circle,rgba(255,58,140,.55),transparent 65%);animation:a2 17s ease-in-out infinite alternate}
+.bg i:nth-child(3){width:70%;height:40%;left:15%;bottom:0;background:radial-gradient(circle,rgba(0,220,255,.32),transparent 65%);animation:a1 20s ease-in-out infinite alternate-reverse}
+@keyframes a1{to{transform:translate(18%,12%) scale(1.15)}}@keyframes a2{to{transform:translate(-16%,14%) scale(.9)}}
+.floor{position:fixed;left:-50%;right:-50%;bottom:0;height:34%;z-index:-1;transform:perspective(420px) rotateX(58deg);transform-origin:50% 100%;
+ background-image:linear-gradient(rgba(255,58,140,.6) 2px,transparent 2px),linear-gradient(90deg,rgba(140,82,255,.55) 2px,transparent 2px);background-size:70px 70px;animation:run 2.4s linear infinite;
+ -webkit-mask:linear-gradient(to top,#000 20%,transparent 95%);mask:linear-gradient(to top,#000 20%,transparent 95%)}
+@keyframes run{to{background-position:0 70px}}
+main{width:min(520px,100% - 36px);margin:0 auto;padding:calc(46px + env(safe-area-inset-top)) 0 60px;text-align:center}
+.av{position:relative;width:118px;height:118px;margin:0 auto 18px;animation:pop .9s cubic-bezier(.34,1.56,.64,1) both}
+.av::before{content:"";position:absolute;inset:-7px;border-radius:50%;background:conic-gradient(from var(--a),var(--rosa),var(--roxo),var(--ciano),var(--rosa));animation:spin 3s linear infinite}
+.av::after{content:"";position:absolute;inset:-26px;border-radius:50%;background:radial-gradient(rgba(255,58,140,.45),transparent 65%);z-index:-1}
+.av img{position:relative;width:100%;height:100%;border-radius:50%;border:4px solid #07060E}
+@property --a{syntax:"<angle>";initial-value:0deg;inherits:false}@keyframes spin{to{--a:360deg}}
+@keyframes pop{from{opacity:0;transform:scale(.5)}}
+h1{font:800 28px Sora,sans-serif;letter-spacing:-.03em;animation:up .8s .1s both}
+h1 em{font-style:normal;background:linear-gradient(90deg,var(--rosa),var(--roxo),var(--ciano));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--mut);margin:6px 0 28px;animation:up .8s .18s both}
+@keyframes up{from{opacity:0;transform:translateY(18px)}}
+.lks{display:grid;gap:14px}
+.lk{position:relative;display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:22px;text-align:left;background:rgba(255,255,255,.06);border:1px solid var(--line);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+ overflow:hidden;animation:up .8s var(--d) both;transition:transform .25s,border-color .25s,box-shadow .25s}
+.lk::before{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.14) 50%,transparent 70%);transform:translateX(-120%);animation:sh 4.5s calc(var(--d) + 1s) infinite}
+@keyframes sh{40%,100%{transform:translateX(120%)}}
+.lk:active{transform:scale(.98)}@media (hover:hover){.lk:hover{transform:translateY(-3px)}}
+.ic{flex:none;width:54px;height:54px;border-radius:16px;display:grid;place-items:center;font-size:27px}
+.tx{flex:1;min-width:0}.tx b{display:block;font:700 17px Sora,sans-serif;letter-spacing:-.02em}.tx small{display:block;color:var(--mut);font-size:13.5px;line-height:1.35;margin-top:2px}
+.ar{flex:none;font-size:22px;opacity:.7}
+.m .ic{background:linear-gradient(135deg,#FF3A8C,#FF7AB0);box-shadow:0 10px 26px -8px rgba(255,58,140,.8)}.m{border-color:rgba(255,58,140,.5);box-shadow:0 0 0 1px rgba(255,58,140,.15),0 18px 40px -22px rgba(255,58,140,.9)}
+.s .ic{background:linear-gradient(135deg,#8C52FF,#00DCFF);box-shadow:0 10px 26px -8px rgba(140,82,255,.8)}.s{border-color:rgba(0,220,255,.45)}
+.l .ic{background:linear-gradient(135deg,#E8B44A,#FF8C5A);box-shadow:0 10px 26px -8px rgba(232,150,60,.8)}.l{border-color:rgba(232,180,74,.45)}
+.ja{display:inline-flex;align-items:center;gap:8px;margin-top:24px;padding:11px 18px;border-radius:999px;border:1px solid var(--line);color:#DCD8FF;font-weight:600;font-size:14px;animation:up .8s .7s both}
+.ft{margin-top:34px;color:var(--mut);font-size:12.5px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}}
+:root{--hh:0px}html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:pan-x pan-y}
+.mz [data-dz]{--vw:12.8px;--vh:8.2px;width:1280px;max-width:none;zoom:var(--z);margin-top:calc(var(--hh,64px) / var(--z))}
+.mz .hd{background:var(--hdbg,rgba(7,6,14,.88))!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.mz [data-dz] .btn,.mz [data-dz] .bt{zoom:2.1}
+.mz .sv-pin{top:calc(var(--hh,64px) / var(--z));z-index:6}
+.mz .sv[data-dz]{height:2000px!important;margin-bottom:-1180px;position:relative;z-index:5;background:transparent!important}</style></head><body>
+<div class="bg" aria-hidden="true"><i></i><i></i><i></i></div><div class="floor" aria-hidden="true"></div>
+<main>
+<div class="av"><img src="/favicon-192.png" alt="Capivarinha" width="118" height="118"></div>
+<h1>Capivarinha <em>Love</em></h1>
+<p class="sub">Escolha o que você quer criar 💗</p>
+<nav class="lks"><a class="lk m" href="/#/criar/musica" style="--d:0.25s"><span class="ic">🎵</span><span class="tx"><b>Criar música personalizada</b><small>Com o nome e a história de quem você ama</small></span><span class="ar">→</span></a><a class="lk s" href="/sites/" style="--d:0.37s"><span class="ic">🚀</span><span class="tx"><b>Criar seu site profissional</b><small>Pronto em 2 horas · do seu jeito · R$ 199</small></span><span class="ar">→</span></a><a class="lk l" href="/#/livro/criar" style="--d:0.49s"><span class="ic">📖</span><span class="tx"><b>Criar Livro Mágico</b><small>Seu filho como protagonista + 2 músicas com o nome dele</small></span><span class="ar">→</span></a></nav>
+<a class="ja" href="/#/meus">✅ Já comprei · ver meus pedidos</a>
+<p class="ft">capivarinhalove.com.br</p>
+</main>
+</body></html>
