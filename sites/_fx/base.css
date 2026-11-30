@@ -90,3 +90,9 @@ main>section:first-child>div:first-child{animation:fxintro 1.8s cubic-bezier(.7,
 .grid .im>div:not(.car) p:first-child{font-size:17px!important}
 }
 @media (max-width:820px){.grid:not(.mz [data-dz] *)>.card.im{padding:0!important}.grid .im .cnt{display:none}.grid .im>div:not(.car){padding:12px 12px 14px!important}}
+/* celular: listas só deslizam pro lado (nada sobe nem corta) e sem zoom */
+@media (max-width:820px){
+.grid:not(.mz [data-dz] *){overflow-y:hidden!important;touch-action:pan-x pan-y;overscroll-behavior:contain}
+html,body{touch-action:pan-x pan-y}
+}
+@media (max-width:820px){.grid:not(.mz [data-dz] *)>[data-r]{transform:none!important}}

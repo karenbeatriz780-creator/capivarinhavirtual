@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><script>(function(){var d=document.documentElement;function z(){var w=d.clientWidth||innerWidth;if(Math.min(screen.width,screen.height)<820&&w<900){d.classList.add('mz');d.style.setProperty('--z',(w/1280).toFixed(4))}else{d.classList.remove('mz')}}z();addEventListener('resize',z)})()</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><script>(function(){var d=document.documentElement;function z(){var w=d.clientWidth||innerWidth;if(Math.min(screen.width,screen.height)<820&&w<900){d.classList.add('mz');d.style.setProperty('--z',(w/1280).toFixed(4))}else{d.classList.remove('mz')}}z();addEventListener('resize',z);document.addEventListener('gesturestart',function(e){e.preventDefault()},{passive:false});document.addEventListener('gesturechange',function(e){e.preventDefault()},{passive:false});document.addEventListener('touchmove',function(e){if(e.touches.length>1||(e.scale&&e.scale!==1))e.preventDefault()},{passive:false});var lt=0;document.addEventListener('touchend',function(e){var n=Date.now();if(n-lt<300)e.preventDefault();lt=n},{passive:false})})()</script>
 <title>Valença Advocacia — Advogado em Parauapebas</title>
 <meta name="description" content="Exemplo de site para advogados.">
 <meta name="robots" content="noindex">
@@ -10,7 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500;1,9..144,600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../_fx/base.css">
 <style>:root{--bg:#0E1217;--bg2:#121820;--fg:#EEE8DE;--muted:#A9A196;--acc:#C9A46A;--onacc:#0E1217;--card:#141B23;--line:rgba(238,232,222,.1);--fd:Fraunces;--fb:Inter;--hdbg:rgba(14,18,23,.7)}details[open] .pl{transform:rotate(45deg)}details summary::-webkit-details-marker{display:none}
-@media (max-width:760px){.hero:not(.mz [data-dz]):not(.mz [data-dz] *){display:block !important}.hero-ph:not(.mz [data-dz]):not(.mz [data-dz] *){position:relative !important;height:calc(var(--vh,1vh)*62)}.hero-sh:not(.mz [data-dz]):not(.mz [data-dz] *){height:calc(var(--vh,1vh)*62);background:linear-gradient(0deg,#0E1217,rgba(14,18,23,0) 35%) !important}.hero-tx:not(.mz [data-dz]):not(.mz [data-dz] *){margin-top:-70px;padding-bottom:70px !important}.hero-stats:not(.mz [data-dz]):not(.mz [data-dz] *){gap:26px !important}}:root{--hh:64px}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+@media (max-width:760px){.hero:not(.mz [data-dz]):not(.mz [data-dz] *){display:block !important}.hero-ph:not(.mz [data-dz]):not(.mz [data-dz] *){position:relative !important;height:calc(var(--vh,1vh)*62)}.hero-sh:not(.mz [data-dz]):not(.mz [data-dz] *){height:calc(var(--vh,1vh)*62);background:linear-gradient(0deg,#0E1217,rgba(14,18,23,0) 35%) !important}.hero-tx:not(.mz [data-dz]):not(.mz [data-dz] *){margin-top:-70px;padding-bottom:70px !important}.hero-stats:not(.mz [data-dz]):not(.mz [data-dz] *){gap:26px !important}}:root{--hh:64px}html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:pan-x pan-y}
 .mz [data-dz]{--vw:12.8px;--vh:8.2px;width:1280px;max-width:none;zoom:var(--z);margin-top:calc(var(--hh,64px) / var(--z))}
 .mz .hd{background:var(--hdbg,rgba(7,6,14,.88))!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 .mz [data-dz] .btn,.mz [data-dz] .bt{zoom:2.1}

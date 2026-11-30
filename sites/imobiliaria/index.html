@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><script>(function(){var d=document.documentElement;function z(){var w=d.clientWidth||innerWidth;if(Math.min(screen.width,screen.height)<820&&w<900){d.classList.add('mz');d.style.setProperty('--z',(w/1280).toFixed(4))}else{d.classList.remove('mz')}}z();addEventListener('resize',z)})()</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><script>(function(){var d=document.documentElement;function z(){var w=d.clientWidth||innerWidth;if(Math.min(screen.width,screen.height)<820&&w<900){d.classList.add('mz');d.style.setProperty('--z',(w/1280).toFixed(4))}else{d.classList.remove('mz')}}z();addEventListener('resize',z);document.addEventListener('gesturestart',function(e){e.preventDefault()},{passive:false});document.addEventListener('gesturechange',function(e){e.preventDefault()},{passive:false});document.addEventListener('touchmove',function(e){if(e.touches.length>1||(e.scale&&e.scale!==1))e.preventDefault()},{passive:false});var lt=0;document.addEventListener('touchend',function(e){var n=Date.now();if(n-lt<300)e.preventDefault();lt=n},{passive:false})})()</script>
 <title>Habitar Imóveis — Parauapebas</title>
 <meta name="description" content="Exemplo de site para imobiliárias.">
 <meta name="robots" content="noindex">
@@ -26,7 +26,7 @@
 .sf select{border:0;background:transparent;font:600 15px var(--fb);color:#111;padding:0;min-height:26px;text-transform:none;letter-spacing:0}
 .trk{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;aspect-ratio:4/3}.trk::-webkit-scrollbar{display:none}.sl{flex:0 0 100%;scroll-snap-align:start}
 .cnt{position:absolute;right:14px;top:14px;background:rgba(0,0,0,.55);color:#fff;font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px}
-.nv{position:absolute;top:50%;margin-top:-20px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.92);display:grid;place-items:center;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.2);opacity:0;transition:opacity .3s}.pv{left:12px}.nx{right:12px}.car:hover .nv{opacity:1}@media (hover:none){.nv{opacity:1;width:34px;height:34px;margin-top:-17px}}.bp{transition:background .3s,color .3s}.bp:hover{background:var(--acc);color:#fff;border-color:var(--acc)}:root{--hh:64px}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.nv{position:absolute;top:50%;margin-top:-20px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.92);display:grid;place-items:center;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.2);opacity:0;transition:opacity .3s}.pv{left:12px}.nx{right:12px}.car:hover .nv{opacity:1}@media (hover:none){.nv{opacity:1;width:34px;height:34px;margin-top:-17px}}.bp{transition:background .3s,color .3s}.bp:hover{background:var(--acc);color:#fff;border-color:var(--acc)}:root{--hh:64px}html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:pan-x pan-y}
 .mz [data-dz]{--vw:12.8px;--vh:8.2px;width:1280px;max-width:none;zoom:var(--z);margin-top:calc(var(--hh,64px) / var(--z))}
 .mz .hd{background:var(--hdbg,rgba(7,6,14,.88))!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 .mz [data-dz] .btn,.mz [data-dz] .bt{zoom:2.1}

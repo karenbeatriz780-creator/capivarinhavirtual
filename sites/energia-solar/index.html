@@ -2,14 +2,14 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><script>(function(){var d=document.documentElement;function z(){var w=d.clientWidth||innerWidth;if(Math.min(screen.width,screen.height)<820&&w<900){d.classList.add('mz');d.style.setProperty('--z',(w/1280).toFixed(4))}else{d.classList.remove('mz')}}z();addEventListener('resize',z)})()</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><script>(function(){var d=document.documentElement;function z(){var w=d.clientWidth||innerWidth;if(Math.min(screen.width,screen.height)<820&&w<900){d.classList.add('mz');d.style.setProperty('--z',(w/1280).toFixed(4))}else{d.classList.remove('mz')}}z();addEventListener('resize',z);document.addEventListener('gesturestart',function(e){e.preventDefault()},{passive:false});document.addEventListener('gesturechange',function(e){e.preventDefault()},{passive:false});document.addEventListener('touchmove',function(e){if(e.touches.length>1||(e.scale&&e.scale!==1))e.preventDefault()},{passive:false});var lt=0;document.addEventListener('touchend',function(e){var n=Date.now();if(n-lt<300)e.preventDefault();lt=n},{passive:false})})()</script>
 <title>Solaria — Energia Solar em Parauapebas</title>
 <meta name="description" content="Exemplo de site para empresas de energia solar.">
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../_fx/base.css">
-<style>:root{--bg:#07111F;--bg2:#0B1830;--fg:#F2F5FA;--muted:#9AA8BC;--acc:#FFB020;--onacc:#111;--card:#0E1C33;--line:rgba(242,245,250,.1);--fd:"Space Grotesk";--fdw:700;--fb:Inter;--hdbg:rgba(7,17,31,.75)}details[open] .pl{transform:rotate(45deg)}details summary::-webkit-details-marker{display:none}:root{--hh:64px}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+<style>:root{--bg:#07111F;--bg2:#0B1830;--fg:#F2F5FA;--muted:#9AA8BC;--acc:#FFB020;--onacc:#111;--card:#0E1C33;--line:rgba(242,245,250,.1);--fd:"Space Grotesk";--fdw:700;--fb:Inter;--hdbg:rgba(7,17,31,.75)}details[open] .pl{transform:rotate(45deg)}details summary::-webkit-details-marker{display:none}:root{--hh:64px}html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:pan-x pan-y}
 .mz [data-dz]{--vw:12.8px;--vh:8.2px;width:1280px;max-width:none;zoom:var(--z);margin-top:calc(var(--hh,64px) / var(--z))}
 .mz .hd{background:var(--hdbg,rgba(7,6,14,.88))!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 .mz [data-dz] .btn,.mz [data-dz] .bt{zoom:2.1}
