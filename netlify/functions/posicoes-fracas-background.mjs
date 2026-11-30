@@ -19,7 +19,7 @@ export default async (req) => {
       graphConta('GET', 'campaigns', { fields: 'name,effective_status', limit: 400 })]);
     const mc = {}; (meta.campanhas || []).forEach((c) => { mc[String(c.id)] = c; });
     for (const c of (lista.data || [])) {
-      if (/ARCHIVED|DELETED/.test(String(c.effective_status || '')) || ehEUA(c.name)) continue;
+      if (/ARCHIVED|DELETED/.test(String(c.effective_status || '')) || ehEUA(c.name) || /^Sites ·/.test(String(c.name || ''))) continue;
       const f = futuro(mc[String(c.id)] || { id: String(c.id), nome: c.name, dias: {} }, site, Date.now());
       if (f.tem) { res.ficou.push(c.name); continue; }
       try {

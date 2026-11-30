@@ -57,6 +57,7 @@ async function protecao(cfg) {
   s.falhas = (s.falhas || 0) + 1; s.em = Date.now(); await L().setJSON('saude', s);
   if (s.falhas < 3 || emerg || !cfg.protecaoQueda) return; // só com certeza: 3 testes seguidos (~20-30 min fora)
   const meta = await metaAds(7, null, null, true);
+  if (meta && meta.campanhas) meta.campanhas = meta.campanhas.filter((c) => !/^Sites ·/.test(String(c.nome || ''))); // 🚀 campanhas de sites (WhatsApp) ficam fora do robô das músicas
   const ativas = (meta.campanhas || []).filter((c) => c.status === 'ACTIVE'), ids = [];
   for (const c of ativas) { try { await aplicarAcao(c, 'pausar', 'robô'); ids.push(c.id); } catch (e) {} }
   await L().setJSON('emergencia', { em: Date.now(), ids, motivo: kie && kie.creditos < 15 ? 'sem saldo na IA' : 'IA não responde' });

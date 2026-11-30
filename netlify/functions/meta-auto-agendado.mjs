@@ -60,6 +60,7 @@ export async function rodarRobo(simular) {
   const imp = imposto(), tk = TICKET();
   const prim = 10, lim = cfg.cpaLimite || 13, cpaSobe = cfg.cpaMax || 7;
   const meta = await metaAds(7, null, null, true);
+  if (meta && meta.campanhas) meta.campanhas = meta.campanhas.filter((c) => !/^Sites ·/.test(String(c.nome || ''))); // 🚀 campanhas de sites (WhatsApp) ficam fora do robô das músicas
   if (!meta.configurado || meta.erro) { if (meta.erro && !simular) await logRobo({ tipo: 'erro', motivo: meta.erro }); return { ok: false, motivo: meta.erro }; }
   const [acoes, site] = await Promise.all([ultimasAcoes(), vendasSitePorCampanha(31)]);
   const agora = Date.now(), hoje = diaBR(agora), feitas = [];
@@ -129,7 +130,7 @@ export async function rodarRobo(simular) {
     if (horaBR(agora) === 0 || jaAgora) { // só na primeira rodada do dia novo (00h17) — ou na aplicação única
       const mn = (await L().get('meianoite_cfg', { type: 'json' }).catch(() => null)) || {}, fora = mn.fora || [];
       let todas = [];
-      try { todas = ((await graphConta('GET', 'campaigns', { fields: 'name,effective_status', limit: 400 })).data || []).map((x) => ({ id: String(x.id), nome: x.name, status: x.effective_status })); } catch (e) { todas = (meta.campanhas || []).map((x) => ({ id: String(x.id), nome: x.nome, status: x.status })); }
+      try { todas = ((await graphConta('GET', 'campaigns', { fields: 'name,effective_status', limit: 400 })).data || []).map((x) => ({ id: String(x.id), nome: x.name, status: x.effective_status })).filter((x) => !/^Sites ·/.test(String(x.nome || ''))); } catch (e) { todas = (meta.campanhas || []).map((x) => ({ id: String(x.id), nome: x.nome, status: x.status })); }
       const top = new Set(top10(meta.campanhas, site, jaAgora ? agora : agora - 864e5, new Set(fora.map(String).concat([...aprend]))));
       if (!simular) await L().setJSON('top10_' + hoje, { ids: [...top], em: agora }).catch(() => {});
       for (const c of todas) {
