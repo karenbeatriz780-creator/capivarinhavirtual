@@ -136,6 +136,9 @@ a.mais,.acts a,.fg a{text-decoration:none}
 .lbl:not(.mz [data-dz]):not(.mz [data-dz] *){font-size:16px}.cta:not(.mz [data-dz]):not(.mz [data-dz] *){border-radius:22px}.cbt:not(.mz [data-dz]):not(.mz [data-dz] *){width:100%}.cbt .btn:not(.mz [data-dz]):not(.mz [data-dz] *){flex:1;justify-content:center}
 }
 @media (prefers-reduced-motion:reduce){.pl{animation:none}}
+.stp{margin-top:12px}.stp:first-child{margin-top:0}.stp label{display:flex;align-items:center;gap:8px;font-weight:800;font-size:14px;margin-bottom:8px}.stp label i{font-style:normal;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#F26A0B;color:#fff;font-size:12px}.stp label small{margin-left:auto;color:var(--muted);font-weight:600;font-size:12.5px}
+#ufs{width:100%;padding:14px 15px;border-radius:12px;border:1.5px solid #E3E4E7;background:#fff;font:700 16px var(--fb),sans-serif;color:#1E1F24;outline:none;cursor:pointer}#ufs:focus{border-color:#F26A0B;box-shadow:0 0 0 4px rgba(242,106,11,.14)}
+.sch input:disabled{background:#F4F4F5;cursor:not-allowed}.sg{max-height:340px;overflow:auto}
 details[open] .pl{transform:rotate(45deg)}details summary::-webkit-details-marker{display:none}:root{--hh:64px}html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:pan-x pan-y}
 .mz [data-dz]{--vw:12.8px;--vh:8.2px;width:1280px;max-width:none;zoom:var(--z);margin-top:calc(var(--hh,64px) / var(--z))}
 .mz .hd{background:var(--hdbg,rgba(7,6,14,.88))!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
@@ -202,8 +205,9 @@ details[open] .pl{transform:rotate(45deg)}details summary::-webkit-details-marke
 <div class="hd2"><p class="eyebrow" data-r>Área de atuação</p><h2 class="h2 split">Pesquise sua cidade <span class="lar">e veja o prazo.</span></h2><p class="lead" data-r style="margin-top:14px">Toque em qualquer estado do mapa ou digite o nome da cidade. A gente calcula a distância e o prazo estimado saindo de Ponta Grossa.</p></div>
 <div class="mp">
 <div class="mpl" data-r>
-<div class="sch"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" placeholder="Digite sua cidade. Ex.: Curitiba" autocomplete="off" aria-label="Pesquisar cidade"><ul id="sg" class="sg" hidden></ul></div>
-<div class="chips" id="chips"><button class="on" data-g="">Todas</button><button data-g="Norte">Norte</button><button data-g="Nordeste">Nordeste</button><button data-g="Centro-Oeste">Centro-Oeste</button><button data-g="Sudeste">Sudeste</button><button data-g="Sul">Sul</button></div>
+<div class="stp"><label for="ufs"><i>1</i>Escolha o estado <small>ou toque no mapa</small></label><select id="ufs" aria-label="Estado"><option value="">Selecione o estado…</option><option value="AC">Acre</option><option value="AL">Alagoas</option><option value="AP">Amapá</option><option value="AM">Amazonas</option><option value="BA">Bahia</option><option value="CE">Ceará</option><option value="DF">Distrito Federal</option><option value="ES">Espírito Santo</option><option value="GO">Goiás</option><option value="MA">Maranhão</option><option value="MT">Mato Grosso</option><option value="MS">Mato Grosso do Sul</option><option value="MG">Minas Gerais</option><option value="PR">Paraná</option><option value="PB">Paraíba</option><option value="PA">Pará</option><option value="PE">Pernambuco</option><option value="PI">Piauí</option><option value="RN">Rio Grande do Norte</option><option value="RS">Rio Grande do Sul</option><option value="RJ">Rio de Janeiro</option><option value="RO">Rondônia</option><option value="RR">Roraima</option><option value="SC">Santa Catarina</option><option value="SE">Sergipe</option><option value="SP">São Paulo</option><option value="TO">Tocantins</option></select></div>
+<div class="stp"><label for="q"><i>2</i>Digite a cidade <small id="cnt"></small></label><div class="sch"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" placeholder="Escolha o estado primeiro" autocomplete="off" aria-label="Pesquisar cidade" disabled><ul id="sg" class="sg" hidden></ul></div></div>
+
 <div class="res" id="res"></div>
 <div class="leg"><span><i class="lg a"></i>Atendemos</span><span><i class="lg b"></i>Sob consulta</span><span><i class="lg c"></i>Base em Ponta Grossa</span></div>
 </div>
@@ -281,23 +285,37 @@ function card(t,sub,k,at,btn){var p=k<30?'Base operacional':prazo(k,at);
  a.href=zap(k<30?'Olá, Manuh! Quero uma cotação de frete saindo de Ponta Grossa - PR.':'Olá, Manuh! Quero uma cotação de frete.\nOrigem: Ponta Grossa - PR\nDestino: '+t+'\n(vi no mapa: ~'+k+' km, '+p+')');res.classList.remove('pop');res.getBoundingClientRect();res.classList.add('pop')}
 function label(x,y,t){lbl.textContent=t;lbl.setAttribute('x',x);lbl.setAttribute('y',y-12)}
 function cur(uf){$$('.uf').forEach(function(g){g.classList.toggle('cur',g.dataset.uf===uf)});$('#rts').classList.add('off')}
-function selUF(uf){var u=UF[uf];cur(uf);rota(u.x,u.y);label(u.x,u.y,u.n);card(u.n,'Região '+u.r,km(u.lo,u.la),u.a)}
-function selCid(i){var c=CID[i],u=UF[c[1]],p=P(c[2],c[3]);cur(c[1]);rota(p[0],p[1]);label(p[0],p[1],c[0]);card(c[0]+' - '+c[1],u.n+' · Região '+u.r,km(c[2],c[3]),u.a)}
+function selUF(uf,keep){var u=UF[uf];cur(uf);rota(u.x,u.y);label(u.x,u.y,u.n);card(u.n,'Região '+u.r,km(u.lo,u.la),u.a);ufs.value=uf;if(!keep)carrega(uf)}
+function selCid(c){var u=UF[c.uf],ok=c.lo!=null,lo=ok?c.lo:u.lo,la=ok?c.la:u.la,p=P(lo,la);cur(c.uf);rota(p[0],p[1]);label(p[0],p[1],c.n);card(c.n+' - '+c.uf,u.n+' · Região '+u.r,km(lo,la),u.a)}
 svg.addEventListener('click',function(e){var g=e.target.closest('.uf');if(g)selUF(g.dataset.uf)});
 svg.addEventListener('mouseover',function(e){var g=e.target.closest('.uf');$$('.uf.hv').forEach(function(x){if(x!==g)x.classList.remove('hv')});if(g)g.classList.add('hv')});
 svg.addEventListener('mouseleave',function(){$$('.uf.hv').forEach(function(x){x.classList.remove('hv')})});
 function norm(s){return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()}
-var hit=[],hiIx=-1;
-function sug(){var v=norm(q.value.trim());if(v.length<2){sg.hidden=true;return}
- hit=CID.map(function(c,i){return [i,norm(c[0])]}).filter(function(x){return x[1].indexOf(v)>-1}).sort(function(a,b){return a[1].indexOf(v)-b[1].indexOf(v)}).slice(0,7).map(function(x){return x[0]});
- hiIx=-1;sg.innerHTML=hit.length?hit.map(function(i){var c=CID[i];return '<li data-i="'+i+'" role="option"><b>'+esc(c[0])+'</b><small>'+UF[c[1]].n+'</small></li>'}).join(''):'<li class="nf">Cidade não encontrada. Peça a cotação que a gente confirma.</li>';sg.hidden=false}
+var ufs=$('#ufs'),cnt=$('#cnt'),COD={11:'RO',12:'AC',13:'AM',14:'RR',15:'PA',16:'AP',17:'TO',21:'MA',22:'PI',23:'CE',24:'RN',25:'PB',26:'PE',27:'AL',28:'SE',29:'BA',31:'MG',32:'ES',33:'RJ',35:'SP',41:'PR',42:'SC',43:'RS',50:'MS',51:'MT',52:'GO',53:'DF'};
+var TODAS=null,PEND=null,CAT={},UFA='',hit=[],hiIx=-1;
+function baseFix(uf){return CID.filter(function(c){return c[1]===uf}).map(function(c){return {n:c[0],uf:uf,lo:c[2],la:c[3]}})}
+function getJSON(u){return fetch(u).then(function(r){if(!r.ok)throw 0;return r.json()})}
+function todas(){if(TODAS)return Promise.resolve(TODAS);if(PEND)return PEND;
+ var U=['https://cdn.jsdelivr.net/gh/kelvins/municipios-brasileiros/json/municipios.json','https://cdn.jsdelivr.net/gh/kelvins/municipios-brasileiros@main/json/municipios.json'];
+ PEND=getJSON(U[0]).catch(function(){return getJSON(U[1])}).then(function(a){var o={};a.forEach(function(m){var uf=COD[m.codigo_uf];if(uf)(o[uf]=o[uf]||[]).push({n:m.nome,uf:uf,lo:+m.longitude,la:+m.latitude})});TODAS=o;return o});
+ PEND.catch(function(){PEND=null});return PEND}
+function ibge(uf){return getJSON('https://servicodados.ibge.gov.br/api/v1/localidades/estados/'+uf+'/municipios').then(function(a){var f={};baseFix(uf).forEach(function(c){f[norm(c.n)]=c});return a.map(function(m){return f[norm(m.nome)]||{n:m.nome,uf:uf}})})}
+function carrega(uf){UFA=uf;q.value='';sg.hidden=true;q.disabled=false;q.placeholder='Cidades de '+UF[uf].n+'…';
+ if(CAT[uf]){cnt.textContent=CAT[uf].length+' cidades';return}
+ cnt.textContent='carregando cidades…';CAT[uf]=baseFix(uf);
+ todas().then(function(o){return o[uf]&&o[uf].length?o[uf]:ibge(uf)}).catch(function(){return ibge(uf)}).catch(function(){return baseFix(uf)})
+ .then(function(l){l.sort(function(a,b){return a.n.localeCompare(b.n,'pt')});CAT[uf]=l;if(UFA===uf){cnt.textContent=l.length+' cidades';if(document.activeElement===q)sug()}})}
+ufs.addEventListener('change',function(){if(ufs.value){selUF(ufs.value);if(innerWidth>=980)setTimeout(function(){q.focus()},50)}});
+function sug(){if(!UFA)return;var v=norm(q.value.trim()),L=CAT[UFA]||[];
+ hit=(v?L.filter(function(c){return norm(c.n).indexOf(v)>-1}).sort(function(a,b){return norm(a.n).indexOf(v)-norm(b.n).indexOf(v)}):L).slice(0,8);
+ hiIx=-1;sg.innerHTML=hit.length?hit.map(function(c,i){return '<li data-i="'+i+'" role="option"><b>'+esc(c.n)+'</b><small>'+c.uf+'</small></li>'}).join(''):'<li class="nf">Cidade não encontrada em '+esc(UF[UFA].n)+'. Peça a cotação que a gente confirma.</li>';sg.hidden=false}
 q.addEventListener('input',sug);q.addEventListener('focus',sug);
 q.addEventListener('keydown',function(e){if(sg.hidden||!hit.length)return;var li=$$('li',sg);if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();hiIx=(hiIx+(e.key==='ArrowDown'?1:-1)+hit.length)%hit.length;li.forEach(function(l,k){l.classList.toggle('on',k===hiIx)})}else if(e.key==='Enter'){e.preventDefault();pick(hit[Math.max(0,hiIx)])}else if(e.key==='Escape'){sg.hidden=true}});
-function pick(i){var c=CID[i];q.value=c[0]+' - '+c[1];sg.hidden=true;q.blur();if(innerWidth<980)svg.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(function(){selCid(i)},innerWidth<980?450:0)}
-sg.addEventListener('mousedown',function(e){var l=e.target.closest('li[data-i]');if(l){e.preventDefault();pick(+l.dataset.i)}});
-sg.addEventListener('touchend',function(e){var l=e.target.closest('li[data-i]');if(l){e.preventDefault();pick(+l.dataset.i)}});
+function pick(c){q.value=c.n;sg.hidden=true;q.blur();if(innerWidth<980)svg.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(function(){selCid(c)},innerWidth<980?450:0)}
+function tap(e){var l=e.target.closest('li[data-i]');if(l){e.preventDefault();pick(hit[+l.dataset.i])}}
+sg.addEventListener('mousedown',tap);sg.addEventListener('touchend',tap);
 document.addEventListener('click',function(e){if(!e.target.closest('.sch'))sg.hidden=true});
-$$('#chips button').forEach(function(b){b.onclick=function(){$$('#chips button').forEach(function(x){x.classList.toggle('on',x===b)});var r=b.dataset.g;svg.classList.toggle('flt',!!r);$$('.uf').forEach(function(g){g.classList.toggle('rg',!!r&&UF[g.dataset.uf].r===r)})}});
+svg.addEventListener('click',function(){if(innerWidth<980&&UFA)setTimeout(function(){$('.mpl').scrollIntoView({behavior:'smooth',block:'start'})},700)});
 card('Ponta Grossa - PR','Base operacional · Região Sul',0,true,'Fazer cotação');
 var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){svg.classList.add('go');io.disconnect()}})},{threshold:.3});io.observe(svg);
 })();</script>
