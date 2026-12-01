@@ -8,6 +8,25 @@
   # o desenho das páginas do PDF do livro usa um módulo nativo: não pode ser empacotado
   external_node_modules = ["@napi-rs/canvas"]
 
+# 🚚 Manuh Transportes: o domínio próprio abre direto o site da Manuh (o capivarinhalove.com.br continua igual)
+[[redirects]]
+  from = "https://www.manuhtransportes.com.br/*"
+  to = "https://manuhtransportes.com.br/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://manuhtransportes.com.br/_fx/*"
+  to = "/sites/_fx/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "https://manuhtransportes.com.br/*"
+  to = "/sites/manuh/:splat"
+  status = 200
+  force = true
+
 # 🙌 Bonzinho Music (louvor personalizado) — página separada, mesmo sistema: /bonzinho
 [[redirects]]
   from = "/bonzinho"
