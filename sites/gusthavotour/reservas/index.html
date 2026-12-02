@@ -1,0 +1,38 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Reservas · Gusthavo Tour</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#F6F6F7;color:#1E1F24}
+header{background:#fff;border-bottom:1px solid #e5e5e7;padding:14px 20px;display:flex;align-items:center;gap:12px}header img{height:34px}header b{font-size:18px}header span{margin-left:auto;color:#61646B;font-size:13px}
+main{max-width:1000px;margin:0 auto;padding:20px}
+.lg{max-width:360px;margin:60px auto;background:#fff;border-radius:18px;padding:24px;border:1px solid #e5e5e7}
+input,select{width:100%;padding:12px 14px;border-radius:10px;border:1.5px solid #E3E4E7;font:inherit}button{padding:12px 16px;border-radius:10px;border:0;background:#F26A0B;color:#fff;font-weight:800;cursor:pointer;font:inherit;font-weight:800}
+.flt{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.flt button{background:#fff;color:#1E1F24;border:1.5px solid #E3E4E7}.flt button.on{background:#1E1F24;color:#fff;border-color:#1E1F24}
+.c{background:#fff;border:1px solid #e5e5e7;border-radius:16px;padding:16px;margin-bottom:12px}
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.pr{font-weight:800;color:#E25A00}.tg{font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px;background:#FFF1E6;color:#E25A00}.dt{color:#61646B;font-size:13px;margin-left:auto}
+.v{font-weight:700;margin-top:8px}dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;margin:10px 0 0}dt{color:#61646B}dd{margin:0}
+.act{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;align-items:center}.act select{width:auto}.act a{background:#25D366;color:#04230F;text-decoration:none;padding:10px 14px;border-radius:10px;font-weight:800}
+.vz{color:#61646B;text-align:center;padding:40px}
+</style></head><body>
+<header><b style="font-size:18px">Gusthavo Tour</b><b>Reservas do site</b><span id="tt"></span></header>
+<main id="m"><form class="lg" id="lf"><p><b>Entrar</b></p><input id="pw" type="password" placeholder="Senha" autocomplete="current-password"><button style="width:100%;margin-top:10px">Entrar</button><p id="er" style="color:#b42318"></p></form></main>
+<script>
+(function(){
+var K=sessionStorage.getItem('gk')||'',L=[],F='todos';
+var N={res:'Reserva de excursão'};
+var C={pacote:'Pacote',total:'Total',sinal:'Sinal 50%',emb:'Embarque',acomp:'Acompanhantes',viagem:'Viagem',modalidade:'Modalidade',locacao:'Tipo de locação',meses:'Meses',ida:'Ida',volta:'Volta',pax:'Passageiros',oca:'Ocasião',obs:'Observações',ori:'Origem',des:'Destino',peso:'Peso (kg)',tipo:'Tipo de carga',val:'Valor da mercadoria',dt:'Data',per:'Período',nome:'Nome',tel:'WhatsApp',emp:'Empresa',end:'Endereço',vol:'Peso/volumes',nf:'Nota fiscal',doc:'CPF/CNPJ',cnpj:'CNPJ',freq:'Embarques/mês'};
+function e(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function api(o){return fetch('/.netlify/functions/pedidos-gtour'+(o?'':'?admin=1'),{method:o?'POST':'GET',headers:{'x-admin-key':K,'Content-Type':'application/json'},body:o?JSON.stringify(o):undefined}).then(function(r){return r.json().then(function(j){if(!r.ok)throw j;return j})})}
+function load(){api().then(function(l){L=l;draw()}).catch(function(j){sessionStorage.removeItem('gk');K='';document.getElementById('m').innerHTML='';location.reload()})}
+function draw(){var m=document.getElementById('m');var l=L.filter(function(p){return F==='todos'||p.status===F});
+ document.getElementById('tt').textContent=L.filter(function(p){return p.status==='novo'}).length+' novos';
+ m.innerHTML='<div class="flt">'+['todos','novo','em atendimento','concluido','cancelado'].map(function(s){return '<button data-f="'+s+'" class="'+(s===F?'on':'')+'">'+s[0].toUpperCase()+s.slice(1)+'</button>'}).join('')+'</div>'+
+ (l.length?l.map(function(p){var t=(p.dados.tel||'').replace(/\D/g,'');if(t&&t.length<=11)t='55'+t;
+  return '<div class="c"><div class="top"><span class="pr">'+e(p.id)+'</span><span class="tg">'+e(N[p.tipo]||p.tipo)+'</span><span class="dt">'+new Date(p.em).toLocaleString('pt-BR')+'</span></div>'+
+  (p.veiculo?'<div class="v">🚚 '+e(p.veiculo)+'</div>':'')+'<dl>'+Object.keys(p.dados).filter(function(k){return p.dados[k]}).map(function(k){return '<dt>'+e(C[k]||k)+'</dt><dd>'+e(p.dados[k])+'</dd>'}).join('')+'</dl>'+
+  '<div class="act"><select data-id="'+e(p.id)+'">'+['novo','em atendimento','concluido','cancelado'].map(function(s){return '<option'+(s===p.status?' selected':'')+'>'+s+'</option>'}).join('')+'</select>'+(t?'<a target="_blank" rel="noopener" href="https://wa.me/'+t+'?text='+encodeURIComponent('Olá! Aqui é da Gusthavo Tour, sobre a sua reserva '+p.id+'.')+'">Chamar no WhatsApp</a>':'')+'</div></div>'}).join(''):'<p class="vz">Nenhum pedido aqui.</p>')}
+document.addEventListener('click',function(ev){var b=ev.target.closest('.flt button');if(b){F=b.dataset.f;draw()}});
+document.addEventListener('change',function(ev){var s=ev.target.closest('select[data-id]');if(s){api({acao:'status',id:s.dataset.id,status:s.value}).then(function(){L.forEach(function(p){if(p.id===s.dataset.id)p.status=s.value});draw()})}});
+var lf=document.getElementById('lf');lf.addEventListener('submit',function(ev){ev.preventDefault();K=document.getElementById('pw').value;api().then(function(l){sessionStorage.setItem('gk',K);L=l;draw()}).catch(function(j){document.getElementById('er').textContent=(j&&j.erro)||'Erro'})});
+if(K)load();
+})();
+</script></body></html>

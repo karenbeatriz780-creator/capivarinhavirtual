@@ -1,0 +1,34 @@
+// Reservas do site da Gusthavo Tour (excursões).
+//  POST {tipo, veiculo, dados:{...}}         → salva e devolve o protocolo
+//  GET  ?admin=1  (x-admin-key)               → lista de pedidos (mais novos primeiro)
+//  POST {acao:'status', id, status} (x-admin-key) → muda o status (novo | em atendimento | concluido | cancelado)
+import { getStore } from '@netlify/blobs';
+const json = (o, s) => new Response(JSON.stringify(o), { status: s || 200, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
+const TIPOS = ['res'];
+const limpa = (v, n) => String(v == null ? '' : v).replace(/[<>]/g, '').trim().slice(0, n || 200);
+export default async (req) => {
+  const S = getStore('gtour'), u = new URL(req.url);
+  const senha = (process.env.ADMIN_SENHA || '').trim(), adm = senha && (req.headers.get('x-admin-key') || '') === senha;
+  const db = (await S.get('pedidos', { type: 'json' }).catch(() => null)) || { seq: 1000, lista: [] };
+  if (req.method === 'GET') {
+    if (!u.searchParams.get('admin')) return json({ ok: true });
+    if (!adm) return json({ erro: 'Senha incorreta.' }, 401);
+    return json(db.lista);
+  }
+  if (req.method !== 'POST') return json({ erro: 'Método inválido' }, 405);
+  let b; try { b = await req.json(); } catch { return json({ erro: 'Dados inválidos' }, 400); }
+  if (b.acao === 'status') {
+    if (!adm) return json({ erro: 'Senha incorreta.' }, 401);
+    const p = db.lista.find((x) => x.id === b.id); if (!p) return json({ erro: 'Pedido não encontrado' }, 404);
+    p.status = limpa(b.status, 30); await S.setJSON('pedidos', db); return json({ ok: true });
+  }
+  if (!TIPOS.includes(b.tipo)) return json({ erro: 'Tipo inválido' }, 400);
+  const dados = {}; Object.entries(b.dados || {}).slice(0, 20).forEach(([k, v]) => { dados[limpa(k, 20)] = limpa(v, 300); });
+  const filled = Object.values(dados).filter(Boolean).length; if (filled < 2) return json({ erro: 'Preencha os dados.' }, 400);
+  db.seq = (db.seq || 1000) + 1;
+  const id = 'GT' + db.seq;
+  db.lista.unshift({ id, tipo: b.tipo, veiculo: limpa(b.veiculo, 60), dados, status: 'novo', em: new Date().toISOString() });
+  db.lista = db.lista.slice(0, 2000);
+  await S.setJSON('pedidos', db);
+  return json({ ok: true, protocolo: id });
+};
