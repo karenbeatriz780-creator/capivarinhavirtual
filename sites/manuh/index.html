@@ -363,63 +363,6 @@ var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isInter
 
 <script src="../_fx/fx.js" defer></script>
 
-<!-- BLOQUEIO: site vitalício (remover quando o pagamento for confirmado) -->
-<div id="blq" hidden>
-<div class="bq-c">
-<div class="bq-ph"><img src="bloqueio.webp" alt=""></div>
-<div class="bq-b" id="bq1">
-<span class="bq-tag">🔒 Site bloqueado</span>
-<h2>Desbloqueie seu site <em>vitalício</em></h2>
-<p>Pague uma vez e o site fica seu <b>para sempre</b>, sem mensalidade.</p>
-<div class="bq-pr"><small>Pagamento único</small><b>R$ 200</b></div>
-<button type="button" class="bq-bt" id="bqgo">Desbloquear</button>
-</div>
-<div class="bq-b" id="bq2" hidden>
-<span class="bq-tag">Pix · Nubank</span>
-<h2>Pague <em>R$ 200</em> no Pix</h2>
-<div class="bq-qr"><img src="pix-qr.svg" alt="QR Code do Pix"></div>
-<p class="bq-nm">Gusthavo dos Santos de Jesus · Nubank</p>
-<div class="bq-cp"><input id="bqcode" readonly value="00020126580014br.gov.bcb.pix013613c18586-94b7-4c25-b9b9-562ea79fe41a5204000053039865406200.005802BR5925GUSTHAVO DOS SANTOS DE JE6009SAO PAULO62130509SITEMANUH63041C71"><button type="button" id="bqcopy">Copiar</button></div>
-<button type="button" class="bq-bt" id="bqok" hidden>Já paguei</button>
-<p class="bq-h" id="bqh">Pague pelo QR Code ou pelo código copia e cola.</p>
-</div>
-</div>
-</div>
-<style>
-#blq{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:18px;background:rgba(10,12,18,.72);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);animation:bqf .5s ease both}
-#blq[hidden],#bqok[hidden]{display:none}
-#bqok{animation:bqu .5s ease both}
-@keyframes bqf{from{opacity:0}to{opacity:1}}
-.bq-c{width:min(860px,100%);max-height:94vh;overflow:auto;display:grid;grid-template-columns:1fr 1fr;background:#fff;border-radius:28px;box-shadow:0 40px 100px -30px rgba(0,0,0,.7);animation:bqu .6s cubic-bezier(.2,.8,.2,1) both}
-@keyframes bqu{from{opacity:0;transform:translateY(40px) scale(.96)}to{opacity:1;transform:none}}
-.bq-ph{min-height:100%;background:#f3d6e2}.bq-ph img{width:100%;height:100%;object-fit:cover;display:block}
-.bq-b{padding:34px 30px;display:flex;flex-direction:column;gap:12px;justify-content:center;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#15171c}
-.bq-b[hidden]{display:none}
-.bq-tag{align-self:flex-start;background:#FFE9DB;color:#C2410C;font-weight:800;font-size:12.5px;padding:6px 12px;border-radius:999px;letter-spacing:.04em}
-.bq-b h2{margin:0;font-size:clamp(26px,3.2vw,36px);line-height:1.05;font-weight:900;letter-spacing:-.02em}.bq-b h2 em{font-style:normal;color:#EA580C}
-.bq-b p{margin:0;color:#4b5060;font-size:15.5px;line-height:1.5}
-.bq-pr{display:flex;align-items:baseline;gap:10px}.bq-pr small{color:#6b7080;font-weight:700}.bq-pr b{font-size:40px;font-weight:900;color:#15171c}
-.bq-bt{margin-top:6px;border:0;border-radius:999px;padding:16px 20px;font:800 17px system-ui,sans-serif;color:#fff;background:linear-gradient(135deg,#F97316,#E25A00);box-shadow:0 14px 30px -12px rgba(226,90,0,.8);cursor:pointer;transition:transform .2s,opacity .2s}
-.bq-bt:hover:not(:disabled){transform:translateY(-2px)}.bq-bt:disabled{opacity:.55;cursor:not-allowed;box-shadow:none}
-.bq-bt.dois{background:linear-gradient(135deg,#16A34A,#15803D);box-shadow:0 14px 30px -12px rgba(22,163,74,.8)}
-.bq-qr{align-self:center;width:200px;padding:10px;border-radius:16px;border:1px solid #eee;background:#fff}.bq-qr img{width:100%;display:block}
-.bq-nm{text-align:center;font-size:13.5px!important;font-weight:700}
-.bq-cp{display:flex;gap:6px}.bq-cp input{flex:1;min-width:0;border:1px solid #ddd;border-radius:12px;padding:11px;font:12px monospace;color:#444;background:#f7f7f8}
-.bq-cp button{border:0;border-radius:12px;padding:0 16px;font:800 14px system-ui,sans-serif;background:#15171c;color:#fff;cursor:pointer}
-.bq-h{text-align:center;font-size:13.5px!important}
-@media (max-width:700px){.bq-c{grid-template-columns:1fr;border-radius:22px}.bq-ph{height:230px;min-height:0}.bq-ph img{object-position:50% 30%}.bq-b{padding:22px 20px 24px}.bq-qr{width:170px}}
-</style>
-<script>
-(function(){var K='manuh-site-liberado';try{if(localStorage.getItem(K)==='1')return}catch(e){}
-var B=document.getElementById('blq');
-setTimeout(function(){B.hidden=false;document.documentElement.style.overflow='hidden'},4000);
-var ok=document.getElementById('bqok'),t=20,cl=0,iv;
-document.getElementById('bqgo').onclick=function(){document.getElementById('bq1').hidden=true;document.getElementById('bq2').hidden=false;
- setTimeout(function(){ok.hidden=false},20000)};
-document.getElementById('bqcopy').onclick=function(){var i=document.getElementById('bqcode');i.select();try{navigator.clipboard.writeText(i.value)}catch(e){document.execCommand('copy')}this.textContent='Copiado!'};
-ok.onclick=function(){cl++;if(cl===1){ok.textContent='Toque de novo para confirmar';ok.classList.add('dois');document.getElementById('bqh').textContent='Confirme que o Pix foi enviado.';return}
- try{localStorage.setItem(K,'1')}catch(e){}B.hidden=true;document.documentElement.style.overflow=''};
-})();
-</script>
+
 </body>
 </html>
