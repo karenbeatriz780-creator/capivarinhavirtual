@@ -336,6 +336,16 @@ em{color:var(--rose)}
 .svpr small{font:500 10px "Jost",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#C4466E}
 @media (max-width:980px){.sv,.sv:nth-child(4),.sv:nth-child(5),.sv:nth-child(7),.sv:nth-child(8){grid-column:span 1}.sv:first-child{grid-column:1/-1}}
 @media (max-width:640px){.sv:first-child{grid-column:auto}}
+/* entrada da Alyne mais marcante */
+.hfig{animation:fig2 2s .3s cubic-bezier(.16,1,.3,1) both}
+@keyframes fig2{0%{opacity:0;transform:translateX(220px) scale(.9);filter:blur(14px) brightness(1.2)}60%{opacity:1;filter:blur(0) brightness(1.05)}100%{opacity:1;transform:none;filter:none}}
+.hfig::before{content:"";position:absolute;left:8%;right:-4%;top:6%;bottom:0;border-radius:50% 50% 0 0;background:radial-gradient(60% 55% at 55% 35%,rgba(232,140,170,.55),rgba(232,140,170,0) 70%);z-index:-1;animation:pulse 5s 2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.75;transform:scale(1)}50%{opacity:1;transform:scale(1.05)}}
+.hfig::after{content:"";position:absolute;inset:0;-webkit-mask:url(alyne-cut.webp) bottom/contain no-repeat;mask:url(alyne-cut.webp) bottom/contain no-repeat;background:linear-gradient(110deg,transparent 40%,rgba(255,240,230,.55) 50%,transparent 60%);background-size:300% 100%;background-position:130% 0;animation:shine 1.6s 1.7s ease-out 1 forwards;pointer-events:none}
+.hfig img{filter:drop-shadow(-30px 34px 46px rgba(90,40,50,.28)) saturate(1.06) contrast(1.03)}
+.svp img{object-position:50% 50%}
+@media (max-width:760px){.hfig{animation:figm2 1.8s .3s cubic-bezier(.16,1,.3,1) both}
+@keyframes figm2{0%{opacity:0;transform:translateX(90%) scale(.9);filter:blur(12px)}100%{opacity:1;transform:translateX(50%);filter:none}}}
 </style>
 <link rel="preload" as="image" href="alyne-cut.webp"><link rel="preload" as="image" href="logo-t.webp">
 </head>
