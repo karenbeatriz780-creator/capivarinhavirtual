@@ -274,8 +274,60 @@ em{color:var(--rose)}
 @media (max-width:760px){.hlogo{display:none}.hov{background:linear-gradient(180deg,rgba(246,236,226,0) 0%,rgba(246,236,226,0) 36%,rgba(246,236,226,.9) 54%,#F6ECE2 62%)}}
 .nbg b{line-height:1.05}
 @media (max-width:760px){.htx2 .heb{color:#6b4c2f;font-weight:500}}
+/* ===== v3: proprietária surgindo, logo, letras fortes, fotos nos estilos ===== */
+:root{--rose:#C4466E;--rose2:#F2C6D3}
+.hero{background:linear-gradient(120deg,#FBF4EC 0%,#F6E8DC 55%,#F3DCD3 100%)}
+.hbg3{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.hg1{position:absolute;right:4%;top:8%;width:760px;height:760px;border-radius:50%;background:radial-gradient(circle,#F6C9D6 0%,rgba(246,201,214,.35) 45%,rgba(246,201,214,0) 70%);animation:gin 2s .2s ease-out both}
+.hg2{position:absolute;left:-180px;bottom:-200px;width:620px;height:620px;border-radius:50%;background:radial-gradient(circle,#F1DEC0,rgba(241,222,192,0) 70%)}
+.harc{position:absolute;right:9%;bottom:0;width:560px;height:86%;border-radius:300px 300px 0 0;border:1.5px solid rgba(201,164,106,.55);border-bottom:0;animation:gin 1.8s .5s ease-out both}
+@keyframes gin{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
+.hfig{position:absolute;right:max(2%,calc((100vw - 1240px)/2 - 20px));bottom:0;margin:0;height:96%;aspect-ratio:1000/1367;z-index:1;animation:fig 1.6s .35s cubic-bezier(.16,1,.3,1) both}
+.hfig img{width:100%;height:100%;object-fit:contain;object-position:bottom;filter:drop-shadow(-24px 30px 40px rgba(90,50,40,.22))}
+@keyframes fig{from{opacity:0;transform:translateX(140px) scale(.94);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}
+.hin2{z-index:2}
+.hlw{position:relative;width:230px;aspect-ratio:612/670;animation:lgin 1.6s cubic-bezier(.2,.7,.1,1) both}
+.hlogo{width:100%!important;filter:drop-shadow(0 12px 22px rgba(142,107,53,.35)) saturate(1.25) contrast(1.08)}
+.hls{position:absolute;inset:0;-webkit-mask:url(logo-t.webp) center/contain no-repeat;mask:url(logo-t.webp) center/contain no-repeat;background:linear-gradient(110deg,transparent 35%,rgba(255,250,235,.95) 50%,transparent 65%);background-size:300% 100%;animation:shine 4.5s 1.4s ease-in-out infinite}
+.hh2{font-weight:700;color:#2E1F18;font-size:clamp(58px,6.6vw,104px)}
+.hh2 em{font-weight:600;background:linear-gradient(100deg,#B23A62 0%,#D4577F 50%,#B23A62 100%);-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:.06em}
+.h2s{font-weight:700;color:#2E1F18}.h2s em,.ab em{color:#C4466E;font-weight:600}
+.htx2 .heb{color:#8E6B35;font-weight:500}
+.hl2{color:#4a372c;font-weight:400}
+.ld{color:#5f4b3f;font-weight:400}
+.sv p,.ex p{color:#5f4b3f;font-weight:400}
+.nbh em,.nbg b{color:#F7A9C0}
+.bg{background:linear-gradient(135deg,#D96A8E 0%,#C4466E 50%,#A3345A 100%);box-shadow:0 16px 34px -14px rgba(164,52,90,.75)}
+.flt{background:linear-gradient(135deg,#D96A8E,#A3345A)}
+.ch.on,.hr.on{background:linear-gradient(135deg,#D96A8E,#B23A62)}
+.stp i{background:linear-gradient(135deg,#D96A8E,#A3345A)}
+/* fotos nos estilos */
+.sv{padding:0 0 26px}
+.svp{position:relative;height:200px;overflow:hidden;margin-bottom:8px}
+.svp img{width:100%;height:100%;object-fit:cover;transition:transform 1.2s cubic-bezier(.2,.7,.1,1)}
+.sv:hover .svp img{transform:scale(1.07)}
+.svp::after{content:"";position:absolute;inset:auto 0 0;height:60px;background:linear-gradient(0deg,#fff,rgba(255,255,255,0))}
+.sv-d .svp::after{background:linear-gradient(0deg,#2F221B,rgba(47,34,27,0))}
+.sv>.svt,.sv>h3,.sv>p,.sv>.svl{margin-left:28px;margin-right:28px}
+.sv:nth-child(4) .svp,.sv:nth-child(5) .svp{height:240px}
+.svb{top:16px;right:16px}
+@media (max-width:1100px){.hfig{height:84%}.harc{width:440px}}
+@media (max-width:760px){
+.hero{align-items:flex-end}
+.hfig{right:50%;transform:translateX(50%);height:58%;top:56px;bottom:auto;animation:figm 1.5s .3s cubic-bezier(.16,1,.3,1) both}
+@keyframes figm{from{opacity:0;transform:translateX(70%) scale(.94)}to{opacity:1;transform:translateX(50%)}}
+.hg1{right:-30%;top:4%;width:520px;height:520px}.harc{right:50%;transform:translateX(50%);width:300px;height:56%;bottom:auto;top:70px;animation:none}
+.hbg3::after{content:"";position:absolute;left:0;right:0;top:44%;bottom:0;background:linear-gradient(180deg,rgba(248,238,229,0),#F7EAE0 22%)}
+.hbg3{z-index:0}.hfig{z-index:1}.hin2{z-index:3}
+.hin2::before{content:"";position:absolute;left:-20px;right:-20px;top:46%;bottom:0;background:linear-gradient(180deg,rgba(247,234,224,0),#F7EAE0 18%);z-index:-1}
+.hlw{display:none}
+.hh2{font-size:50px}
+.svp{height:180px}.sv:nth-child(4) .svp,.sv:nth-child(5) .svp{height:180px}.sv>.svt,.sv>h3,.sv>p,.sv>.svl{margin-left:22px;margin-right:22px}
+}
+.hh2{font-size:clamp(54px,5.7vw,90px)}.htx2{max-width:560px}
+@media (max-width:760px){.hh2{font-size:48px}.hfig{height:54%}}
 </style>
-<link rel="preload" as="image" href="capa.webp" media="(min-width:761px)"><link rel="preload" as="image" href="capa-m.webp" media="(max-width:760px)">
+<link rel="preload" as="image" href="alyne-cut.webp"><link rel="preload" as="image" href="logo-t.webp">
 </head>
 <body>
 <div class="prog"></div>
@@ -284,12 +336,12 @@ em{color:var(--rose)}
 <main>
 
 <section class="hero" id="topo">
-<div class="hbg2" aria-hidden="true"><picture><source media="(max-width:760px)" srcset="capa-m.webp"><img src="capa.webp" alt="" class="himg"></picture></div>
-<div class="hov" aria-hidden="true"></div>
+<div class="hbg3" aria-hidden="true"><i class="hg1"></i><i class="hg2"></i><i class="harc"></i></div>
+<figure class="hfig" aria-hidden="true"><img src="alyne-cut.webp" alt="" width="1000" height="1367"></figure>
 <div aria-hidden="true"><b class="st" style="left:8%;top:18%;animation-delay:0s;--s:1"></b><b class="st" style="left:40%;top:14%;animation-delay:1.2s;--s:0.8"></b><b class="st" style="left:46%;top:70%;animation-delay:2.1s;--s:1.1"></b><b class="st" style="left:14%;top:82%;animation-delay:0.6s;--s:0.7"></b><b class="st" style="left:30%;top:40%;animation-delay:2.6s;--s:0.5"></b><b class="st" style="left:52%;top:30%;animation-delay:0.9s;--s:0.6"></b></div>
 <div class="wrap hin2">
 <div class="htx2">
-<img class="hlogo" src="logo-t.webp" alt="Alyne Souza Lash Beauty" width="612" height="670">
+<div class="hlw"><img class="hlogo" src="logo-t.webp" alt="Alyne Souza Lash Beauty" width="612" height="670"><span class="hls" aria-hidden="true"></span></div>
 <p class="heb">Lash designer · Parauapebas</p>
 <h1 class="hh2">Cílios e<br>sobrancelhas <em>que encantam.</em></h1>
 <p class="hl2">Volume brasileiro, fio a fio, lash lifting e design de sobrancelhas com acabamento delicado e hora marcada.</p>
@@ -315,19 +367,19 @@ em{color:var(--rose)}
 
 <section class="sec soft" id="servicos"><div class="wrap">
 <div class="hd2 ce"><p class="ey" data-r>Estilos e serviços</p><h2 class="h2s" data-r>Escolha o seu <em>estilo.</em></h2><p class="ld" data-r>Escolha o seu serviço e agende em poucos minutos.</p></div>
-<div class="svg"><article class="sv sv-d" data-r><span class="svb">Destaque do estúdio</span>
+<div class="svg"><article class="sv sv-d" data-r><div class="svp"><img src="sv-vb.webp" alt="Volume Brasileiro" loading="lazy"></div><span class="svb">Destaque do estúdio</span>
 <div class="svt"><span class="svi"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.6"/><path d="M5 7.5 3.6 5.8M8.5 5.6 7.8 3.6M12 5V3M15.5 5.6l.7-2M19 7.5l1.4-1.7"/></svg></span><span class="svc">Cílios</span></div>
 <h3>Volume Brasileiro</h3><p>Fios em formato Y que dão volume e preenchimento com leveza. Olhar marcante e, ao mesmo tempo, natural.</p>
-<button type="button" class="svl" data-s="vb">Agendar volume <i><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i></button></article><article class="sv" data-r>
+<button type="button" class="svl" data-s="vb">Agendar volume <i><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i></button></article><article class="sv" data-r><div class="svp"><img src="sv-ff.webp" alt="Fio a Fio" loading="lazy"></div>
 <div class="svt"><span class="svi"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c.6 3.8 2.2 5.4 6 6-3.8.6-5.4 2.2-6 6-.6-3.8-2.2-5.4-6-6 3.8-.6 5.4-2.2 6-6z"/><path d="M19 15c.3 1.6.9 2.2 2.5 2.5-1.6.3-2.2.9-2.5 2.5-.3-1.6-.9-2.2-2.5-2.5 1.6-.3 2.2-.9 2.5-2.5z"/></svg></span><span class="svc">Cílios</span></div>
 <h3>Fio a Fio</h3><p>Um fio aplicado em cada cílio natural. Efeito delicado, ideal para quem quer um olhar sutil e elegante.</p>
-<button type="button" class="svl" data-s="ff">Agendar fio <i><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i></button></article><article class="sv" data-r>
+<button type="button" class="svl" data-s="ff">Agendar fio <i><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i></button></article><article class="sv" data-r><div class="svp"><img src="sv-ll.webp" alt="Lash Lifting" loading="lazy"></div>
 <div class="svt"><span class="svi"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 15c4-5 14-5 18 0"/><path d="M6 12.3 4.8 9.5M9.5 10.8 9 7.8M14.5 10.8l.5-3M18 12.3l1.2-2.8"/></svg></span><span class="svc">Cílios</span></div>
 <h3>Lash Lifting</h3><p>Curvatura e alinhamento dos seus próprios cílios, sem extensão. Olhar aberto e definido.</p>
-<button type="button" class="svl" data-s="ll">Agendar lash <i><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i></button></article><article class="sv" data-r>
+<button type="button" class="svl" data-s="ll">Agendar lash <i><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i></button></article><article class="sv" data-r><div class="svp"><img src="sv-ds.webp" alt="Design de Sobrancelhas" loading="lazy"></div>
 <div class="svt"><span class="svi"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13c3-4 7-5.5 11-5 3 .4 5 1.6 7 3.5"/><path d="M5 13.5c3-2.6 6-3.4 9-3"/></svg></span><span class="svc">Sobrancelhas</span></div>
 <h3>Design de Sobrancelhas</h3><p>Desenho personalizado para o formato do seu rosto, valorizando a sua expressão.</p>
-<button type="button" class="svl" data-s="ds">Agendar design <i><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i></button></article><article class="sv" data-r>
+<button type="button" class="svl" data-s="ds">Agendar design <i><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i></button></article><article class="sv" data-r><div class="svp"><img src="sv-hn.webp" alt="Design com Henna" loading="lazy"></div>
 <div class="svt"><span class="svi"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14c3-3.5 6.5-5 10-5 2.4 0 4.6.8 6 2"/><path d="M15 4.5c1.6 1.5 1.6 3.5 0 5-1.6-1.5-1.6-3.5 0-5z"/></svg></span><span class="svc">Sobrancelhas</span></div>
 <h3>Design com Henna</h3><p>Design com henna para preencher falhas e definir o formato, com efeito natural.</p>
 <button type="button" class="svl" data-s="hn">Agendar design <i><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i></button></article></div>
