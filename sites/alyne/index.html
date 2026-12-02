@@ -282,7 +282,7 @@ em{color:var(--rose)}
 .hg2{position:absolute;left:-180px;bottom:-200px;width:620px;height:620px;border-radius:50%;background:radial-gradient(circle,#F1DEC0,rgba(241,222,192,0) 70%)}
 .harc{position:absolute;right:9%;bottom:0;width:560px;height:86%;border-radius:300px 300px 0 0;border:1.5px solid rgba(201,164,106,.55);border-bottom:0;animation:gin 1.8s .5s ease-out both}
 @keyframes gin{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
-.hfig{position:absolute;right:max(2%,calc((100vw - 1240px)/2 - 20px));bottom:0;margin:0;height:96%;aspect-ratio:1000/1379;z-index:1;animation:fig 1.6s .35s cubic-bezier(.16,1,.3,1) both}
+.hfig{position:absolute;right:max(2%,calc((100vw - 1240px)/2 - 20px));bottom:0;margin:0;height:96%;aspect-ratio:1000/1392;z-index:1;animation:fig 1.6s .35s cubic-bezier(.16,1,.3,1) both}
 .hfig img{width:100%;height:100%;object-fit:contain;object-position:bottom;filter:drop-shadow(-24px 30px 40px rgba(90,50,40,.22))}
 @keyframes fig{from{opacity:0;transform:translateX(140px) scale(.94);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}
 .hin2{z-index:2}
@@ -341,7 +341,7 @@ em{color:var(--rose)}
 @keyframes fig2{0%{opacity:0;transform:translateX(220px) scale(.9);filter:blur(14px) brightness(1.2)}60%{opacity:1;filter:blur(0) brightness(1.05)}100%{opacity:1;transform:none;filter:none}}
 .hfig::before{content:"";position:absolute;left:8%;right:-4%;top:6%;bottom:0;border-radius:50% 50% 0 0;background:radial-gradient(60% 55% at 55% 35%,rgba(232,140,170,.55),rgba(232,140,170,0) 70%);z-index:-1;animation:pulse 5s 2s ease-in-out infinite}
 @keyframes pulse{0%,100%{opacity:.75;transform:scale(1)}50%{opacity:1;transform:scale(1.05)}}
-.hfig::after{content:"";position:absolute;inset:0;-webkit-mask:url(alyne-cut.webp) bottom/contain no-repeat;mask:url(alyne-cut.webp) bottom/contain no-repeat;background:linear-gradient(110deg,transparent 40%,rgba(255,240,230,.55) 50%,transparent 60%);background-size:300% 100%;background-position:130% 0;animation:shine 1.6s 1.7s ease-out 1 forwards;pointer-events:none}
+.hfig::after{content:"";position:absolute;inset:0;-webkit-mask:url(alyne-v2.webp) bottom/contain no-repeat;mask:url(alyne-v2.webp) bottom/contain no-repeat;background:linear-gradient(110deg,transparent 40%,rgba(255,240,230,.55) 50%,transparent 60%);background-size:300% 100%;background-position:130% 0;animation:shine 1.6s 1.7s ease-out 1 forwards;pointer-events:none}
 .hfig img{filter:drop-shadow(-30px 34px 46px rgba(90,40,50,.28)) saturate(1.06) contrast(1.03)}
 .svp img{object-position:50% 50%}
 @media (max-width:760px){.hfig{animation:figm2 1.8s .3s cubic-bezier(.16,1,.3,1) both}
@@ -375,8 +375,17 @@ em{color:var(--rose)}
 @media (max-width:760px){.nb{min-height:560px}.nbw{padding-top:110px;padding-bottom:54px}.nbh{font-size:44px}.nbg{gap:26px 16px}.nbg b{font-size:46px}.nbg small{font-size:14px}}
 .nbo{background:linear-gradient(0deg,rgba(24,15,13,.96) 0%,rgba(24,15,13,.78) 45%,rgba(24,15,13,.5) 100%)}
 .nbi{filter:brightness(.8) saturate(1.05)}
+/* fundo atrás da Alyne: champanhe suave + linhas douradas passando */
+.hg1{background:radial-gradient(circle,rgba(255,244,230,.95) 0%,rgba(244,222,200,.55) 45%,rgba(244,222,200,0) 70%)}
+.hfig::before{background:radial-gradient(60% 55% at 55% 35%,rgba(255,240,222,.85),rgba(240,214,190,0) 70%)}
+.hln{position:absolute;right:0;top:0;width:62%;height:100%;opacity:.9}
+.hln path{fill:none;stroke:url(#none);stroke:#C9A46A;stroke-width:1.1;stroke-linecap:round;opacity:.0;stroke-dasharray:1400;stroke-dashoffset:1400;animation:ln 9s ease-in-out infinite}
+.hln path:nth-child(even){stroke:#E4B7C5;stroke-width:.9}
+@keyframes ln{0%{stroke-dashoffset:1400;opacity:0}15%{opacity:.55}55%{stroke-dashoffset:0;opacity:.45}100%{stroke-dashoffset:-1400;opacity:0}}
+@media (max-width:760px){.hln{width:100%;height:60%}}
+@media (prefers-reduced-motion:reduce){.hln path{animation:none;stroke-dashoffset:0;opacity:.3}}
 </style>
-<link rel="preload" as="image" href="alyne-cut.webp"><link rel="preload" as="image" href="logo-t.webp">
+<link rel="preload" as="image" href="alyne-v2.webp"><link rel="preload" as="image" href="logo-t.webp">
 </head>
 <body>
 <div class="prog"></div>
@@ -385,8 +394,8 @@ em{color:var(--rose)}
 <main>
 
 <section class="hero" id="topo">
-<div class="hbg3" aria-hidden="true"><i class="hg1"></i><i class="hg2"></i><i class="harc"></i></div>
-<figure class="hfig" aria-hidden="true"><img src="alyne-cut.webp" alt="" width="1000" height="1379"></figure>
+<div class="hbg3" aria-hidden="true"><i class="hg1"></i><i class="hg2"></i><i class="harc"></i><svg class="hln" viewBox="0 0 800 900" preserveAspectRatio="none" aria-hidden="true"><path d="M-50 900 C 150 640, 380 420, 850 120" style="animation-delay:0.00s"/><path d="M-32 900 C 180 620, 370 435, 850 160" style="animation-delay:0.35s"/><path d="M-14 900 C 210 600, 360 450, 850 200" style="animation-delay:0.70s"/><path d="M4 900 C 240 580, 350 465, 850 240" style="animation-delay:1.05s"/><path d="M22 900 C 270 560, 340 480, 850 280" style="animation-delay:1.40s"/><path d="M40 900 C 300 540, 330 495, 850 320" style="animation-delay:1.75s"/><path d="M58 900 C 330 520, 320 510, 850 360" style="animation-delay:2.10s"/></svg></div>
+<figure class="hfig" aria-hidden="true"><img src="alyne-v2.webp" alt="" width="1000" height="1392"></figure>
 <div aria-hidden="true"><b class="st" style="left:8%;top:18%;animation-delay:0s;--s:1"></b><b class="st" style="left:40%;top:14%;animation-delay:1.2s;--s:0.8"></b><b class="st" style="left:46%;top:70%;animation-delay:2.1s;--s:1.1"></b><b class="st" style="left:14%;top:82%;animation-delay:0.6s;--s:0.7"></b><b class="st" style="left:30%;top:40%;animation-delay:2.6s;--s:0.5"></b><b class="st" style="left:52%;top:30%;animation-delay:0.9s;--s:0.6"></b></div>
 <div class="wrap hin2">
 <div class="htx2">
