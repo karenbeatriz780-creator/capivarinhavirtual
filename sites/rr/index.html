@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><script>(function(){var d=document.documentElement;function z(){var w=d.clientWidth||innerWidth;if(Math.min(screen.width,screen.height)<820&&w<900){d.classList.add('mz');d.style.setProperty('--z',(w/1280).toFixed(4))}else{d.classList.remove('mz')}}z();addEventListener('resize',z);document.addEventListener('gesturestart',function(e){e.preventDefault()},{passive:false});document.addEventListener('gesturechange',function(e){e.preventDefault()},{passive:false});document.addEventListener('touchmove',function(e){if(e.touches.length>1||(e.scale&&e.scale!==1))e.preventDefault()},{passive:false});var lt=0;document.addEventListener('touchend',function(e){var n=Date.now();if(n-lt<300)e.preventDefault();lt=n},{passive:false})})()</script>
-<title>RR Transportes · Locação de vans em Parauapebas</title>
+<script>try{if(localStorage.getItem('rr-tema')==='noite')document.documentElement.classList.add('dark')}catch(e){}</script><title>RR Transportes · Locação de vans em Parauapebas</title>
 <meta name="description" content="Locação de vans Mercedes-Benz Sprinter de 15 e 21 lugares em Parauapebas - PA. Com ou sem motorista, por dia, por mês ou por contrato. Agende pelo site ou WhatsApp.">
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="../_fx/base.css">
 <style>:root{--bg:#FFFFFF;--bg2:#F7F6F2;--fg:#141416;--muted:#64615B;--acc:#FFD200;--onacc:#141416;--card:#FFFFFF;--line:rgba(20,20,22,.09);--fd:"Outfit";--fdw:700;--fb:"Manrope";--hdbg:rgba(255,255,255,.9)}
 a.mais,.acts a,.fg a,.oct a{text-decoration:none}
-body{background:#fff}
+body{background:var(--bg)}
 h1,h2,h3,.h2{font-family:var(--fd),sans-serif;font-weight:700;letter-spacing:-.03em}
 .am{background:linear-gradient(180deg,transparent 60%,#FFD200 60%,#FFD200 90%,transparent 90%);padding:0 .06em;color:inherit}
 .eyebrow{color:#141416;display:inline-flex;align-items:center;gap:10px}.eyebrow::before{content:"";width:26px;height:4px;border-radius:3px;background:#FFD200}
@@ -284,6 +284,71 @@ label[hidden]{display:none!important}
 @media (max-width:820px){.pl2:not(.mz [data-dz]):not(.mz [data-dz] *){padding:24px 20px 20px;border-radius:24px}.pl2 h3:not(.mz [data-dz]):not(.mz [data-dz] *){font-size:24px}.cfn:not(.mz [data-dz]):not(.mz [data-dz] *){padding:20px 18px}.cfn ol:not(.mz [data-dz]):not(.mz [data-dz] *){grid-template-columns:1fr;gap:14px}}
 .pl2.hl2>p:not(.plk){color:#C9C5BD}
 .hh1{font-size:clamp(48px,calc(var(--vw,1vw)*4.9),74px)}.htx{max-width:600px}
+/* botão dia/noite */
+.hdr{display:flex;align-items:center;gap:22px}
+.thm{position:relative;display:inline-flex;align-items:center;justify-content:space-between;width:58px;height:30px;padding:0 7px;border-radius:999px;border:1px solid rgba(20,20,22,.14);background:#F3F2EE;color:#8d8980;cursor:pointer;flex:none}
+.thm span{position:relative;z-index:1;display:grid;place-items:center;transition:color .3s}
+.thm .ts{color:#141416}
+.thm i{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#FFD200;box-shadow:0 2px 6px rgba(0,0,0,.25);transition:transform .45s cubic-bezier(.34,1.4,.64,1)}
+.dark .thm{background:#232326;border-color:rgba(255,255,255,.14);color:#8d8980}
+.dark .thm i{transform:translateX(28px)}
+.dark .thm .ts{color:#8d8980}.dark .thm .tm{color:#141416}
+.mz .thm{transform:scale(1.15);transform-origin:right center}
+html.tt *,html.tt *::before,html.tt *::after{transition:background-color .5s,color .5s,border-color .5s,fill .5s!important}
+/* ===== modo noite ===== */
+html.dark{--bg:#0E0E10;--bg2:#151517;--fg:#F3F1EC;--muted:#A6A29A;--card:#18181B;--line:rgba(255,255,255,.08);--hdbg:rgba(14,14,16,.86);color-scheme:dark}
+.dark body{background:#0E0E10;color:#F3F1EC}
+.dark .soft{background:#131315}
+.dark .eyebrow,.dark .eb{color:#F3F1EC}
+.dark .am{background:none;color:#FFD200}
+.dark .hero{background:#0E0E10}
+.dark .hero::before{background:radial-gradient(60% 70% at 18% 45%,rgba(255,210,0,.10) 0,rgba(255,210,0,0) 70%)}
+.dark .hh1{color:#F3F1EC}.dark .hl{color:#C9C5BD}
+.dark .hchips span{background:#18181B;border-color:rgba(255,255,255,.1);color:#F3F1EC;box-shadow:none}.dark .hchips svg{color:#FFD200}
+.dark .bo{background:transparent;color:#F3F1EC;border-color:rgba(255,255,255,.7)}.dark .bo:hover{background:#F3F1EC;color:#141416}
+.dark .acts{border-top:1px solid rgba(255,255,255,.07);border-bottom:1px solid rgba(255,255,255,.07)}
+.dark .ft,.dark .pl2,.dark .rc,.dark .apn,.dark .amap,.dark .mpan,.dark .pnl,.dark .spec,.dark .df{background:#18181B;border-color:rgba(255,255,255,.08);box-shadow:0 40px 80px -50px rgba(0,0,0,.8)}
+.dark .fv{background:radial-gradient(70% 60% at 50% 78%,#fff,#E4E2DC)}
+.dark .dsp{background:#fff;color:#141416}
+.dark .fcor{color:#8d8980}.dark .fd,.dark .pl2>p:not(.plk),.dark .mpt p,.dark .rc small,.dark .df p,.dark .fqs p,.dark .ar2,.dark .anota,.dark .mleg,.dark .cfn small,.dark .ph p{color:#A6A29A}
+.dark .fts{border-color:rgba(255,255,255,.08)}.dark .fcta{color:#F3F1EC}
+.dark .pl2.hl2{background:#1F1E17;border-color:#FFD200;box-shadow:0 0 0 1px #FFD200,0 40px 80px -40px rgba(255,210,0,.25)}
+.dark .pli,.dark .ri{background:rgba(255,210,0,.14);color:#FFD200}.dark .hl2 .pli{background:#FFD200;color:#141416}
+.dark .rc:hover .ri{background:#FFD200;color:#141416}
+.dark .plk,.dark .sk{color:#FFD200}
+.dark .ck svg{color:#141416}
+.dark .cfn{background:#18181B}.dark .cfn li b{background:#FFD200;color:#141416}
+.dark .sw{background:#1F1F23;border-color:rgba(255,255,255,.08)}.dark .sw button{color:#A6A29A}.dark .sw button.on{color:#141416}
+.dark .cb{background:#202024;border-color:rgba(255,255,255,.08);color:#F3F1EC}.dark .cb.on{background:#26241A;border-color:#FFD200}
+.dark .cn small{color:#8d8980}.dark .ckm{background:#2A2A2F;color:#F3F1EC}.dark .cdot.base{background:#F3F1EC;box-shadow:0 0 0 4px rgba(255,255,255,.12)}
+.dark .ares{background:#26241A;border-color:rgba(255,210,0,.45)}.dark .ar3 div{background:#18181B;border-color:rgba(255,255,255,.08)}.dark .ar3 small{color:#8d8980}
+.dark .ok{background:#FFD200;color:#141416}
+.dark .brm .uf circle{fill:#2A2A2F}.dark .brm .uf.pa circle{fill:#FFD200}.dark .brm .uf:not(.pa):hover circle{fill:#34343A}
+.dark .zc{stroke:#F3F1EC}.dark .zd{fill:#F3F1EC}.dark .zp{fill:rgba(255,255,255,.22)}
+.dark .zl{fill:#F3F1EC;stroke:#18181B}
+.dark .lg.b{background:#F3F1EC}.dark .mil{color:#77736b}
+.dark .tags b{background:#18181B;border-color:rgba(255,255,255,.1)}
+.dark .stt small{color:#8d8980}
+.dark .vo,.dark .tl{background:#202024;border-color:rgba(255,255,255,.1);color:#F3F1EC}
+.dark .vo img{background:#fff}
+.dark .vo.on,.dark .tl.on{background:#26241A;border-color:#FFD200}.dark .vo small{color:#FFD200}
+.dark .tl small{color:#A6A29A}.dark .tl b svg{color:#FFD200}.dark .tl.on b svg{color:#FFD200}
+.dark #fr label span{color:#A6A29A}
+.dark #fr input,.dark #fr select{background:#111113;border-color:rgba(255,255,255,.12);color:#F3F1EC}
+.dark #fr input:focus,.dark #fr select:focus{background:#0E0E10;border-color:#FFD200}
+.dark #fr input::placeholder{color:#6f6b64}
+.dark .di{background:#FFD200;color:#141416}
+.dark .fqs details{border-color:rgba(255,255,255,.08)}
+.dark .ftr{border-top-color:#FFD200;background:#0A0A0B}
+.dark .mbx{background:#18181B;color:#F3F1EC}.dark .mbx p{color:#A6A29A}.dark .msm{color:#F3F1EC!important}.dark .mfc{color:#A6A29A}
+.dark .toast{background:#F3F1EC;color:#141416}
+.dark .hd .logo img{filter:drop-shadow(0 0 1px rgba(255,255,255,.25))}
+.dark .msg.e{color:#ff8a8a}
+.dsp b,.fcor b{font-weight:inherit}
+.dark .vo img{mix-blend-mode:normal;background:#fff}
+.dark .fcor i,.dark .stab small i{border-color:rgba(255,255,255,.35)}
+.dark .patx text{fill:#141416}
+.dark .bo{background:rgba(14,14,16,.78);backdrop-filter:blur(6px)}
 
 details[open] .pl{transform:rotate(45deg)}details summary::-webkit-details-marker{display:none}:root{--hh:64px}html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:pan-x pan-y}
 .mz [data-dz]{--vw:12.8px;--vh:8.2px;width:1280px;max-width:none;zoom:var(--z);margin-top:calc(var(--hh,64px) / var(--z))}
@@ -295,7 +360,7 @@ details[open] .pl{transform:rotate(45deg)}details summary::-webkit-details-marke
 </head>
 <body>
 <div class="prog"></div>
-<header class="hd"><div class="wrap"><a class="logo" href="#topo"><img src="logo.webp" alt="RR Transportes" width="186" height="52" style="height:46px;width:auto"></a><nav class="nav" aria-label="Principal"><a href="#frota">Frota</a><a href="#planos">Planos</a><a href="#modalidade">Com/sem motorista</a><a href="#atuacao">Cidades</a><a href="#reserva">Agendar</a></nav></div></header>
+<header class="hd"><div class="wrap"><a class="logo" href="#topo"><img src="logo.webp" alt="RR Transportes" width="186" height="52" style="height:46px;width:auto"></a><div class="hdr"><nav class="nav" aria-label="Principal"><a href="#frota">Frota</a><a href="#planos">Planos</a><a href="#modalidade">Com/sem motorista</a><a href="#atuacao">Cidades</a><a href="#reserva">Agendar</a></nav><button type="button" class="thm" id="thm" aria-label="Alternar modo dia e noite" title="Dia / noite"><span class="ts"><svg viewBox='0 0 24 24' width='14' height='14' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round'><circle cx='12' cy='12' r='4'/><path d='M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4'/></svg></span><span class="tm"><svg viewBox='0 0 24 24' width='14' height='14' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z'/></svg></span><i></i></button></div></div></header>
 <main id="topo">
 
 <section data-dz class="hero">
@@ -459,6 +524,7 @@ document.addEventListener('click',function(e){var t;
  if(t=e.target.closest('[data-oc]')){var s=$('[name=oca]'),o=t.dataset.oc;[].forEach.call(s.options,function(x,i){if(x.text.toLowerCase().indexOf(o.split(' ')[0].toLowerCase().slice(0,5))>-1)s.selectedIndex=i})}
 });
 setV('');
+var TB=$('#thm');if(TB)TB.addEventListener('click',function(){var d=document.documentElement,on=!d.classList.contains('dark');d.classList.add('tt');d.classList.toggle('dark',on);try{localStorage.setItem('rr-tema',on?'noite':'dia')}catch(e){}setTimeout(function(){d.classList.remove('tt')},600)});
 function shw(k){$$('.stab,.simg,.swm,.spn').forEach(function(e){e.classList.toggle('on',e.dataset.k===k)})}
 var CID={"pbs": {"n": "Parauapebas", "km": "", "t": ""}, "cur": {"n": "Curionópolis", "km": "≈ 40 km", "t": "≈ 40 min"}, "can": {"n": "Canaã dos Carajás", "km": "≈ 70 km", "t": "≈ 1 h"}, "mab": {"n": "Marabá", "km": "≈ 165 km", "t": "≈ 2 h 30"}};
 function cid(k){var c=CID[k];$$('.cb').forEach(function(b){b.classList.toggle('on',b.dataset.k===k)});$$('.rt').forEach(function(p){p.classList.toggle('on',p.dataset.k===k)});$$('.pin').forEach(function(p){p.classList.toggle('on',p.dataset.k===k)});
