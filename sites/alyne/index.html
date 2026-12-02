@@ -360,6 +360,21 @@ em{color:var(--rose)}
 .nbh,.nb .ey{opacity:0;transform:translateY(30px);transition:all 1s cubic-bezier(.2,.7,.1,1)}
 .nb.go .nbh,.nb.go .ey{opacity:1;transform:none}
 .nbi{transition:transform 6s ease-out}.nb.go .nbi{transform:scale(1.12)}
+/* faixa de números no estilo Manuh/RR: foto grande, escurecida, sem caixas */
+.nb{min-height:620px;display:flex;align-items:flex-end;padding:0}
+.nbi{background-position:50% 50%}
+.nbo{background:linear-gradient(0deg,rgba(28,18,16,.94) 0%,rgba(28,18,16,.55) 55%,rgba(28,18,16,.25) 100%)}
+.nbw{text-align:left;padding-top:140px;padding-bottom:70px;width:100%}
+.nb .ey{display:inline-flex}
+.nbh{font-size:clamp(48px,5.4vw,82px);line-height:1;max-width:820px;margin-top:14px}
+.nbg{margin-top:44px;padding-top:32px;border-top:1px solid rgba(255,255,255,.22);gap:28px}
+.nbg>div,.nc{padding:0;border:0!important;border-radius:0;background:none!important;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none!important;overflow:visible}
+.nc::after{display:none}
+.nbg b{font-size:clamp(48px,4.6vw,72px);color:#F7A9C0}
+.nbg small{font-size:16px;font-weight:400;color:rgba(255,255,255,.88);margin-top:8px}
+@media (max-width:760px){.nb{min-height:560px}.nbw{padding-top:110px;padding-bottom:54px}.nbh{font-size:44px}.nbg{gap:26px 16px}.nbg b{font-size:46px}.nbg small{font-size:14px}}
+.nbo{background:linear-gradient(0deg,rgba(24,15,13,.96) 0%,rgba(24,15,13,.78) 45%,rgba(24,15,13,.5) 100%)}
+.nbi{filter:brightness(.8) saturate(1.05)}
 </style>
 <link rel="preload" as="image" href="alyne-cut.webp"><link rel="preload" as="image" href="logo-t.webp">
 </head>
