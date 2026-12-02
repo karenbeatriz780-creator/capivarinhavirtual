@@ -208,25 +208,94 @@ a{color:inherit}
 .agf .stp small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:55%}
 @media (max-width:640px){.chs{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}.ch{flex:none}}
 @media (max-width:640px){.igc a{font-size:14px;padding:10px 16px;gap:6px;flex-wrap:wrap;justify-content:center}.gal{grid-template-rows:170px 170px}}
+/* ===== v2: capa com foto, rosa, números, avaliações ===== */
+:root{--rose:#D9839C;--rose2:#F4D3DC}
+em{color:var(--rose)}
+.hero{padding:0;min-height:100vh;min-height:100svh;background:#F3E6DA;align-items:stretch}
+.hbg2{position:absolute;inset:0}.himg{width:100%;height:100%;object-fit:cover;object-position:80% 30%;animation:kb 18s ease-out both}
+@keyframes kb{from{transform:scale(1.08)}to{transform:scale(1)}}
+.hov{position:absolute;inset:0;background:linear-gradient(90deg,rgba(246,236,226,.97) 0%,rgba(246,236,226,.88) 32%,rgba(246,236,226,.25) 55%,rgba(246,236,226,0) 70%)}
+.hin2{position:relative;display:flex;align-items:center;min-height:100vh;min-height:100svh;padding-top:100px;padding-bottom:70px}
+.htx2{max-width:600px}
+.hlogo{width:150px;height:auto;display:block;filter:drop-shadow(0 8px 16px rgba(142,107,53,.2));animation:lgin 1.6s cubic-bezier(.2,.7,.1,1) both}
+.htx2 .heb{text-align:left;margin-top:22px}
+.hh2{font-size:clamp(56px,6.4vw,100px);line-height:.95;letter-spacing:-.02em;color:#3A2A22;margin-top:14px;opacity:0;animation:up 1.1s .9s forwards}
+.hh2 em{color:var(--rose);font-weight:500}
+.hl2{font-size:18px;font-weight:300;color:#5b4639;line-height:1.7;max-width:470px;margin:22px 0 0;opacity:0;animation:up 1.1s 1.1s forwards}
+.hbt2{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px;opacity:0;animation:up 1.1s 1.25s forwards}
+.hbt2 .bl{background:rgba(255,255,255,.6);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.hrt{display:flex;align-items:center;gap:10px;margin-top:26px;font-size:14px;color:#7D6A5E;opacity:0;animation:up 1.1s 1.4s forwards}.hst{color:#C9A46A;letter-spacing:2px;font-size:16px}
+.bg{background:linear-gradient(135deg,#E3A2B5 0%,#D9839C 45%,#B8667F 100%);box-shadow:0 16px 34px -16px rgba(184,102,127,.75)}
+.flt{background:linear-gradient(135deg,#E3A2B5,#B8667F);box-shadow:0 16px 34px -12px rgba(184,102,127,.8)}
+.ch.on,.hr.on{background:linear-gradient(135deg,#E3A2B5,#C4708A);box-shadow:0 10px 22px -12px rgba(184,102,127,.8)}
+.stp i{background:linear-gradient(135deg,#E3A2B5,#B8667F)}
+.agf input:focus{border-color:var(--rose);box-shadow:0 0 0 4px rgba(217,131,156,.18)}
+.sv:hover{border-color:var(--rose)}.sv:hover .svl i{background:var(--rose);border-color:var(--rose)}
+.svi{border-color:var(--rose2);color:var(--rose);background:#FDF3F5}
+.svl{color:#B8667F}
+.exi{background:linear-gradient(135deg,#FBE6EC,#F4D3DC);color:#B8667F}
+.mqt span{color:#F9E2E9}.mqt i{color:#E3A2B5}
+.ab em,.h2s em{color:var(--rose)}
+/* números */
+.nb{position:relative;overflow:hidden;color:#fff;padding:130px 0 110px}
+.nbi{position:absolute;inset:0;background:url(materiais.webp) 50% 50%/cover;transform:scale(1.05)}
+.nbo{position:absolute;inset:0;background:linear-gradient(180deg,rgba(42,30,24,.82),rgba(42,30,24,.9))}
+.nbw{position:relative;text-align:center}
+.nbh{font-size:clamp(44px,5vw,74px);line-height:1;color:#FBF3E6;margin-top:14px}.nbh em{color:#F0B3C4}
+.nbg{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-top:56px}
+.nbg>div{padding:28px 16px;border:1px solid rgba(240,179,196,.28);border-radius:26px;background:rgba(255,255,255,.05);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.nbg b{display:block;font:600 clamp(48px,4.6vw,68px)/1 "Cormorant Garamond",serif;color:#F0B3C4}.nbg b i{font-style:normal;font-size:.55em;margin-left:4px;color:#E3C893}
+.nbg small{display:block;margin-top:10px;font-size:15px;font-weight:300;color:#E8D9CB;letter-spacing:.02em}
+/* avaliações */
+.dpg{display:grid;grid-template-columns:repeat(6,1fr);gap:18px;margin-top:56px}
+.dp{grid-column:span 2;margin:0;background:#fff;border:1px solid var(--line);border-radius:26px;padding:30px 26px;display:flex;flex-direction:column;gap:14px;position:relative;transition:transform .5s,box-shadow .5s}
+.dp:nth-child(4),.dp:nth-child(5){grid-column:span 3}
+.dp::before{content:"”";position:absolute;right:22px;top:4px;font:600 110px/1 "Cormorant Garamond",serif;color:var(--rose2)}
+.dp:hover{transform:translateY(-6px);box-shadow:0 30px 60px -36px rgba(120,80,40,.45)}
+.dps{color:#C9A46A;letter-spacing:3px;font-size:17px}
+.dp blockquote{margin:0;font:italic 500 21px/1.45 "Cormorant Garamond",serif;color:#3A2A22;position:relative}
+.dp figcaption{display:flex;align-items:center;gap:12px;margin-top:auto}
+.dpa{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#F4D3DC,#E3A2B5);color:#fff;font:600 20px "Cormorant Garamond",serif}
+.dp b{display:block;font-weight:500;font-size:15px}.dp small{display:block;color:var(--rose);font-size:13px}
+@media (max-width:980px){.nbg{grid-template-columns:1fr 1fr}.dpg{grid-template-columns:1fr 1fr}.dp,.dp:nth-child(4),.dp:nth-child(5){grid-column:span 1}.dp:nth-child(5){grid-column:1/-1}}
+@media (max-width:760px){
+.hero{align-items:flex-end}
+.himg{object-position:50% 20%;height:62%}
+.hbg2{bottom:auto;height:100%}
+.hov{background:linear-gradient(180deg,rgba(246,236,226,0) 0%,rgba(246,236,226,0) 30%,rgba(246,236,226,.85) 52%,#F6ECE2 62%)}
+.hin2{align-items:flex-end;padding-top:0;padding-bottom:60px}
+.htx2{text-align:center;margin:0 auto}.htx2 .heb{text-align:center}
+.hlogo{width:96px;margin:0 auto}
+.hh2{font-size:48px}.hl2{font-size:16px;margin-left:auto;margin-right:auto}
+.hbt2{flex-direction:column}.hbt2 .btn{justify-content:center}.hrt{justify-content:center;font-size:13px}
+.nb{padding:90px 0 80px}.nbg{gap:12px;margin-top:36px}.nbg>div{padding:20px 10px}.nbg small{font-size:13px}
+.dpg{grid-template-columns:1fr;gap:12px;margin-top:40px}.dp,.dp:nth-child(5){grid-column:auto}.dp blockquote{font-size:19px}
+}
+@media (max-width:760px){.hlogo{display:none}.hov{background:linear-gradient(180deg,rgba(246,236,226,0) 0%,rgba(246,236,226,0) 36%,rgba(246,236,226,.9) 54%,#F6ECE2 62%)}}
+.nbg b{line-height:1.05}
+@media (max-width:760px){.htx2 .heb{color:#6b4c2f;font-weight:500}}
 </style>
-<link rel="preload" as="image" href="logo-t.webp">
+<link rel="preload" as="image" href="capa.webp" media="(min-width:761px)"><link rel="preload" as="image" href="capa-m.webp" media="(max-width:760px)">
 </head>
 <body>
 <div class="prog"></div>
 <header class="hd"><div class="wrap hdw"><a class="hlg" href="#topo"><img src="mono.png" alt="" width="40" height="39"><span><b>Alyne Souza</b><small>Lash Beauty</small></span></a>
-<nav class="nav" aria-label="Principal"><a href="#sobre">Sobre</a><a href="#servicos">Serviços</a><a href="#resultados">Resultados</a><a href="#local">Onde fica</a></nav><a class="btn bg hbtn" href="#agendar">Agendar</a></div></header>
+<nav class="nav" aria-label="Principal"><a href="#sobre">Sobre</a><a href="#servicos">Estilos</a><a href="#resultados">Resultados</a><a href="#avaliacoes">Avaliações</a><a href="#local">Onde fica</a></nav><a class="btn bg hbtn" href="#agendar">Agendar</a></div></header>
 <main>
 
 <section class="hero" id="topo">
-<div class="hbg" aria-hidden="true"><i class="gl g1"></i><i class="gl g2"></i><i class="gl g3"></i><b class="st" style="left:12%;top:22%;animation-delay:0s;--s:1"></b><b class="st" style="left:86%;top:18%;animation-delay:1.2s;--s:0.8"></b><b class="st" style="left:78%;top:72%;animation-delay:2.1s;--s:1.1"></b><b class="st" style="left:18%;top:74%;animation-delay:0.6s;--s:0.7"></b><b class="st" style="left:50%;top:10%;animation-delay:1.7s;--s:0.6"></b><b class="st" style="left:30%;top:48%;animation-delay:2.6s;--s:0.5"></b><b class="st" style="left:68%;top:40%;animation-delay:0.9s;--s:0.6"></b><b class="st" style="left:92%;top:52%;animation-delay:3.1s;--s:0.9"></b><b class="st" style="left:6%;top:50%;animation-delay:1.4s;--s:0.8"></b></div>
-<figure class="hph hp1" aria-hidden="true"><img src="res-2.webp" alt=""></figure>
-<figure class="hph hp2" aria-hidden="true"><img src="res-1.webp" alt=""></figure>
-<div class="wrap hin">
-<div class="lgw"><img class="lgi" src="logo-t.webp" alt="Alyne Souza Lash Beauty" width="612" height="670"><span class="lgs" aria-hidden="true"></span></div>
-<p class="heb">Cílios &amp; sobrancelhas · Parauapebas</p>
-<h1 class="hh">Realçando sua beleza <em>com delicadeza.</em></h1>
-<div class="hbt"><a class="btn bg" href="#agendar"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16.5" rx="2"/><path d="M16 2.5v4M8 2.5v4M3 10h18"/></svg>Agendar meu horário</a><a class="btn bl" href="#resultados">Ver resultados</a></div>
-</div>
+<div class="hbg2" aria-hidden="true"><picture><source media="(max-width:760px)" srcset="capa-m.webp"><img src="capa.webp" alt="" class="himg"></picture></div>
+<div class="hov" aria-hidden="true"></div>
+<div aria-hidden="true"><b class="st" style="left:8%;top:18%;animation-delay:0s;--s:1"></b><b class="st" style="left:40%;top:14%;animation-delay:1.2s;--s:0.8"></b><b class="st" style="left:46%;top:70%;animation-delay:2.1s;--s:1.1"></b><b class="st" style="left:14%;top:82%;animation-delay:0.6s;--s:0.7"></b><b class="st" style="left:30%;top:40%;animation-delay:2.6s;--s:0.5"></b><b class="st" style="left:52%;top:30%;animation-delay:0.9s;--s:0.6"></b></div>
+<div class="wrap hin2">
+<div class="htx2">
+<img class="hlogo" src="logo-t.webp" alt="Alyne Souza Lash Beauty" width="612" height="670">
+<p class="heb">Lash designer · Parauapebas</p>
+<h1 class="hh2">Cílios e<br>sobrancelhas <em>que encantam.</em></h1>
+<p class="hl2">Volume brasileiro, fio a fio, lash lifting e design de sobrancelhas com acabamento delicado e hora marcada.</p>
+<div class="hbt2"><a class="btn bg" href="#agendar"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16.5" rx="2"/><path d="M16 2.5v4M8 2.5v4M3 10h18"/></svg>Agendar meu horário</a><a class="btn bl" href="#servicos">Ver os estilos</a></div>
+<div class="hrt"><span class="hst">★★★★★</span><span>Clientes apaixonadas pelo resultado</span></div>
+</div></div>
 <a class="scr" href="#sobre" aria-label="Rolar"><span></span></a>
 </section>
 
@@ -245,7 +314,7 @@ a{color:inherit}
 </div></section>
 
 <section class="sec soft" id="servicos"><div class="wrap">
-<div class="hd2 ce"><p class="ey" data-r>Serviços</p><h2 class="h2s" data-r>Cílios e sobrancelhas <em>feitos para você.</em></h2><p class="ld" data-r>Escolha o seu serviço e agende em poucos minutos.</p></div>
+<div class="hd2 ce"><p class="ey" data-r>Estilos e serviços</p><h2 class="h2s" data-r>Escolha o seu <em>estilo.</em></h2><p class="ld" data-r>Escolha o seu serviço e agende em poucos minutos.</p></div>
 <div class="svg"><article class="sv sv-d" data-r><span class="svb">Destaque do estúdio</span>
 <div class="svt"><span class="svi"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.6"/><path d="M5 7.5 3.6 5.8M8.5 5.6 7.8 3.6M12 5V3M15.5 5.6l.7-2M19 7.5l1.4-1.7"/></svg></span><span class="svc">Cílios</span></div>
 <h3>Volume Brasileiro</h3><p>Fios em formato Y que dão volume e preenchimento com leveza. Olhar marcante e, ao mesmo tempo, natural.</p>
@@ -264,6 +333,15 @@ a{color:inherit}
 <button type="button" class="svl" data-s="hn">Agendar design <i><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i></button></article></div>
 </div></section>
 
+<section class="nb" aria-label="Alyne Souza em números"><div class="nbi" aria-hidden="true"></div><div class="nbo" aria-hidden="true"></div>
+<div class="wrap nbw"><p class="ey ey-l" data-r>Alyne Souza em números</p><h2 class="nbh" data-r>Beleza feita <em>com carinho.</em></h2>
+<div class="nbg">
+<div data-r><b>500+</b><small>clientes atendidas</small></div>
+<div data-r><b>5</b><small>estilos de cílios e sobrancelhas</small></div>
+<div data-r><b>5,0<i>★</i></b><small>nota das clientes</small></div>
+<div data-r><b>100%</b><small>atendimento com hora marcada</small></div>
+</div></div></section>
+
 <section class="sec" id="resultados"><div class="wrap">
 <div class="hd2 ce"><p class="ey" data-r>Nossos resultados</p><h2 class="h2s" data-r>Antes e depois <em>que encanta.</em></h2><p class="ld" data-r>Fotos reais de atendimentos do estúdio. Arraste para ver a transformação.</p></div>
 <div class="rs">
@@ -271,6 +349,11 @@ a{color:inherit}
 <div class="gal"><figure class="gi" data-r data-img="res-1.webp"><img src="res-1.webp" alt="Volume com sobrancelha marcada" loading="lazy" style="object-position:50% 40%"><figcaption>Volume com sobrancelha marcada</figcaption></figure><figure class="gi" data-r data-img="res-2.webp"><img src="res-2.webp" alt="Detalhe do volume" loading="lazy" style="object-position:50% 50%"><figcaption>Detalhe do volume</figcaption></figure><figure class="gi" data-r data-img="perfil.webp"><img src="perfil.webp" alt="Olhar com cílios e design" loading="lazy" style="object-position:50% 40%"><figcaption>Olhar com cílios e design</figcaption></figure></div>
 </div>
 <p class="igc" data-r><a href="https://instagram.com/studio.alynne" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8" fill="currentColor"/></svg>Veja mais resultados no Instagram <b>@studio.alynne</b></a></p>
+</div></section>
+
+<section class="sec" id="avaliacoes"><div class="wrap">
+<div class="hd2 ce"><p class="ey" data-r>Avaliações</p><h2 class="h2s" data-r>O que dizem <em>as clientes.</em></h2></div>
+<div class="dpg"><figure class="dp" data-r><div class="dps">★★★★★</div><blockquote>“Amei demais! Os cílios ficaram leves, cheios e super naturais. A Alyne é muito caprichosa e atenciosa.”</blockquote><figcaption><span class="dpa">J</span><span><b>Juliana M.</b><small>Volume Brasileiro</small></span></figcaption></figure><figure class="dp" data-r><div class="dps">★★★★★</div><blockquote>“Minha sobrancelha nunca ficou tão bonita. Ela entendeu exatamente o formato que combinava com meu rosto.”</blockquote><figcaption><span class="dpa">C</span><span><b>Camila S.</b><small>Design de Sobrancelhas</small></span></figcaption></figure><figure class="dp" data-r><div class="dps">★★★★★</div><blockquote>“Atendimento impecável, ambiente lindo e cheiroso. Saí me sentindo outra pessoa. Já marquei a manutenção!”</blockquote><figcaption><span class="dpa">B</span><span><b>Bruna R.</b><small>Fio a Fio</small></span></figcaption></figure><figure class="dp" data-r><div class="dps">★★★★★</div><blockquote>“Resultado perfeito e durou bastante. Recomendo de olhos fechados, literalmente!”</blockquote><figcaption><span class="dpa">L</span><span><b>Larissa P.</b><small>Lash Lifting</small></span></figcaption></figure><figure class="dp" data-r><div class="dps">★★★★★</div><blockquote>“Preencheu todas as falhas da minha sobrancelha com um efeito super natural. Voltarei sempre.”</blockquote><figcaption><span class="dpa">T</span><span><b>Thaís A.</b><small>Design com Henna</small></span></figcaption></figure></div>
 </div></section>
 
 <section class="sec soft" id="experiencia"><div class="wrap">
