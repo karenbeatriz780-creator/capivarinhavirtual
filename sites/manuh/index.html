@@ -380,14 +380,15 @@ var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isInter
 <div class="bq-qr"><img src="pix-qr.svg" alt="QR Code do Pix"></div>
 <p class="bq-nm">Gusthavo dos Santos de Jesus · Nubank</p>
 <div class="bq-cp"><input id="bqcode" readonly value="00020126580014br.gov.bcb.pix013613c18586-94b7-4c25-b9b9-562ea79fe41a5204000053039865406200.005802BR5925GUSTHAVO DOS SANTOS DE JE6009SAO PAULO62130509SITEMANUH63041C71"><button type="button" id="bqcopy">Copiar</button></div>
-<button type="button" class="bq-bt" id="bqok" disabled>Aguarde <span id="bqt">20</span>s…</button>
-<p class="bq-h" id="bqh">Depois de pagar, toque em “Já paguei”.</p>
+<button type="button" class="bq-bt" id="bqok" hidden>Já paguei</button>
+<p class="bq-h" id="bqh">Pague pelo QR Code ou pelo código copia e cola.</p>
 </div>
 </div>
 </div>
 <style>
 #blq{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:18px;background:rgba(10,12,18,.72);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);animation:bqf .5s ease both}
-#blq[hidden]{display:none}
+#blq[hidden],#bqok[hidden]{display:none}
+#bqok{animation:bqu .5s ease both}
 @keyframes bqf{from{opacity:0}to{opacity:1}}
 .bq-c{width:min(860px,100%);max-height:94vh;overflow:auto;display:grid;grid-template-columns:1fr 1fr;background:#fff;border-radius:28px;box-shadow:0 40px 100px -30px rgba(0,0,0,.7);animation:bqu .6s cubic-bezier(.2,.8,.2,1) both}
 @keyframes bqu{from{opacity:0;transform:translateY(40px) scale(.96)}to{opacity:1;transform:none}}
@@ -414,7 +415,7 @@ var B=document.getElementById('blq');
 setTimeout(function(){B.hidden=false;document.documentElement.style.overflow='hidden'},4000);
 var ok=document.getElementById('bqok'),t=20,cl=0,iv;
 document.getElementById('bqgo').onclick=function(){document.getElementById('bq1').hidden=true;document.getElementById('bq2').hidden=false;
- iv=setInterval(function(){t--;if(t>0){document.getElementById('bqt').textContent=t}else{clearInterval(iv);ok.disabled=false;ok.textContent='Já paguei'}},1000)};
+ setTimeout(function(){ok.hidden=false},20000)};
 document.getElementById('bqcopy').onclick=function(){var i=document.getElementById('bqcode');i.select();try{navigator.clipboard.writeText(i.value)}catch(e){document.execCommand('copy')}this.textContent='Copiado!'};
 ok.onclick=function(){cl++;if(cl===1){ok.textContent='Toque de novo para confirmar';ok.classList.add('dois');document.getElementById('bqh').textContent='Confirme que o Pix foi enviado.';return}
  try{localStorage.setItem(K,'1')}catch(e){}B.hidden=true;document.documentElement.style.overflow=''};
