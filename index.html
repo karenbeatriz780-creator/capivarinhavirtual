@@ -9858,7 +9858,7 @@ function pnlTourHtml(){
     '<div class="robo-cfg">'+
       '<div class="robo-g"><label>Conta de anúncios<select id="trConta">'+(opC||'<option value="">nenhuma encontrada</option>')+'</select><input type="text" id="trContaM" placeholder="ou cole o ID da conta" value=""></label>'+
       '<label>Instagram<select id="trIg">'+(opI||'<option value="">nenhum encontrado</option>')+'</select><input type="text" id="trIgM" placeholder="ou cole o ID do Instagram" value=""></label></div>'+
-      ((d.erros&&d.erros.length&&(!d.conta||!d.igId))?'<small class="na-info" style="color:#c0392b">'+esc(d.erros.join(' | '))+'</small>':'')+
+      ((d.erros&&d.erros.length)?'<small class="na-info" style="color:#c0392b">'+esc(d.erros.join(' | '))+'</small>':'')+
       '<div class="na-blk"><b>📲 Para onde a pessoa vai</b><div class="na-pos">'+
         '<label class="na-ck"><input type="radio" name="trDest" value="zap" checked> Direto pro WhatsApp (94) 99115-6831</label>'+
         '<label class="na-ck"><input type="radio" name="trDest" value="site"> Site da excursão (escolhe a poltrona e paga o Pix)</label></div>'+

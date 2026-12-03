@@ -8,6 +8,7 @@ import { getStore } from '@netlify/blobs';
 import { graph, lerCfg } from './_meta.mjs';
 const json = (o, s) => new Response(JSON.stringify(o), { status: s || 200, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
 const BIZ = '1140043101341559'; // portfólio bastidores94 (onde está a conta Gusthavotuor e o @gusthavo_rodee)
+const CONTA_TOUR = '1402316335100312', IG_TOUR = '17841473347743339';
 const so = (x) => String(x || '').replace(/^act_/, '').replace(/\D/g, '');
 
 async function contas() {
@@ -50,8 +51,20 @@ export default async (req) => {
     const ig = await instagrams(conta);
     let igId = so(tc.igId);
     if (!igId) { const g = ig.lista.find((x) => /gusthavo_rodee/i.test(x.nome)); if (g) igId = g.id; }
+    // IDs conhecidos (conta Gusthavotuor e @gusthavo_rodee, do portfólio bastidores94)
+    if (!conta) conta = CONTA_TOUR;
+    if (!igId) igId = IG_TOUR;
+    let acesso = '';
+    if (!c.lista.some((x) => x.id === conta)) {
+      try { const a = await graph('GET', 'act_' + conta, { fields: 'name,currency' }); c.lista.unshift({ id: conta, nome: a.name || conta, moeda: a.currency || '' }); }
+      catch (e) { acesso = 'O painel ainda não tem acesso à conta ' + conta + ': ' + e.message; c.lista.unshift({ id: conta, nome: 'Gusthavotuor (sem acesso ainda)', moeda: '' }); }
+    }
+    if (!ig.lista.some((x) => x.id === igId)) {
+      try { const g = await graph('GET', igId, { fields: 'username' }); ig.lista.unshift({ id: igId, nome: '@' + (g.username || 'gusthavo_rodee') }); }
+      catch (e) { ig.lista.unshift({ id: igId, nome: '@gusthavo_rodee' }); }
+    }
     if ((conta && conta !== tc.conta) || (igId && igId !== tc.igId)) await L.setJSON('tour_anuncio_cfg', Object.assign(tc, { conta, igId })).catch(() => {});
-    return json({ conta, igId, contas: c.lista, igs: ig.lista, erros: c.erros.concat(ig.erros).slice(0, 6), ultimo: tc.ultimo || null });
+    return json({ conta, igId, acesso, contas: c.lista, igs: ig.lista, erros: acesso ? [acesso] : [], ultimo: tc.ultimo || null });
   }
 
   let b = {}; try { b = await req.json(); } catch (e) { return json({ erro: 'pedido inválido' }, 400); }
