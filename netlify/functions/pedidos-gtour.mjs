@@ -1,16 +1,26 @@
-// Reservas do site da Gusthavo Tour (excursões).
-//  POST {tipo, veiculo, dados:{...}}         → salva e devolve o protocolo
+// Reservas do site da Gusthavo Tour (excursões) com escolha de poltrona.
+//  GET  ?assentos=1                           → poltronas já reservadas (pública: só os números)
+//  POST {tipo, veiculo, dados:{..., assentos:'3,4'}} → salva, bloqueia as poltronas e devolve o protocolo
 //  GET  ?admin=1  (x-admin-key)               → lista de pedidos (mais novos primeiro)
-//  POST {acao:'status', id, status} (x-admin-key) → muda o status (novo | em atendimento | concluido | cancelado)
+//  POST {acao:'status', id, status} (x-admin-key) → muda o status; "cancelado" libera as poltronas
 import { getStore } from '@netlify/blobs';
 const json = (o, s) => new Response(JSON.stringify(o), { status: s || 200, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
 const TIPOS = ['res'];
+const TOTAL = 15;
+const FIXOS = [1, 2]; // poltronas da organização (ao lado do motorista)
 const limpa = (v, n) => String(v == null ? '' : v).replace(/[<>]/g, '').trim().slice(0, n || 200);
+const nums = (s) => String(s || '').split(/[^0-9]+/).map(Number).filter((n) => n >= 1 && n <= TOTAL);
+const ocupados = (db) => {
+  const o = new Set(FIXOS);
+  db.lista.forEach((p) => { if (p.status !== 'cancelado') nums(p.dados && p.dados.assentos).forEach((n) => o.add(n)); });
+  return [...o].sort((a, b) => a - b);
+};
 export default async (req) => {
   const S = getStore('gtour'), u = new URL(req.url);
   const senha = (process.env.ADMIN_SENHA || '').trim(), adm = senha && (req.headers.get('x-admin-key') || '') === senha;
   const db = (await S.get('pedidos', { type: 'json' }).catch(() => null)) || { seq: 1000, lista: [] };
   if (req.method === 'GET') {
+    if (u.searchParams.get('assentos')) return json({ ok: true, total: TOTAL, ocupados: ocupados(db) });
     if (!u.searchParams.get('admin')) return json({ ok: true });
     if (!adm) return json({ erro: 'Senha incorreta.' }, 401);
     return json(db.lista);
@@ -25,10 +35,17 @@ export default async (req) => {
   if (!TIPOS.includes(b.tipo)) return json({ erro: 'Tipo inválido' }, 400);
   const dados = {}; Object.entries(b.dados || {}).slice(0, 20).forEach(([k, v]) => { dados[limpa(k, 20)] = limpa(v, 300); });
   const filled = Object.values(dados).filter(Boolean).length; if (filled < 2) return json({ erro: 'Preencha os dados.' }, 400);
+  const quer = [...new Set(nums(dados.assentos))];
+  if (dados.assentos !== undefined) {
+    if (!quer.length) return json({ erro: 'Escolha pelo menos uma poltrona.' }, 400);
+    const ja = ocupados(db), conflito = quer.filter((n) => ja.includes(n));
+    if (conflito.length) return json({ erro: 'A poltrona ' + conflito.join(', ') + ' acabou de ser reservada. Escolha outra.', ocupados: ja }, 409);
+    dados.assentos = quer.sort((a, b2) => a - b2).join(', ');
+  }
   db.seq = (db.seq || 1000) + 1;
   const id = 'GT' + db.seq;
   db.lista.unshift({ id, tipo: b.tipo, veiculo: limpa(b.veiculo, 60), dados, status: 'novo', em: new Date().toISOString() });
   db.lista = db.lista.slice(0, 2000);
   await S.setJSON('pedidos', db);
-  return json({ ok: true, protocolo: id });
+  return json({ ok: true, protocolo: id, ocupados: ocupados(db) });
 };
