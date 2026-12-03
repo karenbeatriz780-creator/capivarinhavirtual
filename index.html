@@ -9830,6 +9830,7 @@ function pnlCampLigar(body){
   if(_pnlAba==='campanhas'){ if(!_pnlCamp) pnlCampCarregar(); if(!_pnlCache.robo) pnlCarregarRobo(); }
   if(_pnlAba==='subir'){ if(!_pnlCamp) pnlCampCarregar(); pnlSubirLigar(body); }
   if(_pnlAba==='sites'){ pnlSitesLigar(); }
+  if(_pnlAba==='tour'){ pnlTourLigar(); }
   if(_pnlAba==='vigiar'){ if(!_pnlCamp) pnlCampCarregar(); if(!_pnlVig) pnlVigCarregar(); pnlVigiarLigar(body); }
   if(_pnlAba==='meianoite'){ if(!_pnlMN) pnlMNCarregar(); pnlMNLigar(); }
   if(_pnlAba==='aprender'){ if(!_pnlApr) pnlAprCarregar(); pnlAprLigar(); }
@@ -9843,6 +9844,95 @@ function pnlCampLigar(body){
 }
 /* ⬆️ ABA SUBIR: todas as campanhas — ativas que podem subir, desligadas que podem subir e as bloqueadas (com o motivo) */
 
+/* 🚐 Excursão: anúncio da Gusthavo Tour na conta própria (Gusthavotuor), Instagram @gusthavo_rodee, só Parauapebas e Marabá */
+var _pnlTr=null, _pnlTrCarr=false;
+var TOUR_TEXTO='🌊 Bate e volta para o POÇO AZUL + ENCANTO AZUL – Carolina (MA)\n📅 18/12 (sexta à noite) → volta 19/12 à tarde\n🚐 Van confortável com ar · água mineral · translado incluso\n📍 Parauapebas, Curionópolis e Eldorado: R$ 295\n📍 Marabá: R$ 275\n💑 Desconto para casal e grupo\nSó 13 vagas! Reserve com 50% no Pix 👇';
+function pnlTourHtml(){
+  var d=_pnlTr||{};
+  if(!_pnlTr) return '<div class="dsh-card gst-card robo"><div class="dsh-t">🚐 Excursão · Gusthavo Tour</div><div class="dsh-nota">Carregando a conta de anúncios e o Instagram…</div></div>';
+  var opC=(d.contas||[]).map(function(c){ return '<option value="'+esc(c.id)+'"'+(c.id===d.conta?' selected':'')+'>'+esc(c.nome)+' · '+esc(c.id)+(c.moeda?' · '+esc(c.moeda):'')+'</option>'; }).join('');
+  var opI=(d.igs||[]).map(function(c){ return '<option value="'+esc(c.id)+'"'+(c.id===d.igId?' selected':'')+'>'+esc(c.nome)+'</option>'; }).join('');
+  var POS=[['ig_reels','Reels'],['ig_story','Stories'],['ig_feed','Feed'],['ig_explore','Explorar']];
+  return '<div class="dsh-card gst-card robo"><div class="dsh-t">🚐 Excursão · Gusthavo Tour</div>'+
+    '<div class="dsh-nota" style="margin:0 0 .6rem">Anúncio <b>só no Instagram</b>, saindo pelo <b>@gusthavo_rodee</b>, na conta de anúncios <b>própria da excursão</b> (separada das músicas — os robôs das músicas não mexem). Público só de <b>Parauapebas e Marabá</b>.</div>'+
+    '<div class="robo-cfg">'+
+      '<div class="robo-g"><label>Conta de anúncios<select id="trConta">'+(opC||'<option value="">nenhuma encontrada</option>')+'</select><input type="text" id="trContaM" placeholder="ou cole o ID da conta" value=""></label>'+
+      '<label>Instagram<select id="trIg">'+(opI||'<option value="">nenhum encontrado</option>')+'</select><input type="text" id="trIgM" placeholder="ou cole o ID do Instagram" value=""></label></div>'+
+      ((d.erros&&d.erros.length&&(!d.conta||!d.igId))?'<small class="na-info" style="color:#c0392b">'+esc(d.erros.join(' | '))+'</small>':'')+
+      '<div class="na-blk"><b>📲 Para onde a pessoa vai</b><div class="na-pos">'+
+        '<label class="na-ck"><input type="radio" name="trDest" value="zap" checked> Direto pro WhatsApp (94) 99115-6831</label>'+
+        '<label class="na-ck"><input type="radio" name="trDest" value="site"> Site da excursão (escolhe a poltrona e paga o Pix)</label></div>'+
+        '<label style="margin-top:.4rem">Mensagem que já chega pronta no WhatsApp<input type="text" id="trZapMsg" maxlength="200" value="Oi! Quero saber da excursão pro Poço Azul dia 18/12 🌊"></label></div>'+
+      '<div class="na-blk"><b>🖼️ Criativo</b><div class="na-pos">'+
+        '<label class="na-ck"><input type="radio" name="trMid" value="artes" checked> Artes prontas da excursão (quadrada no Feed, vertical no Reels/Stories)</label>'+
+        '<label class="na-ck"><input type="radio" name="trMid" value="video"> Vídeo (ex.: reels da cachoeira)</label></div>'+
+        '<label id="trVidL" style="display:none">🎬 Vídeo vertical<input type="file" id="trVideo" accept="video/*"><small id="trVInfo" class="na-info"></small></label></div>'+
+      '<label>Nome (só pra você)<input type="text" id="trNome" maxlength="50" value="Carolina 18/12"></label>'+
+      '<label>Texto do anúncio<textarea id="trTexto" rows="8">'+esc(TOUR_TEXTO)+'</textarea></label>'+
+      '<label>Título<input type="text" id="trTitulo" maxlength="80" value="Poço Azul · 18/12 · Só 13 vagas"></label>'+
+      '<div class="robo-g"><label>Orçamento (R$/dia)<input type="number" id="trOrc" min="6" step="1" value="25"></label><label>Termina em<input type="date" id="trFim" value="2026-12-16"></label><label>Raio (km)<input type="number" id="trRaio" min="17" max="80" value="25"></label></div>'+
+      '<div class="robo-g"><label>Idade mínima<input type="number" id="trIMin" min="18" max="64" value="20"></label><label>Idade máxima<input type="number" id="trIMax" min="19" max="65" value="50"></label><label>Cidades<input type="text" id="trCid" value="Parauapebas, Marabá"></label></div>'+
+      '<div class="na-blk"><b>📍 Onde aparecer (só Instagram)</b><div class="na-pos">'+POS.map(function(o){ return '<label class="na-ck"><input type="checkbox" data-trpos="'+o[0]+'"'+(o[0]==='ig_explore'?'':' checked')+'> '+o[1]+'</label>'; }).join('')+'</div></div>'+
+      '<label class="na-ck"><input type="checkbox" id="trLigar" checked> Já ligar a campanha depois de criar</label>'+
+      (d.ultimo?'<small class="na-info">Última campanha criada: <b>'+esc(d.ultimo.nome)+'</b></small>':'')+
+      '<div class="cmp-bts"><button type="button" class="cmp-bt sobe forte" id="trPub">🚐 Criar anúncio da excursão</button></div><div id="trSt" class="na-st"></div>'+
+    '</div></div>';
+}
+function pnlTourLigar(){
+  var hk=function(){ return {'Content-Type':'application/json','x-admin-key':_pnlChave}; };
+  function post(url,obj){ return fetch(url,{method:'POST',headers:hk(),body:JSON.stringify(obj)}).then(function(r){ return r.json().then(function(d){ if(r.status===401){ _pnlChave=''; Store.del('cl_admin_key'); } if(!r.ok) throw new Error((d&&d.erro)||'erro'); return d; }); }); }
+  if(!_pnlTr && !_pnlTrCarr && _pnlChave){ _pnlTrCarr=true;
+    fetch('/.netlify/functions/admin-tour-anuncio?info=1',{headers:hk(),cache:'no-store'}).then(function(r){ return r.json(); }).then(function(d){ _pnlTrCarr=false; _pnlTr=d||{}; if(_pnlAba==='tour') pnlRedesenhar(); }).catch(function(){ _pnlTrCarr=false; _pnlTr={erros:['não consegui carregar']}; if(_pnlAba==='tour') pnlRedesenhar(); });
+  }
+  [].slice.call(document.querySelectorAll('[name=trMid]')).forEach(function(r){ r.onchange=function(){ var v=document.querySelector('[name=trMid]:checked').value; el('trVidL').style.display=v==='video'?'':'none'; }; });
+  var vi=el('trVideo'); if(vi) vi.onchange=function(){
+    var f=vi.files[0], inf=el('trVInfo'); if(!f){ inf.textContent=''; return; }
+    var v=document.createElement('video'); v.preload='metadata'; v.onloadedmetadata=function(){ inf.textContent=v.videoWidth+'×'+v.videoHeight+' · '+Math.round(v.duration)+'s'; URL.revokeObjectURL(v.src); }; v.src=URL.createObjectURL(f);
+  };
+  var pub=el('trPub'); if(!pub) return;
+  pub.onclick=function(){
+    var st=el('trSt');
+    var conta=(el('trContaM').value||el('trConta').value||'').replace(/\D/g,''), ig=(el('trIgM').value||el('trIg').value||'').replace(/\D/g,'');
+    if(!conta){ toast('Escolha a conta de anúncios Gusthavotuor.'); return; }
+    if(!ig){ toast('Escolha o Instagram @gusthavo_rodee.'); return; }
+    var dest=document.querySelector('[name=trDest]:checked').value, mid=document.querySelector('[name=trMid]:checked').value;
+    var f=el('trVideo').files[0];
+    if(mid==='video'&&(!f||!/^video\//.test(f.type))){ toast('Anexe o vídeo.'); return; }
+    var pos=[].slice.call(document.querySelectorAll('[data-trpos]:checked')).map(function(x){ return x.getAttribute('data-trpos'); });
+    if(!pos.length){ toast('Marque pelo menos um lugar do Instagram.'); return; }
+    var orc=Number(el('trOrc').value)||0; if(orc<6){ toast('Orçamento mínimo R$ 6/dia.'); return; }
+    var cid=el('trCid').value.split(',').map(function(x){ return x.trim(); }).filter(Boolean);
+    var ligar=el('trLigar').checked;
+    if(!confirm('Criar o anúncio da excursão?\n\n• Instagram @gusthavo_rodee ('+pos.length+' lugares)\n• '+cid.join(' + ')+' (+'+el('trRaio').value+' km), '+el('trIMin').value+'–'+el('trIMax').value+' anos\n• '+(dest==='zap'?'Direto pro WhatsApp':'Site da excursão')+'\n• R$ '+fmtPreco(orc)+'/dia até '+String(el('trFim').value).split('-').reverse().join('/')+'\n• '+(ligar?'Já LIGADA':'Pausada'))) return;
+    if(!pedirSenhaAdmin()) return;
+    pub.disabled=true;
+    var info={acao:'publicar',conta:conta,igId:ig,destino:dest,midia:mid,nome:el('trNome').value,texto:el('trTexto').value,titulo:el('trTitulo').value,zapMsg:el('trZapMsg').value,orcamento:orc,fim:el('trFim').value,raio:Number(el('trRaio').value)||25,idadeMin:Number(el('trIMin').value)||20,idadeMax:Number(el('trIMax').value)||50,cidades:cid,posicoes:pos,ligar:ligar};
+    post('/.netlify/functions/admin-tour-anuncio',{acao:'salvar',conta:conta,igId:ig}).catch(function(){});
+    function b64de(blob){ return new Promise(function(ok,no){ var fr=new FileReader(); fr.onload=function(){ ok(String(fr.result).split(',')[1]); }; fr.onerror=no; fr.readAsDataURL(blob); }); }
+    var PED=3*1024*1024;
+    var subir=mid!=='video'?Promise.resolve(null):post('/.netlify/functions/admin-criativo',{acao:'video-inicio',tamanho:f.size,conta:conta}).then(function(s0){
+      var sess=s0.sessao, vid=s0.videoId;
+      function bloco(ini,fim){
+        if(ini>=fim||ini>=f.size) return post('/.netlify/functions/admin-criativo',{acao:'video-fim',sessao:sess,nome:'Tour '+info.nome,conta:conta}).then(function(){ return vid; });
+        var p=0;
+        function parte(){ var a=ini+p, z=Math.min(fim,a+PED); st.textContent='Enviando o vídeo… '+Math.round(a/f.size*100)+'%';
+          return b64de(f.slice(a,z)).then(function(b){ return post('/.netlify/functions/admin-criativo',{acao:'video-parte',sessao:sess,ini:ini,fim:fim,pos:p,parte:b,conta:conta}); })
+            .then(function(d){ if(d.falta!=null){ p=z-ini; return parte(); } return bloco(d.ini,d.fim); }); }
+        return parte();
+      }
+      return bloco(s0.ini,s0.fim);
+    });
+    subir.then(function(vid){ st.textContent='Criando a campanha…'; if(vid) info.videoId=vid; return post('/.netlify/functions/admin-tour-anuncio',info); })
+    .then(function(d){
+      var tm=setInterval(function(){
+        fetch('/.netlify/functions/admin-tour-anuncio?job='+d.job,{cache:'no-store'}).then(function(r){ return r.json(); }).then(function(j){
+          st.textContent=j.etapa||'…';
+          if(j.feito){ clearInterval(tm); pub.disabled=false; if(j.ok){ toast('Anúncio da excursão criado ✓'); _pnlTr=null; } }
+        }).catch(function(){});
+      },4000);
+    }).catch(function(e){ st.textContent='⚠️ '+e.message; pub.disabled=false; });
+  };
+}
 /* 🚀 Divulgar sites: campanha de mensagens no WhatsApp pra capivarinha.sites (separada das músicas) */
 var _pnlSi=null, _pnlSiCarr=false;
 var SITES_TEXTO='⭐⭐⭐⭐⭐ Crie seu site profissional!\n\n✨ Pronto em 2 horas, totalmente personalizado, do seu jeito e do seu estilo.\n\n⭐ Perfeito no celular e no computador\n⭐ Botão e pedidos direto no seu WhatsApp\n⭐ Painel administrativo de brinde\n\n💰 Promoção de lançamento: R$ 199\n🤝 Você só paga quando receber o site pronto\n\n👀 Veja exemplos: capivarinhalove.com.br/sites\n👇 Toque em "Saiba mais" e garanta o seu!';
@@ -10791,7 +10881,7 @@ function desenharPainel(pedidos, visitas, musicas){
 
   body.innerHTML=
     '<div class="pnl-abas pnl-abas-main" id="pnlAbas">'+
-      [['hoje','📊','Dashboard'],['campanhas','📣','Campanhas'],['subir','⬆️','Subir'],['sites','🚀','Divulgar sites'],['vigiar','🛡️','Vigiar'],['meianoite','🌙','Meia-noite'],['aprender','🎓','Aprendizagem'],['desistem','🔻','Onde desistem'],['aumento','📈','Aumento'],['vendas5','✅','Vendas 5 dias'],['especial','⭐','Modo especial'],['ofertas','🎁','Ofertas'],['musicas','🎵','Músicas'],['livros','📚','Livros'],['pagos','💰','Pagamentos'],['gastos','💸','Gastos']].map(function(a){
+      [['hoje','📊','Dashboard'],['campanhas','📣','Campanhas'],['subir','⬆️','Subir'],['sites','🚀','Divulgar sites'],['tour','🚐','Excursão'],['vigiar','🛡️','Vigiar'],['meianoite','🌙','Meia-noite'],['aprender','🎓','Aprendizagem'],['desistem','🔻','Onde desistem'],['aumento','📈','Aumento'],['vendas5','✅','Vendas 5 dias'],['especial','⭐','Modo especial'],['ofertas','🎁','Ofertas'],['musicas','🎵','Músicas'],['livros','📚','Livros'],['pagos','💰','Pagamentos'],['gastos','💸','Gastos']].map(function(a){
         return '<button type="button" class="pnl-aba'+(_pnlAba===a[0]?' on':'')+'" data-aba="'+a[0]+'"><i>'+a[1]+'</i><span>'+a[2]+'</span></button>'; }).join('')+
     '</div>'+
     '<div class="pnl-abas pnl-abas-mais"><small>Mais:</small>'+
@@ -10808,6 +10898,7 @@ function desenharPainel(pedidos, visitas, musicas){
     (_pnlAba==='campanhas' ? pnlCampHtml() : '')+
     (_pnlAba==='subir' ? pnlSubirHtml() : '')+
     (_pnlAba==='sites' ? pnlSitesHtml() : '')+
+    (_pnlAba==='tour' ? pnlTourHtml() : '')+
     (_pnlAba==='vigiar' ? pnlVigiarHtml() : '')+
     (_pnlAba==='meianoite' ? pnlMNHtml() : '')+
     (_pnlAba==='aprender' ? pnlAprHtml() : '')+
