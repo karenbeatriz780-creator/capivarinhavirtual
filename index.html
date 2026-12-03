@@ -9865,7 +9865,8 @@ function pnlTourHtml(){
         '<label style="margin-top:.4rem">Mensagem que já chega pronta no WhatsApp<input type="text" id="trZapMsg" maxlength="200" value="Oi! Quero saber da excursão pro Poço Azul dia 18/12 🌊"></label></div>'+
       '<div class="na-blk"><b>🖼️ Criativo</b><div class="na-pos">'+
         '<label class="na-ck"><input type="radio" name="trMid" value="artes" checked> Artes prontas da excursão (quadrada no Feed, vertical no Reels/Stories)</label>'+
-        '<label class="na-ck"><input type="radio" name="trMid" value="video"> Vídeo (ex.: reels da cachoeira)</label></div>'+
+        '<label class="na-ck"><input type="radio" name="trMid" value="video"> Só o vídeo (reels)</label>'+
+        '<label class="na-ck"><input type="radio" name="trMid" value="ambos"> Artes + reels (2 anúncios, o Meta mostra mais o que der mais resultado)</label></div>'+
         '<label id="trVidL" style="display:none">🎬 Vídeo vertical<input type="file" id="trVideo" accept="video/*"><small id="trVInfo" class="na-info"></small></label></div>'+
       '<label>Nome (só pra você)<input type="text" id="trNome" maxlength="50" value="Carolina 18/12"></label>'+
       '<label>Texto do anúncio<textarea id="trTexto" rows="8">'+esc(TOUR_TEXTO)+'</textarea></label>'+
@@ -9884,7 +9885,7 @@ function pnlTourLigar(){
   if(!_pnlTr && !_pnlTrCarr && _pnlChave){ _pnlTrCarr=true;
     fetch('/.netlify/functions/admin-tour-anuncio?info=1',{headers:hk(),cache:'no-store'}).then(function(r){ return r.json(); }).then(function(d){ _pnlTrCarr=false; _pnlTr=d||{}; if(_pnlAba==='tour') pnlRedesenhar(); }).catch(function(){ _pnlTrCarr=false; _pnlTr={erros:['não consegui carregar']}; if(_pnlAba==='tour') pnlRedesenhar(); });
   }
-  [].slice.call(document.querySelectorAll('[name=trMid]')).forEach(function(r){ r.onchange=function(){ var v=document.querySelector('[name=trMid]:checked').value; el('trVidL').style.display=v==='video'?'':'none'; }; });
+  [].slice.call(document.querySelectorAll('[name=trMid]')).forEach(function(r){ r.onchange=function(){ var v=document.querySelector('[name=trMid]:checked').value; el('trVidL').style.display=v!=='artes'?'':'none'; }; });
   var vi=el('trVideo'); if(vi) vi.onchange=function(){
     var f=vi.files[0], inf=el('trVInfo'); if(!f){ inf.textContent=''; return; }
     var v=document.createElement('video'); v.preload='metadata'; v.onloadedmetadata=function(){ inf.textContent=v.videoWidth+'×'+v.videoHeight+' · '+Math.round(v.duration)+'s'; URL.revokeObjectURL(v.src); }; v.src=URL.createObjectURL(f);
@@ -9897,7 +9898,7 @@ function pnlTourLigar(){
     if(!ig){ toast('Escolha o Instagram @gusthavo_rodee.'); return; }
     var dest=document.querySelector('[name=trDest]:checked').value, mid=document.querySelector('[name=trMid]:checked').value;
     var f=el('trVideo').files[0];
-    if(mid==='video'&&(!f||!/^video\//.test(f.type))){ toast('Anexe o vídeo.'); return; }
+    if(mid!=='artes'&&(!f||!/^video\//.test(f.type))){ toast('Anexe o vídeo do reels.'); return; }
     var pos=[].slice.call(document.querySelectorAll('[data-trpos]:checked')).map(function(x){ return x.getAttribute('data-trpos'); });
     if(!pos.length){ toast('Marque pelo menos um lugar do Instagram.'); return; }
     var orc=Number(el('trOrc').value)||0; if(orc<6){ toast('Orçamento mínimo R$ 6/dia.'); return; }
@@ -9910,7 +9911,7 @@ function pnlTourLigar(){
     post('/.netlify/functions/admin-tour-anuncio',{acao:'salvar',conta:conta,igId:ig}).catch(function(){});
     function b64de(blob){ return new Promise(function(ok,no){ var fr=new FileReader(); fr.onload=function(){ ok(String(fr.result).split(',')[1]); }; fr.onerror=no; fr.readAsDataURL(blob); }); }
     var PED=3*1024*1024;
-    var subir=mid!=='video'?Promise.resolve(null):post('/.netlify/functions/admin-criativo',{acao:'video-inicio',tamanho:f.size,conta:conta}).then(function(s0){
+    var subir=mid==='artes'?Promise.resolve(null):post('/.netlify/functions/admin-criativo',{acao:'video-inicio',tamanho:f.size,conta:conta}).then(function(s0){
       var sess=s0.sessao, vid=s0.videoId;
       function bloco(ini,fim){
         if(ini>=fim||ini>=f.size) return post('/.netlify/functions/admin-criativo',{acao:'video-fim',sessao:sess,nome:'Tour '+info.nome,conta:conta}).then(function(){ return vid; });

@@ -27,7 +27,8 @@ export default async (req) => {
 
     // 1) mídia
     let imgs = null, thumb = null;
-    if (a.midia === 'artes') {
+    const tipos = a.midia === 'ambos' ? ['artes', 'video'] : [a.midia];
+    if (tipos.indexOf('artes') >= 0) {
       await etapa('Enviando as artes da excursão pro Meta…');
       imgs = {};
       for (const n of ['feed', 'story']) {
@@ -36,7 +37,8 @@ export default async (req) => {
         const im = d.images && Object.values(d.images)[0]; if (!im || !im.hash) throw new Error('o Meta não aceitou a arte ' + n);
         imgs[n] = im.hash;
       }
-    } else {
+    }
+    if (tipos.indexOf('video') >= 0) {
       await etapa('O Meta está processando o vídeo…');
       for (let i = 0; i < 60 && !thumb; i++) {
         const v = await graph('GET', a.videoId, { fields: 'status,picture' }).catch(() => null);
@@ -69,10 +71,10 @@ export default async (req) => {
     let cta = a.destino === 'zap' ? 'CONTACT_US' : 'BOOK_TRAVEL';
     await etapa('Montando o anúncio no Instagram @gusthavo_rodee…');
     const tirar = [];
-    const corpo = () => {
+    const corpo = (tipo) => {
       const feats = {}; SEM_APRIMORAMENTOS.filter((x) => tirar.indexOf(x) < 0).forEach((x) => { feats[x] = { enroll_status: 'OPT_OUT' }; });
-      const o = { name: base, degrees_of_freedom_spec: { creative_features_spec: feats } };
-      if (a.midia === 'video') {
+      const o = { name: base + (tipos.length > 1 ? (tipo === 'video' ? ' · Reels' : ' · Artes') : ''), degrees_of_freedom_spec: { creative_features_spec: feats } };
+      if (tipo === 'video') {
         o.object_story_spec = { page_id: a.pageId, instagram_user_id: a.igId, video_data: { video_id: a.videoId, image_url: thumb, message: a.texto, title: a.titulo, call_to_action: { type: cta, value: { link } } } };
       } else {
         const temF = ig.some((p) => p === 'stream' || p === 'explore'), temV = ig.some((p) => p === 'story' || p === 'reels');
@@ -89,19 +91,22 @@ export default async (req) => {
       }
       return o;
     };
-    let criativo = null, erro = null;
-    for (let t = 0; t < SEM_APRIMORAMENTOS.length + 2; t++) {
-      try { criativo = await gc('POST', 'adcreatives', corpo()); erro = null; break; }
-      catch (e) {
-        erro = e; const msg = String(e.message || '') + ' ' + JSON.stringify(e.meta || {});
-        const x = SEM_APRIMORAMENTOS.find((y) => tirar.indexOf(y) < 0 && msg.indexOf(y) >= 0);
-        if (x) { tirar.push(x); continue; }
-        if (cta !== 'LEARN_MORE' && /call.?to.?action|cta/i.test(msg)) { cta = 'LEARN_MORE'; continue; }
-        break;
+    const criativos = [];
+    for (const tipo of tipos) {
+      let criativo = null, erro = null;
+      for (let t = 0; t < SEM_APRIMORAMENTOS.length + 2; t++) {
+        try { criativo = await gc('POST', 'adcreatives', corpo(tipo)); erro = null; break; }
+        catch (e) {
+          erro = e; const msg = String(e.message || '') + ' ' + JSON.stringify(e.meta || {});
+          const x = SEM_APRIMORAMENTOS.find((y) => tirar.indexOf(y) < 0 && msg.indexOf(y) >= 0);
+          if (x) { tirar.push(x); continue; }
+          if (cta !== 'LEARN_MORE' && /call.?to.?action|cta/i.test(msg)) { cta = 'LEARN_MORE'; continue; }
+          break;
+        }
       }
+      if (erro) throw new Error(/instagram/i.test(erro.message) ? 'o Meta não deixou usar o @gusthavo_rodee nessa conta: ' + erro.message + ' — no Business, em Contas de anúncios → Gusthavotuor → Conectar ativos, ligue o Instagram.' : 'o Meta recusou o anúncio (' + (tipo === 'video' ? 'vídeo' : 'artes') + '): ' + erro.message);
+      criados.push(criativo.id); criativos.push({ id: criativo.id, tipo });
     }
-    if (erro) throw new Error(/instagram/i.test(erro.message) ? 'o Meta não deixou usar o @gusthavo_rodee nessa conta: ' + erro.message + ' — no Business, em Contas de anúncios → Gusthavotuor → Conectar ativos, ligue o Instagram.' : 'o Meta recusou o anúncio: ' + erro.message);
-    criados.push(criativo.id);
 
     // 4) campanha → conjunto → anúncio (pausados até conferir)
     await etapa('Criando a campanha (R$ ' + a.orcamento + '/dia)…');
@@ -113,17 +118,18 @@ export default async (req) => {
       status: 'PAUSED' };
     if (a.fim) set.end_time = a.fim + 'T23:59:00-0300';
     const s = await gc('POST', 'adsets', set);
-    const ad = await gc('POST', 'ads', { name: base, adset_id: s.id, creative: { creative_id: criativo.id }, status: 'PAUSED' });
+    const ads = [];
+    for (const c of criativos) ads.push(await gc('POST', 'ads', { name: base + (criativos.length > 1 ? (c.tipo === 'video' ? ' · Reels' : ' · Artes') : ''), adset_id: s.id, creative: { creative_id: c.id }, status: 'PAUSED' }));
 
     // 5) liga
     let ligou = false, aviso = '';
     if (a.ligar) {
       await etapa('Tudo criado ✓ Ligando…');
-      try { await graph('POST', ad.id, { status: 'ACTIVE' }); await graph('POST', s.id, { status: 'ACTIVE' }); await graph('POST', camp.id, { status: 'ACTIVE' }); ligou = true; }
+      try { for (const ad of ads) await graph('POST', ad.id, { status: 'ACTIVE' }); await graph('POST', s.id, { status: 'ACTIVE' }); await graph('POST', camp.id, { status: 'ACTIVE' }); ligou = true; }
       catch (e) { aviso = ' Não consegui ligar (' + e.message + '): confira o pagamento (Pix) da conta e ligue no Gerenciador.'; }
     }
     j.feito = true; j.ok = true; j.campanha = camp.id;
-    j.etapa = 'Pronto ✓ Campanha "' + base + '": ' + nomes.join(' + ') + ' (+' + a.raio + ' km), ' + a.idadeMin + '–' + a.idadeMax + ' anos, só Instagram (' + a.posicoes.length + ' lugares), R$ ' + a.orcamento + '/dia' + (a.fim ? ' até ' + a.fim.split('-').reverse().join('/') : '') + '. ' +
+    j.etapa = 'Pronto ✓ Campanha "' + base + '": ' + nomes.join(' + ') + ' (+' + a.raio + ' km), ' + a.idadeMin + '–' + a.idadeMax + ' anos, só Instagram (' + a.posicoes.length + ' lugares), R$ ' + a.orcamento + '/dia' + (a.fim ? ' até ' + a.fim.split('-').reverse().join('/') : '') + ', ' + ads.length + ' anúncio(s)' + (ads.length > 1 ? ' (artes + reels)' : '') + '. ' +
       (ligou ? 'Está LIGADA — o Meta analisa e começa a rodar (minutos a algumas horas). Lembre de ter saldo no Pix da conta.' : 'Ficou PAUSADA.') + aviso;
     await L.setJSON(k, j);
     const tc = (await L.get('tour_anuncio_cfg', { type: 'json' }).catch(() => null)) || {};
