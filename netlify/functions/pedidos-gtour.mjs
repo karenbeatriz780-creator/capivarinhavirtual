@@ -32,7 +32,7 @@ export default async (req) => {
       const p = db.lista.find((x) => x.id === pr);
       if (!p || !fim || String((p.dados && p.dados.tel) || '').replace(/\D/g, '').slice(-4) !== fim) return json({ erro: 'Reserva não encontrada. Confira o protocolo e o WhatsApp.' }, 404);
       const d = p.dados || {};
-      return json({ ok: true, id: p.id, status: p.status, nome: String(d.nome || '').split(' ')[0], assentos: d.assentos || '', emb: d.emb || '', viagem: d.viagem || '', total: d.total || '', sinal: d.sinal || '' });
+      return json({ ok: true, id: p.id, status: p.status, nome: String(d.nome || '').split(' ')[0], assentos: d.assentos || '', emb: d.emb || '', viagem: d.viagem || '', total: d.total || '', sinal: d.sinal || '', pago: d.pago || '', restante: d.restante || '', pessoas: d.pessoas || '', cidade: d.cidade || '', em: p.em });
     }
     if (!u.searchParams.get('admin')) return json({ ok: true });
     if (!adm) return json({ erro: 'Senha incorreta.' }, 401);
@@ -52,6 +52,22 @@ export default async (req) => {
     if (!adm) return json({ erro: 'Senha incorreta.' }, 401);
     db.bloq = [...new Set((Array.isArray(b.bloq) ? b.bloq : []).map(Number).filter((n) => n >= 1 && n <= TOTAL && !FIXOS.includes(n)))].sort((a, c) => a - c);
     await S.setJSON('pedidos', db); return json({ ok: true, bloq: db.bloq, ocupados: ocupados(db) });
+  }
+  if (b.acao === 'criar') { // reserva feita pelo Gusthavo no painel (já confirmada): gera o protocolo e o comprovante
+    if (!adm) return json({ erro: 'Senha incorreta.' }, 401);
+    const dados = {}; Object.entries(b.dados || {}).slice(0, 20).forEach(([k, v]) => { dados[limpa(k, 20)] = limpa(v, 300); });
+    if (!dados.nome || !dados.tel) return json({ erro: 'Preencha o nome e o WhatsApp.' }, 400);
+    const quer = [...new Set(nums(dados.assentos))];
+    if (!quer.length) return json({ erro: 'Coloque as poltronas.' }, 400);
+    const ja = ocupados(db), conflito = quer.filter((n) => ja.includes(n));
+    if (conflito.length && !b.forcar) return json({ erro: 'A poltrona ' + conflito.join(', ') + ' já está ocupada.', conflito }, 409);
+    dados.assentos = quer.sort((a, c) => a - c).join(', ');
+    db.seq = (db.seq || 1000) + 1;
+    const id = 'GT' + db.seq, status = b.status === 'novo' ? 'novo' : 'confirmado';
+    db.lista.unshift({ id, tipo: 'res', veiculo: quer.length + ' poltrona(s)', dados, status, em: new Date().toISOString(), painel: true });
+    db.lista = db.lista.slice(0, 2000);
+    await S.setJSON('pedidos', db);
+    return json({ ok: true, protocolo: id, status });
   }
   if (b.acao === 'status') {
     if (!adm) return json({ erro: 'Senha incorreta.' }, 401);
