@@ -1,5 +1,6 @@
 // Reservas do site da Gusthavo Tour (excursões) com escolha de poltrona.
 //  GET  ?assentos=1                           → poltronas já reservadas (pública: só os números)
+//  GET  ?protocolo=GT1001&tel=1234            → o cliente acompanha a própria reserva (status)
 //  POST {tipo, veiculo, dados:{..., assentos:'3,4'}} → salva, bloqueia as poltronas e devolve o protocolo
 //  GET  ?admin=1  (x-admin-key)               → lista de pedidos (mais novos primeiro)
 //  POST {acao:'status', id, status} (x-admin-key) → muda o status; "cancelado" libera as poltronas
@@ -21,6 +22,14 @@ export default async (req) => {
   const db = (await S.get('pedidos', { type: 'json' }).catch(() => null)) || { seq: 1000, lista: [] };
   if (req.method === 'GET') {
     if (u.searchParams.get('assentos')) return json({ ok: true, total: TOTAL, ocupados: ocupados(db) });
+    if (u.searchParams.get('protocolo')) {
+      const pr = limpa(u.searchParams.get('protocolo'), 20).toUpperCase().replace(/\s/g, '');
+      const fim = String(u.searchParams.get('tel') || '').replace(/\D/g, '').slice(-4);
+      const p = db.lista.find((x) => x.id === pr);
+      if (!p || !fim || String((p.dados && p.dados.tel) || '').replace(/\D/g, '').slice(-4) !== fim) return json({ erro: 'Reserva não encontrada. Confira o protocolo e o WhatsApp.' }, 404);
+      const d = p.dados || {};
+      return json({ ok: true, id: p.id, status: p.status, nome: String(d.nome || '').split(' ')[0], assentos: d.assentos || '', emb: d.emb || '', viagem: d.viagem || '', total: d.total || '', sinal: d.sinal || '' });
+    }
     if (!u.searchParams.get('admin')) return json({ ok: true });
     if (!adm) return json({ erro: 'Senha incorreta.' }, 401);
     return json(db.lista);
