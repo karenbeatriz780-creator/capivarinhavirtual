@@ -9875,7 +9875,7 @@ function pnlTourHtml(){
       '<div class="na-blk"><b>📍 Onde aparecer (só Instagram)</b><div class="na-pos">'+POS.map(function(o){ return '<label class="na-ck"><input type="checkbox" data-trpos="'+o[0]+'"'+(o[0]==='ig_explore'?'':' checked')+'> '+o[1]+'</label>'; }).join('')+'</div></div>'+
       '<label class="na-ck"><input type="checkbox" id="trLigar" checked> Já ligar a campanha depois de criar</label>'+
       (d.ultimo?'<small class="na-info">Última campanha criada: <b>'+esc(d.ultimo.nome)+'</b></small>':'')+
-      '<div class="cmp-bts"><button type="button" class="cmp-bt sobe forte" id="trPub">🚐 Criar anúncio da excursão</button></div><div id="trSt" class="na-st"></div>'+
+      '<div class="cmp-bts"><button type="button" class="cmp-bt sobe forte" id="trPub">🚐 Criar anúncio da excursão</button><button type="button" class="cmp-bt" id="trPausaArtes">⏸️ Desligar anúncios de arte (deixar só vídeo)</button></div><div id="trSt" class="na-st"></div>'+
     '</div></div>';
 }
 function pnlTourLigar(){
@@ -9888,6 +9888,12 @@ function pnlTourLigar(){
     var f=vi.files[0], inf=el('trVInfo'+k); if(!f){ inf.textContent=''; return; }
     var v=document.createElement('video'); v.preload='metadata'; v.onloadedmetadata=function(){ var r=v.videoWidth/v.videoHeight, ok=k==='F'?(Math.abs(r-0.8)<0.03||Math.abs(r-1)<0.03):Math.abs(r-9/16)<0.03; inf.textContent=(ok?'✅ ':'⚠️ ')+v.videoWidth+'×'+v.videoHeight+' · '+Math.round(v.duration)+'s'+(ok?'':(k==='F'?' · o ideal é 4:5 (1080×1350)':' · o ideal é 9:16 (1080×1920)')); URL.revokeObjectURL(v.src); }; v.src=URL.createObjectURL(f);
   }; });
+  var pa=el('trPausaArtes'); if(pa) pa.onclick=function(){
+    if(!confirm('Desligar todos os anúncios de ARTE da excursão? Os de vídeo continuam rodando.')) return;
+    if(!pedirSenhaAdmin()) return;
+    var st=el('trSt'); pa.disabled=true; st.textContent='Desligando os anúncios de arte…';
+    post('/.netlify/functions/admin-tour-anuncio',{acao:'pausarArtes',conta:(el('trContaM').value||el('trConta').value||'').replace(/\D/g,'')}).then(function(d){ pa.disabled=false; st.textContent=d.pausados&&d.pausados.length?'✅ Desliguei: '+d.pausados.join(' | ')+'. Agora só o vídeo roda.':'Nenhum anúncio de arte ligado. Só o vídeo está rodando.'; }).catch(function(e){ pa.disabled=false; st.textContent='⚠️ '+e.message; });
+  };
   var pub=el('trPub'); if(!pub) return;
   pub.onclick=function(){
     var st=el('trSt');

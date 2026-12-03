@@ -73,6 +73,15 @@ export default async (req) => {
     await L.setJSON('tour_anuncio_cfg', novo);
     return json({ ok: true, conta: novo.conta, igId: novo.igId });
   }
+  if (b.acao === 'pausarArtes') { // desliga os anúncios de ARTE da conta da excursão (deixa os vídeos)
+    const conta = so(b.conta) || so(tc.conta) || CONTA_TOUR;
+    try {
+      const d = await graph('GET', 'act_' + conta + '/ads', { fields: 'id,name,status', limit: 200 });
+      const alvo = (d.data || []).filter((x) => /·\s*Artes$/.test(x.name || '') && x.status === 'ACTIVE');
+      for (const x of alvo) await graph('POST', x.id, { status: 'PAUSED' });
+      return json({ ok: true, pausados: alvo.map((x) => x.name) });
+    } catch (e) { return json({ erro: e.message }, 502); }
+  }
   if (b.acao !== 'publicar') return json({ erro: 'ação inválida' }, 400);
   const conta = so(b.conta) || so(tc.conta), igId = so(b.igId) || so(tc.igId);
   if (!conta) return json({ erro: 'Escolha a conta de anúncios (Gusthavotuor).' }, 400);
