@@ -9873,7 +9873,7 @@ function pnlTourHtml(){
       '<label>Nome (só pra você)<input type="text" id="trNome" maxlength="50" value="Carolina 18/12"></label>'+
       '<label>Texto do anúncio<textarea id="trTexto" rows="8">'+esc(TOUR_TEXTO)+'</textarea></label>'+
       '<label>Título<input type="text" id="trTitulo" maxlength="80" value="Poço Azul · 18/12 · Só 13 vagas"></label>'+
-      '<div class="robo-g"><label>Orçamento (R$/dia)<input type="number" id="trOrc" min="6" step="1" value="25"></label><label>Termina em<input type="date" id="trFim" value="2026-12-16"></label><label>Raio (km)<input type="number" id="trRaio" min="17" max="80" value="25"></label></div>'+
+      '<div class="robo-g"><label>Orçamento (R$/dia)<input type="number" id="trOrc" min="6" step="1" value="25"></label><label>Termina em (vazio = sem prazo)<input type="date" id="trFim" value=""></label><label>Raio (km)<input type="number" id="trRaio" min="17" max="80" value="25"></label></div>'+
       '<div class="robo-g"><label>Idade mínima<input type="number" id="trIMin" min="18" max="64" value="20"></label><label>Idade máxima<input type="number" id="trIMax" min="19" max="65" value="50"></label><label>Cidades<input type="text" id="trCid" value="Parauapebas, Marabá"></label></div>'+
       '<div class="na-blk"><b>📍 Onde aparecer (só Instagram)</b><div class="na-pos">'+POS.map(function(o){ return '<label class="na-ck"><input type="checkbox" data-trpos="'+o[0]+'"'+(o[0]==='ig_explore'?'':' checked')+'> '+o[1]+'</label>'; }).join('')+'</div></div>'+
       '<label class="na-ck"><input type="checkbox" id="trLigar" checked> Já ligar a campanha depois de criar</label>'+
@@ -9906,7 +9906,7 @@ function pnlTourLigar(){
     var orc=Number(el('trOrc').value)||0; if(orc<6){ toast('Orçamento mínimo R$ 6/dia.'); return; }
     var cid=el('trCid').value.split(',').map(function(x){ return x.trim(); }).filter(Boolean);
     var ligar=el('trLigar').checked;
-    if(!confirm('Criar o anúncio da excursão?\n\n• Instagram @gusthavo_rodee ('+pos.length+' lugares)\n• '+cid.join(' + ')+' (+'+el('trRaio').value+' km), '+el('trIMin').value+'–'+el('trIMax').value+' anos\n• '+(dest==='zap'?'Direto pro WhatsApp':'Site da excursão')+'\n• R$ '+fmtPreco(orc)+'/dia até '+String(el('trFim').value).split('-').reverse().join('/')+'\n• '+(ligar?'Já LIGADA':'Pausada'))) return;
+    if(!confirm('Criar o anúncio da excursão?\n\n• Instagram @gusthavo_rodee ('+pos.length+' lugares)\n• '+cid.join(' + ')+' (+'+el('trRaio').value+' km), '+el('trIMin').value+'–'+el('trIMax').value+' anos\n• '+(dest==='zap'?'Direto pro WhatsApp':'Site da excursão')+'\n• R$ '+fmtPreco(orc)+'/dia'+(el('trFim').value?' até '+String(el('trFim').value).split('-').reverse().join('/'):' · sem prazo (você desliga quando quiser)')+'\n• '+(ligar?'Já LIGADA':'Pausada'))) return;
     if(!pedirSenhaAdmin()) return;
     pub.disabled=true;
     var info={acao:'publicar',conta:conta,igId:ig,destino:dest,midia:mid,nome:el('trNome').value,texto:el('trTexto').value,titulo:el('trTitulo').value,zapMsg:el('trZapMsg').value,orcamento:orc,fim:el('trFim').value,raio:Number(el('trRaio').value)||25,idadeMin:Number(el('trIMin').value)||20,idadeMax:Number(el('trIMax').value)||50,cidades:cid,posicoes:pos,ligar:ligar};
