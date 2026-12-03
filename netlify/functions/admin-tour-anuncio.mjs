@@ -82,7 +82,7 @@ export default async (req) => {
   const dados = {
     conta, igId, pageId: so(b.pageId) || so(cfg.pageId),
     destino: b.destino === 'site' ? 'site' : 'zap',
-    midia: ['video', 'ambos'].indexOf(b.midia) >= 0 ? b.midia : 'artes', videoId: so(b.videoId),
+    midia: ['video', 'ambos'].indexOf(b.midia) >= 0 ? b.midia : 'artes', videoId: so(b.videoId), videoIdF: so(b.videoIdF), videoIdV: so(b.videoIdV),
     nome: String(b.nome || 'Carolina 18/12').slice(0, 50),
     texto: String(b.texto || '').slice(0, 1500), titulo: String(b.titulo || '').slice(0, 120),
     zapMsg: String(b.zapMsg || '').slice(0, 300),
@@ -94,7 +94,7 @@ export default async (req) => {
     posicoes: (Array.isArray(b.posicoes) ? b.posicoes : POS_OK).map(String).filter((k, i, l) => POS_OK.indexOf(k) >= 0 && l.indexOf(k) === i),
     ligar: b.ligar !== false
   };
-  if (dados.midia !== 'artes' && !dados.videoId) return json({ erro: 'Falta o vídeo.' }, 400);
+  if (dados.midia !== 'artes' && !dados.videoId && !dados.videoIdF && !dados.videoIdV) return json({ erro: 'Falta o vídeo.' }, 400);
   if (!dados.posicoes.length) return json({ erro: 'Marque pelo menos um lugar do Instagram.' }, 400);
   if (!dados.cidades.length) return json({ erro: 'Coloque pelo menos uma cidade.' }, 400);
   const job = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);

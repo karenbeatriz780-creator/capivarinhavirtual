@@ -1,7 +1,9 @@
 // Reservas do site da Gusthavo Tour (excursões) com escolha de poltrona.
 //  GET  ?assentos=1                           → poltronas já reservadas (pública: só os números)
 //  GET  ?protocolo=GT1001&tel=1234            → o cliente acompanha a própria reserva (status)
-//  POST {tipo, veiculo, dados:{..., assentos:'3,4'}} → salva, bloqueia as poltronas e devolve o protocolo
+//  POST {tipo, veiculo, dados:{..., assentos:'3,4'}} → salva o pedido (a poltrona só fica ocupada quando o Gusthavo confirma) e devolve o protocolo
+//  GET  ?admin=1&mapa=1 (x-admin-key)         → mapa das poltronas: marcadas à mão, confirmadas e pedidos pendentes
+//  POST {acao:'assentos', bloq:[3,4]} (x-admin-key) → poltronas marcadas como ocupadas à mão no painel
 //  GET  ?admin=1  (x-admin-key)               → lista de pedidos (mais novos primeiro)
 //  POST {acao:'status', id, status} (x-admin-key) → muda o status; "cancelado" libera as poltronas
 import { getStore } from '@netlify/blobs';
@@ -11,9 +13,11 @@ const TOTAL = 15;
 const FIXOS = [1, 2]; // poltronas da organização (ao lado do motorista)
 const limpa = (v, n) => String(v == null ? '' : v).replace(/[<>]/g, '').trim().slice(0, n || 200);
 const nums = (s) => String(s || '').split(/[^0-9]+/).map(Number).filter((n) => n >= 1 && n <= TOTAL);
+// ocupada = da organização, marcada à mão no painel, ou de reserva CONFIRMADA (pedido novo não bloqueia)
+const OK = ['confirmado', 'concluido'];
 const ocupados = (db) => {
-  const o = new Set(FIXOS);
-  db.lista.forEach((p) => { if (p.status !== 'cancelado') nums(p.dados && p.dados.assentos).forEach((n) => o.add(n)); });
+  const o = new Set(FIXOS.concat(db.bloq || []));
+  db.lista.forEach((p) => { if (OK.includes(p.status)) nums(p.dados && p.dados.assentos).forEach((n) => o.add(n)); });
   return [...o].sort((a, b) => a - b);
 };
 export default async (req) => {
@@ -32,10 +36,23 @@ export default async (req) => {
     }
     if (!u.searchParams.get('admin')) return json({ ok: true });
     if (!adm) return json({ erro: 'Senha incorreta.' }, 401);
+    if (u.searchParams.get('mapa')) {
+      const conf = {}, pend = {};
+      db.lista.forEach((p) => nums(p.dados && p.dados.assentos).forEach((n) => {
+        if (OK.includes(p.status)) conf[n] = p.id;
+        else if (p.status === 'novo') (pend[n] = pend[n] || []).push(p.id);
+      }));
+      return json({ ok: true, total: TOTAL, fixos: FIXOS, bloq: db.bloq || [], conf, pend });
+    }
     return json(db.lista);
   }
   if (req.method !== 'POST') return json({ erro: 'Método inválido' }, 405);
   let b; try { b = await req.json(); } catch { return json({ erro: 'Dados inválidos' }, 400); }
+  if (b.acao === 'assentos') {
+    if (!adm) return json({ erro: 'Senha incorreta.' }, 401);
+    db.bloq = [...new Set((Array.isArray(b.bloq) ? b.bloq : []).map(Number).filter((n) => n >= 1 && n <= TOTAL && !FIXOS.includes(n)))].sort((a, c) => a - c);
+    await S.setJSON('pedidos', db); return json({ ok: true, bloq: db.bloq, ocupados: ocupados(db) });
+  }
   if (b.acao === 'status') {
     if (!adm) return json({ erro: 'Senha incorreta.' }, 401);
     const p = db.lista.find((x) => x.id === b.id); if (!p) return json({ erro: 'Pedido não encontrado' }, 404);

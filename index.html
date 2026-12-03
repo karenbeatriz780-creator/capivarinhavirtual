@@ -9865,9 +9865,11 @@ function pnlTourHtml(){
         '<label style="margin-top:.4rem">Mensagem que já chega pronta no WhatsApp<input type="text" id="trZapMsg" maxlength="200" value="Oi! Quero saber da excursão pro Poço Azul dia 18/12 🌊"></label></div>'+
       '<div class="na-blk"><b>🖼️ Criativo</b><div class="na-pos">'+
         '<label class="na-ck"><input type="radio" name="trMid" value="artes" checked> Artes prontas da excursão (quadrada no Feed, vertical no Reels/Stories)</label>'+
-        '<label class="na-ck"><input type="radio" name="trMid" value="video"> Só o vídeo (reels)</label>'+
-        '<label class="na-ck"><input type="radio" name="trMid" value="ambos"> Artes + reels (2 anúncios, o Meta mostra mais o que der mais resultado)</label></div>'+
-        '<label id="trVidL" style="display:none">🎬 Vídeo vertical<input type="file" id="trVideo" accept="video/*"><small id="trVInfo" class="na-info"></small></label></div>'+
+        '<label class="na-ck"><input type="radio" name="trMid" value="video"> Vídeos (um pro Feed e um pro Reels/Stories)</label>'+
+        '<label class="na-ck"><input type="radio" name="trMid" value="ambos"> Artes + vídeos (2 anúncios, o Meta mostra mais o que der mais resultado)</label></div>'+
+        '<div id="trVidL" style="display:none"><label>🎬 Vídeo do Feed (4:5 · 1080×1350)<input type="file" id="trVideoF" accept="video/*"><small id="trVInfoF" class="na-info"></small></label>'+
+        '<label>🎬 Vídeo do Reels/Stories (9:16 · 1080×1920)<input type="file" id="trVideoV" accept="video/*"><small id="trVInfoV" class="na-info"></small></label>'+
+        '<small class="na-info">Se mandar só um, ele vai em todos os lugares.</small></div></div>'+
       '<label>Nome (só pra você)<input type="text" id="trNome" maxlength="50" value="Carolina 18/12"></label>'+
       '<label>Texto do anúncio<textarea id="trTexto" rows="8">'+esc(TOUR_TEXTO)+'</textarea></label>'+
       '<label>Título<input type="text" id="trTitulo" maxlength="80" value="Poço Azul · 18/12 · Só 13 vagas"></label>'+
@@ -9886,10 +9888,10 @@ function pnlTourLigar(){
     fetch('/.netlify/functions/admin-tour-anuncio?info=1',{headers:hk(),cache:'no-store'}).then(function(r){ return r.json(); }).then(function(d){ _pnlTrCarr=false; _pnlTr=d||{}; if(_pnlAba==='tour') pnlRedesenhar(); }).catch(function(){ _pnlTrCarr=false; _pnlTr={erros:['não consegui carregar']}; if(_pnlAba==='tour') pnlRedesenhar(); });
   }
   [].slice.call(document.querySelectorAll('[name=trMid]')).forEach(function(r){ r.onchange=function(){ var v=document.querySelector('[name=trMid]:checked').value; el('trVidL').style.display=v!=='artes'?'':'none'; }; });
-  var vi=el('trVideo'); if(vi) vi.onchange=function(){
-    var f=vi.files[0], inf=el('trVInfo'); if(!f){ inf.textContent=''; return; }
-    var v=document.createElement('video'); v.preload='metadata'; v.onloadedmetadata=function(){ inf.textContent=v.videoWidth+'×'+v.videoHeight+' · '+Math.round(v.duration)+'s'; URL.revokeObjectURL(v.src); }; v.src=URL.createObjectURL(f);
-  };
+  ['F','V'].forEach(function(k){ var vi=el('trVideo'+k); if(vi) vi.onchange=function(){
+    var f=vi.files[0], inf=el('trVInfo'+k); if(!f){ inf.textContent=''; return; }
+    var v=document.createElement('video'); v.preload='metadata'; v.onloadedmetadata=function(){ var r=v.videoWidth/v.videoHeight, ok=k==='F'?(Math.abs(r-0.8)<0.03||Math.abs(r-1)<0.03):Math.abs(r-9/16)<0.03; inf.textContent=(ok?'✅ ':'⚠️ ')+v.videoWidth+'×'+v.videoHeight+' · '+Math.round(v.duration)+'s'+(ok?'':(k==='F'?' · o ideal é 4:5 (1080×1350)':' · o ideal é 9:16 (1080×1920)')); URL.revokeObjectURL(v.src); }; v.src=URL.createObjectURL(f);
+  }; });
   var pub=el('trPub'); if(!pub) return;
   pub.onclick=function(){
     var st=el('trSt');
@@ -9897,8 +9899,8 @@ function pnlTourLigar(){
     if(!conta){ toast('Escolha a conta de anúncios Gusthavotuor.'); return; }
     if(!ig){ toast('Escolha o Instagram @gusthavo_rodee.'); return; }
     var dest=document.querySelector('[name=trDest]:checked').value, mid=document.querySelector('[name=trMid]:checked').value;
-    var f=el('trVideo').files[0];
-    if(mid!=='artes'&&(!f||!/^video\//.test(f.type))){ toast('Anexe o vídeo do reels.'); return; }
+    var fF=el('trVideoF').files[0], fV=el('trVideoV').files[0];
+    if(mid!=='artes'&&!fF&&!fV){ toast('Anexe o vídeo do Feed e/ou do Reels.'); return; }
     var pos=[].slice.call(document.querySelectorAll('[data-trpos]:checked')).map(function(x){ return x.getAttribute('data-trpos'); });
     if(!pos.length){ toast('Marque pelo menos um lugar do Instagram.'); return; }
     var orc=Number(el('trOrc').value)||0; if(orc<6){ toast('Orçamento mínimo R$ 6/dia.'); return; }
@@ -9911,19 +9913,20 @@ function pnlTourLigar(){
     post('/.netlify/functions/admin-tour-anuncio',{acao:'salvar',conta:conta,igId:ig}).catch(function(){});
     function b64de(blob){ return new Promise(function(ok,no){ var fr=new FileReader(); fr.onload=function(){ ok(String(fr.result).split(',')[1]); }; fr.onerror=no; fr.readAsDataURL(blob); }); }
     var PED=3*1024*1024;
-    var subir=mid==='artes'?Promise.resolve(null):post('/.netlify/functions/admin-criativo',{acao:'video-inicio',tamanho:f.size,conta:conta}).then(function(s0){
+    function subirVideo(f,rot){ return post('/.netlify/functions/admin-criativo',{acao:'video-inicio',tamanho:f.size,conta:conta}).then(function(s0){
       var sess=s0.sessao, vid=s0.videoId;
       function bloco(ini,fim){
-        if(ini>=fim||ini>=f.size) return post('/.netlify/functions/admin-criativo',{acao:'video-fim',sessao:sess,nome:'Tour '+info.nome,conta:conta}).then(function(){ return vid; });
+        if(ini>=fim||ini>=f.size) return post('/.netlify/functions/admin-criativo',{acao:'video-fim',sessao:sess,nome:'Tour '+info.nome+' '+rot,conta:conta}).then(function(){ return vid; });
         var p=0;
-        function parte(){ var a=ini+p, z=Math.min(fim,a+PED); st.textContent='Enviando o vídeo… '+Math.round(a/f.size*100)+'%';
+        function parte(){ var a=ini+p, z=Math.min(fim,a+PED); st.textContent='Enviando o vídeo do '+rot+'… '+Math.round(a/f.size*100)+'%';
           return b64de(f.slice(a,z)).then(function(b){ return post('/.netlify/functions/admin-criativo',{acao:'video-parte',sessao:sess,ini:ini,fim:fim,pos:p,parte:b,conta:conta}); })
             .then(function(d){ if(d.falta!=null){ p=z-ini; return parte(); } return bloco(d.ini,d.fim); }); }
         return parte();
       }
       return bloco(s0.ini,s0.fim);
-    });
-    subir.then(function(vid){ st.textContent='Criando a campanha…'; if(vid) info.videoId=vid; return post('/.netlify/functions/admin-tour-anuncio',info); })
+    }); }
+    var subir=mid==='artes'?Promise.resolve(null):(fF?subirVideo(fF,'Feed'):Promise.resolve(null)).then(function(idF){ if(idF) info.videoIdF=idF; return fV?subirVideo(fV,'Reels'):null; }).then(function(idV){ if(idV) info.videoIdV=idV; return null; });
+    subir.then(function(){ st.textContent='Criando a campanha…'; return post('/.netlify/functions/admin-tour-anuncio',info); })
     .then(function(d){
       var tm=setInterval(function(){
         fetch('/.netlify/functions/admin-tour-anuncio?job='+d.job,{cache:'no-store'}).then(function(r){ return r.json(); }).then(function(j){

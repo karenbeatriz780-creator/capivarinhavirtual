@@ -27,7 +27,9 @@ export default async (req) => {
 
     // 1) mídia
     let imgs = null, thumb = null;
-    const tipos = a.midia === 'ambos' ? ['artes', 'video'] : [a.midia];
+    const tipos = a.midia === 'ambos' ? ['artes', 'video'] : a.midia === 'artes' ? ['artes'] : ['video'];
+    const vF = a.videoIdF || a.videoId || a.videoIdV, vV = a.videoIdV || a.videoId || a.videoIdF; // vídeo do Feed e do Reels/Stories
+    const thumbs = {};
     if (tipos.indexOf('artes') >= 0) {
       await etapa('Enviando as artes da excursão pro Meta…');
       imgs = {};
@@ -39,16 +41,20 @@ export default async (req) => {
       }
     }
     if (tipos.indexOf('video') >= 0) {
-      await etapa('O Meta está processando o vídeo…');
-      for (let i = 0; i < 60 && !thumb; i++) {
-        const v = await graph('GET', a.videoId, { fields: 'status,picture' }).catch(() => null);
-        const st = v && v.status && v.status.video_status;
-        if (st === 'ready') { thumb = v.picture; break; }
-        if (st === 'error') throw new Error('o Meta não conseguiu processar o vídeo. Exporte em MP4 (H.264) e tente de novo');
-        await dormir(10000);
+      for (const vid of [...new Set([vF, vV])]) {
+        await etapa('O Meta está processando o vídeo' + (vF !== vV ? (vid === vF ? ' do Feed' : ' do Reels') : '') + '…');
+        let thumb = null;
+        for (let i = 0; i < 60 && !thumb; i++) {
+          const v = await graph('GET', vid, { fields: 'status,picture' }).catch(() => null);
+          const st = v && v.status && v.status.video_status;
+          if (st === 'ready') { thumb = v.picture; break; }
+          if (st === 'error') throw new Error('o Meta não conseguiu processar o vídeo. Exporte em MP4 (H.264) e tente de novo');
+          await dormir(10000);
+        }
+        if (!thumb) { const t = await graph('GET', vid + '/thumbnails', {}).catch(() => null); thumb = t && t.data && t.data[0] && t.data[0].uri; }
+        if (!thumb) throw new Error('o vídeo ainda não ficou pronto no Meta — tente de novo em alguns minutos');
+        thumbs[vid] = thumb;
       }
-      if (!thumb) { const t = await graph('GET', a.videoId + '/thumbnails', {}).catch(() => null); thumb = t && t.data && t.data[0] && t.data[0].uri; }
-      if (!thumb) throw new Error('o vídeo ainda não ficou pronto no Meta — tente de novo em alguns minutos');
     }
 
     // 2) cidades
@@ -73,9 +79,20 @@ export default async (req) => {
     const tirar = [];
     const corpo = (tipo) => {
       const feats = {}; SEM_APRIMORAMENTOS.filter((x) => tirar.indexOf(x) < 0).forEach((x) => { feats[x] = { enroll_status: 'OPT_OUT' }; });
-      const o = { name: base + (tipos.length > 1 ? (tipo === 'video' ? ' · Reels' : ' · Artes') : ''), degrees_of_freedom_spec: { creative_features_spec: feats } };
-      if (tipo === 'video') {
-        o.object_story_spec = { page_id: a.pageId, instagram_user_id: a.igId, video_data: { video_id: a.videoId, image_url: thumb, message: a.texto, title: a.titulo, call_to_action: { type: cta, value: { link } } } };
+      const o = { name: base + (tipos.length > 1 ? (tipo === 'video' ? ' · Vídeos' : ' · Artes') : ''), degrees_of_freedom_spec: { creative_features_spec: feats } };
+      if (tipo === 'video' && vF === vV) {
+        o.object_story_spec = { page_id: a.pageId, instagram_user_id: a.igId, video_data: { video_id: vF, image_url: thumbs[vF], message: a.texto, title: a.titulo, call_to_action: { type: cta, value: { link } } } };
+      } else if (tipo === 'video') { // um vídeo pro Feed e outro pro Reels/Stories
+        const rF = ig.filter((p) => p === 'stream' || p === 'explore'), rV = ig.filter((p) => p === 'story' || p === 'reels');
+        const so1 = !rF.length ? vV : !rV.length ? vF : null;
+        o.object_story_spec = { page_id: a.pageId, instagram_user_id: a.igId };
+        o.asset_feed_spec = {
+          videos: so1 ? [{ video_id: so1, thumbnail_url: thumbs[so1] }] : [{ video_id: vF, thumbnail_url: thumbs[vF], adlabels: [{ name: 'gt_vfeed' }] }, { video_id: vV, thumbnail_url: thumbs[vV], adlabels: [{ name: 'gt_vvert' }] }],
+          bodies: [{ text: a.texto }], titles: [{ text: a.titulo }], link_urls: [{ website_url: link }], call_to_action_types: [cta], ad_formats: ['SINGLE_VIDEO']
+        };
+        if (!so1) Object.assign(o.asset_feed_spec, { optimization_type: 'PLACEMENT', asset_customization_rules: [
+          { customization_spec: { publisher_platforms: ['instagram'], instagram_positions: rF }, video_label: { name: 'gt_vfeed' }, priority: 1 },
+          { customization_spec: { publisher_platforms: ['instagram'], instagram_positions: rV }, video_label: { name: 'gt_vvert' }, priority: 2 }] });
       } else {
         const temF = ig.some((p) => p === 'stream' || p === 'explore'), temV = ig.some((p) => p === 'story' || p === 'reels');
         const rF = ig.filter((p) => p === 'stream' || p === 'explore'), rV = ig.filter((p) => p === 'story' || p === 'reels');
@@ -119,7 +136,7 @@ export default async (req) => {
     if (a.fim) set.end_time = a.fim + 'T23:59:00-0300';
     const s = await gc('POST', 'adsets', set);
     const ads = [];
-    for (const c of criativos) ads.push(await gc('POST', 'ads', { name: base + (criativos.length > 1 ? (c.tipo === 'video' ? ' · Reels' : ' · Artes') : ''), adset_id: s.id, creative: { creative_id: c.id }, status: 'PAUSED' }));
+    for (const c of criativos) ads.push(await gc('POST', 'ads', { name: base + (criativos.length > 1 ? (c.tipo === 'video' ? ' · Vídeos' : ' · Artes') : ''), adset_id: s.id, creative: { creative_id: c.id }, status: 'PAUSED' }));
 
     // 5) liga
     let ligou = false, aviso = '';
@@ -129,7 +146,7 @@ export default async (req) => {
       catch (e) { aviso = ' Não consegui ligar (' + e.message + '): confira o pagamento (Pix) da conta e ligue no Gerenciador.'; }
     }
     j.feito = true; j.ok = true; j.campanha = camp.id;
-    j.etapa = 'Pronto ✓ Campanha "' + base + '": ' + nomes.join(' + ') + ' (+' + a.raio + ' km), ' + a.idadeMin + '–' + a.idadeMax + ' anos, só Instagram (' + a.posicoes.length + ' lugares), R$ ' + a.orcamento + '/dia' + (a.fim ? ' até ' + a.fim.split('-').reverse().join('/') : '') + ', ' + ads.length + ' anúncio(s)' + (ads.length > 1 ? ' (artes + reels)' : '') + '. ' +
+    j.etapa = 'Pronto ✓ Campanha "' + base + '": ' + nomes.join(' + ') + ' (+' + a.raio + ' km), ' + a.idadeMin + '–' + a.idadeMax + ' anos, só Instagram (' + a.posicoes.length + ' lugares), R$ ' + a.orcamento + '/dia' + (a.fim ? ' até ' + a.fim.split('-').reverse().join('/') : '') + ', ' + ads.length + ' anúncio(s)' + (ads.length > 1 ? ' (artes + vídeos)' : '') + '. ' +
       (ligou ? 'Está LIGADA — o Meta analisa e começa a rodar (minutos a algumas horas). Lembre de ter saldo no Pix da conta.' : 'Ficou PAUSADA.') + aviso;
     await L.setJSON(k, j);
     const tc = (await L.get('tour_anuncio_cfg', { type: 'json' }).catch(() => null)) || {};
