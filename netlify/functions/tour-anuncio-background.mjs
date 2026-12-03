@@ -131,7 +131,7 @@ export default async (req) => {
     criados.unshift(camp.id);
     await etapa('Criando o público: ' + nomes.join(' + ') + ' (+' + a.raio + ' km), ' + a.idadeMin + '–' + a.idadeMax + ' anos, só Instagram…');
     const set = { name: base, campaign_id: camp.id, billing_event: 'IMPRESSIONS', optimization_goal: 'LINK_CLICKS', destination_type: 'WEBSITE',
-      targeting: Object.assign({ geo_locations: { cities, location_types: ['home', 'recent'] }, age_min: a.idadeMin, age_max: a.idadeMax, targeting_automation: { advantage_audience: 0 } }, POS),
+      targeting: Object.assign({ geo_locations: { cities: cidades, location_types: ['home', 'recent'] }, age_min: a.idadeMin, age_max: a.idadeMax, targeting_automation: { advantage_audience: 0 } }, POS),
       status: 'PAUSED' };
     if (a.fim) set.end_time = a.fim + 'T23:59:00-0300';
     const s = await gc('POST', 'adsets', set);
