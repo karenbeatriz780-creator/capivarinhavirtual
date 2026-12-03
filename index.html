@@ -9863,11 +9863,8 @@ function pnlTourHtml(){
         '<label class="na-ck"><input type="radio" name="trDest" value="zap" checked> Direto pro WhatsApp (94) 99115-6831</label>'+
         '<label class="na-ck"><input type="radio" name="trDest" value="site"> Site da excursão (escolhe a poltrona e paga o Pix)</label></div>'+
         '<label style="margin-top:.4rem">Mensagem que já chega pronta no WhatsApp<input type="text" id="trZapMsg" maxlength="200" value="Oi! Quero saber da excursão pro Poço Azul dia 18/12 🌊"></label></div>'+
-      '<div class="na-blk"><b>🖼️ Criativo</b><div class="na-pos">'+
-        '<label class="na-ck"><input type="radio" name="trMid" value="artes" checked> Artes prontas da excursão (quadrada no Feed, vertical no Reels/Stories)</label>'+
-        '<label class="na-ck"><input type="radio" name="trMid" value="video"> Vídeos (um pro Feed e um pro Reels/Stories)</label>'+
-        '<label class="na-ck"><input type="radio" name="trMid" value="ambos"> Artes + vídeos (2 anúncios, o Meta mostra mais o que der mais resultado)</label></div>'+
-        '<div id="trVidL" style="display:none"><label>🎬 Vídeo do Feed (4:5 · 1080×1350)<input type="file" id="trVideoF" accept="video/*"><small id="trVInfoF" class="na-info"></small></label>'+
+      '<div class="na-blk"><b>🎬 Vídeos do anúncio</b> <small>com a sua voz</small><input type="hidden" name="trMid" value="video">'+
+        '<div id="trVidL"><label>🎬 Vídeo do Feed (4:5 · 1080×1350)<input type="file" id="trVideoF" accept="video/*"><small id="trVInfoF" class="na-info"></small></label>'+
         '<label>🎬 Vídeo do Reels/Stories (9:16 · 1080×1920)<input type="file" id="trVideoV" accept="video/*"><small id="trVInfoV" class="na-info"></small></label>'+
         '<small class="na-info">Se mandar só um, ele vai em todos os lugares.</small></div></div>'+
       '<label>Nome (só pra você)<input type="text" id="trNome" maxlength="50" value="Carolina 18/12"></label>'+
@@ -9887,7 +9884,6 @@ function pnlTourLigar(){
   if(!_pnlTr && !_pnlTrCarr && _pnlChave){ _pnlTrCarr=true;
     fetch('/.netlify/functions/admin-tour-anuncio?info=1',{headers:hk(),cache:'no-store'}).then(function(r){ return r.json(); }).then(function(d){ _pnlTrCarr=false; _pnlTr=d||{}; if(_pnlAba==='tour') pnlRedesenhar(); }).catch(function(){ _pnlTrCarr=false; _pnlTr={erros:['não consegui carregar']}; if(_pnlAba==='tour') pnlRedesenhar(); });
   }
-  [].slice.call(document.querySelectorAll('[name=trMid]')).forEach(function(r){ r.onchange=function(){ var v=document.querySelector('[name=trMid]:checked').value; el('trVidL').style.display=v!=='artes'?'':'none'; }; });
   ['F','V'].forEach(function(k){ var vi=el('trVideo'+k); if(vi) vi.onchange=function(){
     var f=vi.files[0], inf=el('trVInfo'+k); if(!f){ inf.textContent=''; return; }
     var v=document.createElement('video'); v.preload='metadata'; v.onloadedmetadata=function(){ var r=v.videoWidth/v.videoHeight, ok=k==='F'?(Math.abs(r-0.8)<0.03||Math.abs(r-1)<0.03):Math.abs(r-9/16)<0.03; inf.textContent=(ok?'✅ ':'⚠️ ')+v.videoWidth+'×'+v.videoHeight+' · '+Math.round(v.duration)+'s'+(ok?'':(k==='F'?' · o ideal é 4:5 (1080×1350)':' · o ideal é 9:16 (1080×1920)')); URL.revokeObjectURL(v.src); }; v.src=URL.createObjectURL(f);
@@ -9898,7 +9894,7 @@ function pnlTourLigar(){
     var conta=(el('trContaM').value||el('trConta').value||'').replace(/\D/g,''), ig=(el('trIgM').value||el('trIg').value||'').replace(/\D/g,'');
     if(!conta){ toast('Escolha a conta de anúncios Gusthavotuor.'); return; }
     if(!ig){ toast('Escolha o Instagram @gusthavo_rodee.'); return; }
-    var dest=document.querySelector('[name=trDest]:checked').value, mid=document.querySelector('[name=trMid]:checked').value;
+    var dest=document.querySelector('[name=trDest]:checked').value, mid='video';
     var fF=el('trVideoF').files[0], fV=el('trVideoV').files[0];
     if(mid!=='artes'&&!fF&&!fV){ toast('Anexe o vídeo do Feed e/ou do Reels.'); return; }
     var pos=[].slice.call(document.querySelectorAll('[data-trpos]:checked')).map(function(x){ return x.getAttribute('data-trpos'); });
