@@ -59,8 +59,10 @@ export default async (req) => {
     if (!dados.nome || !dados.tel) return json({ erro: 'Preencha o nome e o WhatsApp.' }, 400);
     const quer = [...new Set(nums(dados.assentos))];
     if (!quer.length) return json({ erro: 'Coloque as poltronas.' }, 400);
-    const ja = ocupados(db), conflito = quer.filter((n) => ja.includes(n));
+    // poltrona marcada à mão (preta, sem nome) pode receber os dados: ela sai da lista "marcada à mão" e vira reserva
+    const bloq = db.bloq || [], ja = ocupados(Object.assign({}, db, { bloq: [] })), conflito = quer.filter((n) => ja.includes(n));
     if (conflito.length && !b.forcar) return json({ erro: 'A poltrona ' + conflito.join(', ') + ' já está ocupada.', conflito }, 409);
+    db.bloq = bloq.filter((n) => !quer.includes(n));
     dados.assentos = quer.sort((a, c) => a - c).join(', ');
     db.seq = (db.seq || 1000) + 1;
     const id = 'GT' + db.seq, status = b.status === 'novo' ? 'novo' : 'confirmado';
