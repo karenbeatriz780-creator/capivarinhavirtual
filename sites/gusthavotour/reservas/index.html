@@ -97,11 +97,11 @@ function nCalc(){var c=document.getElementById('nCid').value.split('|'),pol=docu
 document.getElementById('nTot').addEventListener('input',function(){nAutoT=false;nCalc()});
 document.getElementById('nPag').addEventListener('input',function(){nAutoP=false;nCalc()});
 function compLink(id,tel){return 'https://capivarinhalove.com.br/sites/gusthavotour/comprovante/?p='+id+'&t='+String(tel||'').replace(/\D/g,'').slice(-4)}
-function compMsg(id,d,link){return 'Olá, '+((d.nome||'').split(' ')[0])+'! ✅ Sua reserva na excursão Poço Azul + Encanto Azul (18/12) está registrada.\n\nProtocolo: '+id+'\nPoltrona(s): '+(d.assentos||'')+'\nTotal: '+(d.total||'')+(d.pago?'\nPago: '+d.pago:'')+(d.restante?'\nFalta pagar: '+d.restante:'')+'\n\n📄 Seu comprovante: '+link+'\n\nObrigado por viajar com a Gusthavo Tour! 🚐💙'}
+function compMsg(id,d,link){return 'Olá, '+((d.nome||'').split(' ')[0])+'! ✅ Sua reserva na excursão Complexo Poço Azul (18/12) está registrada.\n\nProtocolo: '+id+'\nPoltrona(s): '+(d.assentos||'')+'\nTotal: '+(d.total||'')+(d.pago?'\nPago: '+d.pago:'')+(d.restante?'\nFalta pagar: '+d.restante:'')+'\n\n📄 Seu comprovante: '+link+'\n\nObrigado por viajar com a Gusthavo Tour! 🚐💙'}
 document.getElementById('nCriar').addEventListener('click',function(){var b=this,o=document.getElementById('nOut');
  var c=document.getElementById('nCid').value.split('|'),pol=document.getElementById('nPol').value,n=num(document.getElementById('nPes').value)||pol.split(/[^0-9]+/).filter(Boolean).length;
  var tt=num(document.getElementById('nTot').value),pg=num(document.getElementById('nPag').value);
- var d={nome:document.getElementById('nNome').value.trim(),tel:document.getElementById('nTel').value.trim(),cidade:c[0],emb:c[0]+' · '+document.getElementById('nEmb').value,assentos:pol,pessoas:String(n||''),total:brl(tt),pago:pg?brl(pg):'',restante:tt-pg>0?brl(tt-pg):'',viagem:'Poço Azul + Encanto Azul · 18/12'};
+ var d={nome:document.getElementById('nNome').value.trim(),tel:document.getElementById('nTel').value.trim(),cidade:c[0],emb:c[0]+' · '+document.getElementById('nEmb').value,assentos:pol,pessoas:String(n||''),total:brl(tt),pago:pg?brl(pg):'',restante:tt-pg>0?brl(tt-pg):'',viagem:'Complexo Poço Azul · 18/12'};
  if(!d.nome||!d.tel||!pol){o.innerHTML='<p class="nver">Preencha nome, WhatsApp e poltronas.</p>';return}
  b.disabled=true;b.textContent='Criando…';
  function vai(forcar){return api({acao:'criar',dados:d,forcar:!!forcar}).then(function(j){
