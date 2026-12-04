@@ -1,0 +1,106 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex">
+<title>Onde está a van · Gusthavo Tour</title>
+<link rel="stylesheet" href="lf/leaflet.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#0B2A47;background:#EEF4F8;display:flex;flex-direction:column}
+.hd{background:linear-gradient(135deg,#0B3D6B,#082A47);color:#fff;padding:12px 16px calc(12px);display:flex;align-items:center;gap:12px;padding-top:max(12px,env(safe-area-inset-top))}
+.hd img{width:74px;flex:none}.hd b{display:block;font-size:17px}.hd small{color:#cfe0ee;font-size:13px}
+#mapa{flex:1;min-height:300px}
+.pn{background:#fff;padding:14px 16px calc(14px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px rgba(8,42,71,.15);z-index:500;position:relative}
+.st{display:flex;align-items:center;gap:10px;font-weight:700}
+.dot{width:12px;height:12px;border-radius:50%;background:#9aa7b3;flex:none}.dot.on{background:#16a34a;box-shadow:0 0 0 4px rgba(22,163,74,.2)}
+.st small{display:block;font-weight:500;color:#5b6b7c}
+.bt{display:block;width:100%;margin-top:12px;border:0;border-radius:14px;padding:14px;font:800 16px system-ui,sans-serif;cursor:pointer}
+.bt.p{background:#FF8A00;color:#fff}.bt.g{background:#EEF2F6;color:#0B2A47}.bt.z{background:#16a34a;color:#fff}.bt.r{background:#FDECEC;color:#b42318}
+.in{width:100%;margin-top:10px;padding:13px 14px;border-radius:12px;border:1.5px solid #DDE5EC;font:16px system-ui,sans-serif}
+.nt{margin-top:8px;font-size:12.5px;color:#5b6b7c}
+.van{font-size:30px;line-height:52px;text-align:center;width:52px;height:52px;border-radius:50%;background:#FF8A00;border:3px solid #fff;box-shadow:0 6px 16px rgba(0,0,0,.35)}
+.eu{width:18px;height:18px;border-radius:50%;background:#2563EB;border:3px solid #fff;box-shadow:0 0 0 6px rgba(37,99,235,.25)}
+.ps{width:16px;height:16px;border-radius:50%;background:#2563EB;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.leaflet-tooltip.nm{background:#0B2A47;color:#fff;border:0;font-weight:700;padding:3px 8px;border-radius:8px}
+.leaflet-tooltip.nm:before{display:none}
+.lst{margin-top:10px;max-height:120px;overflow:auto;font-size:13.5px}.lst div{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #EEF2F6}
+</style></head><body>
+<div class="hd"><img src="../logo.png" alt="Gusthavo Tour"><div><b id="tt">Onde está a van?</b><small id="sb">Acompanhe a van da Gusthavo Tour ao vivo</small></div></div>
+<div id="mapa"></div>
+<div class="pn" id="pn"></div>
+<script src="lf/leaflet.js"></script>
+<script>
+(function(){
+var API='/.netlify/functions/rastreio-gtour';
+var MOT=new URLSearchParams(location.search).has('motorista');
+var K=sessionStorage.getItem('gk')||'';
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}}
+function e(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function ha(ms){var s=Math.round(ms/1000);if(s<60)return 'agora';var m=Math.round(s/60);if(m<60)return 'há '+m+' min';return 'há '+Math.round(m/60)+' h'}
+var map=L.map('mapa',{zoomControl:true}).setView([-6.07,-49.9],10);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+var vanM=null,euM=null,PM={},centrou=false,VAN=null,PS=[];
+var iVan=L.divIcon({className:'',html:'<div class="van">🚐</div>',iconSize:[52,52],iconAnchor:[26,26]});
+var iEu=L.divIcon({className:'',html:'<div class="eu"></div>',iconSize:[18,18],iconAnchor:[9,9]});
+var iPs=L.divIcon({className:'',html:'<div class="ps"></div>',iconSize:[16,16],iconAnchor:[8,8]});
+var pn=document.getElementById('pn');
+
+// ---------- quem está na van (Gusthavo) ----------
+var tx=null,wl=null,ultEnvio=0;
+function envVan(p){var c=p.coords,n=Date.now();if(n-ultEnvio<8000)return;ultEnvio=n;
+ fetch(API,{method:'POST',headers:{'Content-Type':'application/json','x-admin-key':K},body:JSON.stringify({tipo:'van',lat:c.latitude,lng:c.longitude,acc:c.accuracy,vel:c.speed,dir:c.heading})}).then(function(r){if(r.status===401){K='';sessionStorage.removeItem('gk');parar();desenha();alert('Senha incorreta.')}}).catch(function(){});
+ VAN={lat:c.latitude,lng:c.longitude,em:n};mostraVan()}
+function iniciar(){if(!navigator.geolocation){alert('Este celular não liberou a localização.');return}
+ tx=navigator.geolocation.watchPosition(envVan,function(er){alert('Não consegui a localização: '+er.message+'. Libere a localização para o navegador nas configurações.')},{enableHighAccuracy:true,maximumAge:5000,timeout:20000});
+ if(navigator.wakeLock)navigator.wakeLock.request('screen').then(function(w){wl=w}).catch(function(){});
+ ls('gt_tx','1');desenha()}
+function parar(){if(tx!=null)navigator.geolocation.clearWatch(tx);tx=null;if(wl){wl.release().catch(function(){});wl=null}ls('gt_tx',null);desenha()}
+
+// ---------- passageiro ----------
+var meuId=ls('gt_pid');if(!meuId){meuId=(Date.now().toString(36)+Math.random().toString(36).slice(2,10));ls('gt_pid',meuId)}
+var px=null,pUlt=0;
+function envEu(p){var c=p.coords,n=Date.now();var pos=[c.latitude,c.longitude];
+ if(!euM)euM=L.marker(pos,{icon:iEu}).addTo(map).bindTooltip('Você',{permanent:true,direction:'top',className:'nm',offset:[0,-10]});else euM.setLatLng(pos);
+ if(n-pUlt<15000)return;pUlt=n;
+ fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tipo:'pass',id:meuId,nome:ls('gt_nome')||'Passageiro',lat:c.latitude,lng:c.longitude,acc:c.accuracy})}).catch(function(){})}
+function compartilhar(){var nm=(document.getElementById('nm')||{}).value;nm=String(nm||'').trim();if(!nm){alert('Escreva o seu nome primeiro.');return}ls('gt_nome',nm);
+ if(!navigator.geolocation){alert('Este celular não liberou a localização.');return}
+ px=navigator.geolocation.watchPosition(envEu,function(er){alert('Não consegui a sua localização: '+er.message+'. Toque em "Permitir" quando o celular perguntar.')},{enableHighAccuracy:true,maximumAge:10000,timeout:20000});
+ ls('gt_px','1');desenha()}
+function pararEu(){if(px!=null)navigator.geolocation.clearWatch(px);px=null;ls('gt_px',null);if(euM){map.removeLayer(euM);euM=null}
+ fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tipo:'sair',id:meuId})}).catch(function(){});desenha()}
+
+// ---------- mapa ----------
+function mostraVan(){if(!VAN){if(vanM){map.removeLayer(vanM);vanM=null}return}
+ var pos=[VAN.lat,VAN.lng];if(!vanM)vanM=L.marker(pos,{icon:iVan,zIndexOffset:1000}).addTo(map);else vanM.setLatLng(pos);
+ vanM.bindTooltip('Van Gusthavo Tour · '+ha(Date.now()-VAN.em),{direction:'top',className:'nm',offset:[0,-26]});
+ if(!centrou){map.setView(pos,14);centrou=true}}
+function mostraPs(){var vivos={};PS.forEach(function(p){vivos[p.id]=1;var pos=[p.lat,p.lng];
+  if(!PM[p.id])PM[p.id]=L.marker(pos,{icon:iPs}).addTo(map).bindTooltip(e(p.nome),{permanent:true,direction:'top',className:'nm',offset:[0,-8]});else PM[p.id].setLatLng(pos)});
+ Object.keys(PM).forEach(function(id){if(!vivos[id]){map.removeLayer(PM[id]);delete PM[id]}})}
+function atualizar(){fetch(API+(MOT&&K?'?admin=1':''),{headers:MOT&&K?{'x-admin-key':K}:{},cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
+  if(!(MOT&&tx!=null))VAN=j.van;PS=j.passageiros||[];mostraVan();if(MOT)mostraPs();desenha()}).catch(function(){})}
+
+function desenha(){
+ if(MOT){
+  document.getElementById('tt').textContent='Painel da van';document.getElementById('sb').textContent='Só você vê esta tela';
+  if(!K){pn.innerHTML='<div class="st">🔒 Entre com a senha do painel</div><input class="in" id="ky" type="password" placeholder="Senha"><button class="bt p" id="ent">Entrar</button>';
+   document.getElementById('ent').onclick=function(){K=document.getElementById('ky').value.trim();sessionStorage.setItem('gk',K);atualizar();desenha()};return}
+  pn.innerHTML='<div class="st"><span class="dot'+(tx!=null?' on':'')+'"></span><div>'+(tx!=null?'Transmitindo a localização da van':'Van parada (não está transmitindo)')+'<small>'+(tx!=null?'Deixe esta tela aberta e o celular na tomada.':'Toque em começar quando sair.')+'</small></div></div>'+
+   (tx!=null?'<button class="bt r" id="pa">Parar de transmitir</button>':'<button class="bt z" id="ini">🚐 Começar a transmitir a van</button>')+
+   '<div class="lst">'+(PS.length?PS.map(function(p){return '<div><b>'+e(p.nome)+'</b><span>'+ha(Date.now()-p.em)+'</span></div>'}).join(''):'<div><span>Nenhum passageiro compartilhando agora</span></div>')+'</div>'+
+   (PS.length?'<button class="bt g" id="lp">Apagar localizações dos passageiros</button>':'');
+  var b1=document.getElementById('ini');if(b1)b1.onclick=iniciar;var b2=document.getElementById('pa');if(b2)b2.onclick=parar;
+  var b3=document.getElementById('lp');if(b3)b3.onclick=function(){if(!confirm('Apagar todas as localizações dos passageiros?'))return;fetch(API,{method:'POST',headers:{'Content-Type':'application/json','x-admin-key':K},body:JSON.stringify({acao:'limpar'})}).then(atualizar)};
+  return}
+ var st=VAN?('<span class="dot on"></span><div>A van está a caminho<small>Última posição '+ha(Date.now()-VAN.em)+'</small></div>'):'<span class="dot"></span><div>A van ainda não saiu<small>O mapa começa a mostrar quando a van sair.</small></div>';
+ pn.innerHTML='<div class="st">'+st+'</div>'+
+  (px!=null?'<button class="bt r" id="pe">Parar de compartilhar minha localização</button><p class="nt">✅ O Gusthavo está vendo você no mapa. Deixe esta tela aberta até embarcar.</p>':
+   '<input class="in" id="nm" placeholder="Seu nome" value="'+e(ls('gt_nome')||'')+'"><button class="bt p" id="cp">📍 Mostrar minha localização para a van</button><p class="nt">Só o Gusthavo vê a sua localização. Ela some do mapa quando você parar ou depois de 3 horas.</p>');
+ var c=document.getElementById('cp');if(c)c.onclick=compartilhar;var p=document.getElementById('pe');if(p)p.onclick=pararEu}
+
+desenha();atualizar();setInterval(atualizar,10000);
+if(MOT&&K&&ls('gt_tx'))desenha();
+if(!MOT&&ls('gt_px')&&ls('gt_nome'))compartilhar();
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){atualizar();if(tx!=null&&navigator.wakeLock&&!wl)navigator.wakeLock.request('screen').then(function(w){wl=w}).catch(function(){})}});
+})();
+</script></body></html>
