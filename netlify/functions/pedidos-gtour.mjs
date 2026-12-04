@@ -9,7 +9,7 @@
 import { getStore } from '@netlify/blobs';
 const json = (o, s) => new Response(JSON.stringify(o), { status: s || 200, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
 const TIPOS = ['res'];
-const TOTAL = 15;
+const TOTAL = 20;
 const FIXOS = [1, 2]; // poltronas da organização (ao lado do motorista)
 const limpa = (v, n) => String(v == null ? '' : v).replace(/[<>]/g, '').trim().slice(0, n || 200);
 const nums = (s) => String(s || '').split(/[^0-9]+/).map(Number).filter((n) => n >= 1 && n <= TOTAL);
