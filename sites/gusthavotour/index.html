@@ -327,6 +327,7 @@ button.tr{cursor:pointer}
 .seat{position:relative}.seat .nm{position:absolute;left:2px;right:2px;bottom:5px;font-size:9.5px;font-weight:800;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#6b7a80}
 .seat.oc.hn{padding-bottom:10px}
 .seat.hn{padding-bottom:12px;line-height:1}.seat.hn::after{display:none}.seat.hn .nm{bottom:6px;font-size:10.5px;color:#55656c}
+#passo2,#passo3{scroll-margin-top:110px}
 </style></head>
 <body>
 <header class="hd" id="hd"><div class="wrap hdw"><a href="#topo" class="lg"><img src="logo.png" alt="Gusthavo Tour" width="480" height="325"></a>
@@ -432,9 +433,9 @@ button.tr{cursor:pointer}
 <div class="tr soon"><span class="trimg"></span><span class="trb"><span class="trk">Em breve</span><b>Serra das Andorinhas</b><small>São Geraldo do Araguaia · PA</small></span></div>
 <div class="tr soon"><span class="trimg"></span><span class="trb"><span class="trk">Em breve</span><b>Novos roteiros</b><small>Mais passeios pelo Pará e região</small></span></div>
 </div>
-<p class="st"><i>2</i>Cidade de embarque</p>
+<p class="st" id="passo2"><i>2</i>Cidade de embarque</p>
 <label class="embl"><select name="emb"><option data-v="295">Parauapebas · Sexta, 19h45 · Em frente ao Partage Shopping</option><option data-v="295">Curionópolis · Sexta, 20h30 · Na rodovia, ponto combinado no grupo</option><option data-v="295">Eldorado dos Carajás · Sexta, 21h15 · Na rodovia, ponto combinado no grupo</option><option data-v="275">Marabá · Sexta, 22h30 · 3 pontos no caminho, combinados no grupo</option></select></label>
-<p class="st"><i>3</i>Escolha a van e a sua poltrona <small id="ssel">toque nas poltronas livres</small></p>
+<p class="st" id="passo3"><i>3</i>Escolha a van e a sua poltrona <small id="ssel">toque nas poltronas livres</small></p>
 <div class="vch" id="vch"><button type="button" class="vc" data-van="1"><b>Van 1 · 15 lugares</b><small id="vl1">…</small></button><button type="button" class="vc on" data-van="2"><b>Van 2 · 20 lugares</b><small id="vl2">…</small></button></div>
 <div class="smap">
 <div class="bus" id="bus" aria-label="Mapa de poltronas da van"></div>
@@ -785,7 +786,9 @@ function vans(){fetch('/.netlify/functions/pedidos-gtour?vans=1',{cache:'no-stor
 $$('.vc').forEach(function(b){b.onclick=function(){if(VAN===b.dataset.van)return;VAN=b.dataset.van;SEL=[];OC=[1,2];NM={};$$('.vc').forEach(function(x){x.classList.toggle('on',x===b)});draw();upd();carrega()}});
 function carrega(){vans();fetch('/.netlify/functions/pedidos-gtour?assentos=1&van='+VAN,{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.ocupados){OC=j.ocupados;NM=j.nomes||{};SEL=SEL.filter(function(n){return OC.indexOf(n)<0});draw();upd()}}).catch(function(){})}
 $$('.pg').forEach(function(b){b.onclick=function(){PG=b.dataset.pg;$$('.pg').forEach(function(x){x.classList.toggle('on',x===b)});upd()}});
-$('[name=emb]').addEventListener('change',upd);draw();upd();carrega();
+$('[name=emb]').addEventListener('change',function(){upd();ir('#passo3')});draw();upd();carrega();
+function ir(q){var el=$(q);if(el)setTimeout(function(){el.scrollIntoView({behavior:'smooth',block:'start'})},120)}
+$$('.tr:not(.soon)').forEach(function(b){b.addEventListener('click',function(){ir('#passo2')})});
 var M='pix';$$('#fr button[data-m]').forEach(function(b){b.addEventListener('click',function(){M=b.dataset.m})});
 $('#fr').addEventListener('submit',function(e){e.preventDefault();var f=e.target,d={};[].forEach.call(f.querySelectorAll('input,select'),function(i){d[i.name]=i.value.trim()});
  var fal=[];if(!SEL.length)fal.push('sua poltrona');if(!d.nome)fal.push('nome');if(!d.tel)fal.push('WhatsApp');if(fal.length){$('#msg').textContent='Falta: '+fal.join(', ')+'.';$('#msg').className='msg e';toast('Falta: '+fal.join(', '));if(!SEL.length)$('#bus').scrollIntoView({behavior:'smooth',block:'center'});return}
