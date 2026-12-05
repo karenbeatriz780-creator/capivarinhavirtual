@@ -36,7 +36,11 @@ export default async (req) => {
   if (req.method === 'GET') {
     const van = vanDe(u.searchParams.get('van'));
     if (u.searchParams.get('vans')) return json({ ok: true, vans: Object.keys(VANS).map((k) => ({ van: k, nome: VANS[k].nome, total: VANS[k].total, livres: VANS[k].total - ocupados(db, k).length })) });
-    if (u.searchParams.get('assentos')) return json({ ok: true, van, total: VANS[van].total, ocupados: ocupados(db, van) });
+    if (u.searchParams.get('assentos')) { // + primeiro nome de quem já tem a poltrona confirmada (o Gusthavo pediu para aparecer no mapa)
+      const nomes = {}; VANS[van].fixos.concat(bloqDe(db, van)).forEach((n) => { nomes[n] = 'Organização'; });
+      db.lista.forEach((p) => { if (OK.includes(p.status) && daVan(p, van)) { const nm = String((p.dados && p.dados.nome) || '').trim().split(/\s+/)[0] || 'Reservada'; nums(p.dados && p.dados.assentos, van).forEach((n) => { nomes[n] = nm.slice(0, 12); }); } });
+      return json({ ok: true, van, total: VANS[van].total, ocupados: ocupados(db, van), nomes });
+    }
     if (u.searchParams.get('protocolo')) {
       const pr = limpa(u.searchParams.get('protocolo'), 20).toUpperCase().replace(/\s/g, '');
       const fim = String(u.searchParams.get('tel') || '').replace(/\D/g, '').slice(-4);

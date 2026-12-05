@@ -324,6 +324,9 @@ button.tr{cursor:pointer}
 .g4 .drv{display:grid;place-items:center;height:52px;border-radius:14px;background:#E6E9EA;color:#6b7a80}
 .g4 .sp{grid-column:1/-1;border-top:2px dashed #CFE7E8;height:0;margin:2px 0}
 .g4 .dr{grid-row:span 2;border:2px dashed #FF8A00;border-radius:14px;display:grid;place-items:center;writing-mode:vertical-rl;font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#E25A00}
+.seat{position:relative}.seat .nm{position:absolute;left:2px;right:2px;bottom:5px;font-size:9.5px;font-weight:800;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#6b7a80}
+.seat.oc.hn{padding-bottom:10px}
+.seat.hn{padding-bottom:12px;line-height:1}.seat.hn::after{display:none}.seat.hn .nm{bottom:6px;font-size:10.5px;color:#55656c}
 </style></head>
 <body>
 <header class="hd" id="hd"><div class="wrap hdw"><a href="#topo" class="lg"><img src="logo.png" alt="Gusthavo Tour" width="480" height="325"></a>
@@ -766,12 +769,12 @@ function campo(i,v){return i+String(v.length).padStart(2,'0')+v}
 function crc(s){var c=0xFFFF;for(var i=0;i<s.length;i++){c^=s.charCodeAt(i)<<8;for(var j=0;j<8;j++)c=(c&0x8000)?((c<<1)^0x1021)&0xFFFF:(c<<1)&0xFFFF}return c.toString(16).toUpperCase().padStart(4,'0')}
 function pix(v,ref){var s=campo('00','01')+campo('26',campo('00','br.gov.bcb.pix')+campo('01',KEY))+campo('52','0000')+campo('53','986')+campo('54',v.toFixed(2))+campo('58','BR')+campo('59','GUSTHAVO DOS SANTOS DE JE')+campo('60','PARAUAPEBAS')+campo('62',campo('05',ref.replace(/[^A-Z0-9]/gi,'').slice(0,25)||'GTOUR'))+'6304';return s+crc(s)}
 function base(){var o=$('[name=emb]').selectedOptions[0];return +o.dataset.v}
-var OC=[1,2],SEL=[],VAN='2',TOT={'1':15,'2':20},R1=[[0,1,2],[3,4,5,null],[6,7,8,null],[9,10,11,null],[12,13,14,15]],R2=[0,'x',1,2,'-',3,4,5,'D',6,7,'x',8,9,'x',10,11,12,'x',13,14,15,'x',16,17,18,19,20];
-function sb(n){var c=OC.indexOf(n)>=0?'oc':(SEL.indexOf(n)>=0?'se':'lv');return '<button type="button" class="seat '+c+'" data-n="'+n+'"'+(c==='oc'?' disabled':'')+' aria-label="Poltrona '+n+'">'+n+'</button>'}
+var OC=[1,2],NM={},SEL=[],VAN='2',TOT={'1':15,'2':20},R1=[[0,1,2],[3,4,5,null],[6,7,8,null],[9,10,11,null],[12,13,14,15]],R2=[0,'x',1,2,'-',3,4,5,'D',6,7,'x',8,9,'x',10,11,12,'x',13,14,15,'x',16,17,18,19,20];
+function sb(n){var c=OC.indexOf(n)>=0?'oc':(SEL.indexOf(n)>=0?'se':'lv');return '<button type="button" class="seat '+c+(c==='oc'&&NM[n]?' hn':'')+'" data-n="'+n+'"'+(c==='oc'?' disabled':'')+' aria-label="Poltrona '+n+'">'+n+(c==='oc'&&NM[n]?'<small class="nm">'+(NM[n]==='Organização'?'Org.':String(NM[n]).replace(/[<>&"]/g,''))+'</small>':'')+'</button>'}
 function draw(){var dv='<span class="drv" title="Motorista">'+'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2"/><path d="M12 3v7M4 15l6-2M20 15l-6-2"/></svg></span>';
  if(VAN==='2'){var g='<div class="g4">'+R2.map(function(t){if(t===0)return dv;if(t==='x')return '<span></span>';if(t==='-')return '<span class="sp"></span>';if(t==='D')return '<span class="dr">Porta</span>';return sb(t)}).join('')+'</div>';$('#bus').innerHTML=g;$('#bus').classList.add('b2');bind();return}
  $('#bus').classList.remove('b2');var h='<div class="bfr"><span class="drv" title="Motorista">'+'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2"/><path d="M12 3v7M4 15l6-2M20 15l-6-2"/></svg></span>';
- ROWS.forEach(function(r,ri){if(ri>0)h+='<div class="brw'+(r.length===4&&r[3]!==null?' last':'')+'">';r.forEach(function(n){if(n===0)return;if(n===null){h+='<span class="ais"></span>';return}h+=sb(n)});h+='</div>'});
+ R1.forEach(function(r,ri){if(ri>0)h+='<div class="brw'+(r.length===4&&r[3]!==null?' last':'')+'">';r.forEach(function(n){if(n===0)return;if(n===null){h+='<span class="ais"></span>';return}h+=sb(n)});h+='</div>'});
  $('#bus').innerHTML=h+'<span class="bdoor">Porta</span>';
  bind()}
 function bind(){$$('.seat.lv,.seat.se').forEach(function(b){b.onclick=function(){var n=+b.dataset.n,i=SEL.indexOf(n);if(i>=0)SEL.splice(i,1);else SEL.push(n);SEL.sort(function(a,b){return a-b});draw();upd()}})}
@@ -779,8 +782,8 @@ var PG='50';function total(){var n=SEL.length,t=n*base();if(n>=4)t-=60;else if(n
 function upd(){var t=total();$('#qtd').textContent=SEL.length?SEL.length+' · nº '+SEL.join(', '):'—';$('#tot').textContent=brl(t);$('#sin').textContent=brl(PG==='total'?t:t/2);$('#sinl').textContent=PG==='total'?'Pix (valor total)':'Pix para reservar (50%)';$('#ssel').textContent=SEL.length?'Escolhidas: '+SEL.join(', '):'toque nas poltronas livres';
  var T=TOT[VAN],liv=T-OC.length;$('#vagasTxt').textContent=liv>0?'Só '+liv+' poltronas livres':'Esgotado';$('#vagasBar').style.width=Math.round(100*(T-liv)/T)+'%'}
 function vans(){fetch('/.netlify/functions/pedidos-gtour?vans=1',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){(j.vans||[]).forEach(function(v){var el=$('#vl'+v.van);if(el)el.textContent=v.livres>0?v.livres+' poltronas livres':'Esgotada';var b=$('.vc[data-van="'+v.van+'"]');if(b)b.classList.toggle('esg',v.livres<=0)})}).catch(function(){})}
-$$('.vc').forEach(function(b){b.onclick=function(){if(VAN===b.dataset.van)return;VAN=b.dataset.van;SEL=[];OC=[1,2];$$('.vc').forEach(function(x){x.classList.toggle('on',x===b)});draw();upd();carrega()}});
-function carrega(){vans();fetch('/.netlify/functions/pedidos-gtour?assentos=1&van='+VAN,{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.ocupados){OC=j.ocupados;SEL=SEL.filter(function(n){return OC.indexOf(n)<0});draw();upd()}}).catch(function(){})}
+$$('.vc').forEach(function(b){b.onclick=function(){if(VAN===b.dataset.van)return;VAN=b.dataset.van;SEL=[];OC=[1,2];NM={};$$('.vc').forEach(function(x){x.classList.toggle('on',x===b)});draw();upd();carrega()}});
+function carrega(){vans();fetch('/.netlify/functions/pedidos-gtour?assentos=1&van='+VAN,{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.ocupados){OC=j.ocupados;NM=j.nomes||{};SEL=SEL.filter(function(n){return OC.indexOf(n)<0});draw();upd()}}).catch(function(){})}
 $$('.pg').forEach(function(b){b.onclick=function(){PG=b.dataset.pg;$$('.pg').forEach(function(x){x.classList.toggle('on',x===b)});upd()}});
 $('[name=emb]').addEventListener('change',upd);draw();upd();carrega();
 var M='pix';$$('#fr button[data-m]').forEach(function(b){b.addEventListener('click',function(){M=b.dataset.m})});
