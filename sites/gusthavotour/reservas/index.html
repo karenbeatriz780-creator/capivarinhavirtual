@@ -27,6 +27,8 @@ input,select{width:100%;padding:12px 14px;border-radius:10px;border:1.5px solid 
 .pxr .po{font-weight:900;background:#16A34A;color:#fff;border-radius:8px;padding:3px 7px;font-size:12.5px;white-space:nowrap}.pxr .po.nv{background:#F26A0B}
 .pxr small{color:#61646B;display:block}.pxr a{color:#15803d;font-weight:800;text-decoration:none;font-size:13px}
 .pxt{margin-top:10px;font-size:13.5px;color:#61646B}
+.vt{display:flex;gap:6px;margin-bottom:10px}.vt button{flex:1;padding:10px;border-radius:12px;font-size:13.5px;font-weight:800;background:#F1F1F3;color:#1E1F24;border:0}.vt button.on{background:#F26A0B;color:#fff}
+.st.dr{border:2px dashed #F26A0B;background:#FFF6EE;color:#E25A00;font-size:11px;cursor:default}
 .mp{background:#fff;border:1px solid #e5e5e7;border-radius:16px;padding:16px;margin-bottom:16px}.mp h3{margin:0 0 4px;font-size:17px}.mp p{margin:0 0 12px;color:#61646B;font-size:13px}
 .bus{display:grid;gap:8px;max-width:330px}.rw{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .st{aspect-ratio:1;border-radius:12px;border:2px solid #E3E4E7;background:#fff;display:grid;place-items:center;font-weight:800;font-size:16px;position:relative;padding:0;color:#1E1F24;cursor:pointer}
@@ -36,7 +38,7 @@ input,select{width:100%;padding:12px 14px;border-radius:10px;border:1.5px solid 
 .lgd{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px;font-size:12.5px;color:#61646B}.lgd i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:5px;vertical-align:-1px;border:2px solid #E3E4E7}
 </style></head><body>
 <header><img src="../logo.png" alt="Gusthavo Tour" style="height:40px"><b>Reservas do site</b><span id="tt"></span></header>
-<div id="mpw" style="max-width:1000px;margin:0 auto;padding:20px 20px 0"></div><div id="pxw" style="max-width:1000px;margin:0 auto;padding:16px 20px 0"></div><div id="nvw" hidden style="max-width:1000px;margin:0 auto;padding:0 20px"><div class="nv"><h3>📝 Nova reserva (feita por você)</h3><p>Para quem reservou pelo WhatsApp. Gera o protocolo, ocupa as poltronas e cria o comprovante para mandar para a pessoa.</p>
+<div id="mpw" style="max-width:1000px;margin:0 auto;padding:20px 20px 0"></div><div id="pxw" style="max-width:1000px;margin:0 auto;padding:16px 20px 0"></div><div id="nvw" hidden style="max-width:1000px;margin:0 auto;padding:0 20px"><div class="nv"><h3>📝 Nova reserva (feita por você) · <span id="nvVan">Van 2</span></h3><p>Para quem reservou pelo WhatsApp. Gera o protocolo, ocupa as poltronas e cria o comprovante para mandar para a pessoa.</p>
 <div class="nvg"><label>Nome<input id="nNome" placeholder="Nome completo"></label><label>WhatsApp<input id="nTel" inputmode="tel" placeholder="(94) 9 0000-0000"></label>
 <label>Cidade<select id="nCid"><option value="Parauapebas|295">Parauapebas · R$ 295</option><option value="Curionópolis|295">Curionópolis · R$ 295</option><option value="Eldorado do Carajás|295">Eldorado · R$ 295</option><option value="Marabá|275">Marabá · R$ 275</option></select></label>
 <label>Ponto de embarque<select id="nEmb"></select></label>
@@ -48,7 +50,7 @@ input,select{width:100%;padding:12px 14px;border-radius:10px;border:1.5px solid 
 <script>
 (function(){
 var K=sessionStorage.getItem('gk')||'',L=[],F='todos',MP=null;
-var ROWS=[[0,1,2],[3,4,5,null],[6,7,8,null],[9,10,11,null],[12,13,14,null],[15,16,17,null],[18,19,20,null]];
+var PV='2',RV={'1':[[0,1,2],[3,4,5,null],[6,7,8,null],[9,10,11,null],[12,13,14,15]],'2':[[0,null,1,2],[3,4,5,'D'],[6,7,null,'d'],[8,9,null,10],[11,12,null,13],[14,15,null,16],[17,18,19,20]]};
 var N={res:'Reserva de excursão'};
 var C={assentos:'Poltronas',pacote:'Pacote',total:'Total',sinal:'Sinal 50%',emb:'Embarque',acomp:'Acompanhantes',viagem:'Viagem',modalidade:'Modalidade',locacao:'Tipo de locação',meses:'Meses',ida:'Ida',volta:'Volta',pax:'Passageiros',oca:'Ocasião',obs:'Observações',ori:'Origem',des:'Destino',peso:'Peso (kg)',tipo:'Tipo de carga',val:'Valor da mercadoria',dt:'Data',per:'Período',nome:'Nome',tel:'WhatsApp',emp:'Empresa',end:'Endereço',vol:'Peso/volumes',nf:'Nota fiscal',doc:'CPF/CNPJ',cnpj:'CNPJ',freq:'Embarques/mês'};
 function e(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
@@ -78,12 +80,12 @@ function pxHtml(){var at=L.filter(function(p){return p.status!=='cancelado'});
   '<div class="pxf">'+['todas'].concat(CIDS).map(function(c){var n=c==='todas'?tot:(por[c]||0);return '<button data-pxf="'+c+'" class="'+(PXF===c?'on':'')+'">'+(c==='todas'?'Todos':c.replace(' do Carajás',''))+' ('+n+')</button>'}).join('')+'</div>'+
   grupos.map(function(c){var l=at.filter(function(p){return cidDe(p.dados)===c});if(!l.length&&(c==='Sem cidade'||PXF==='todas'))return '';
    return '<div class="pxg"><h4><span>📍 '+e(c)+'</span><span>'+(por[c]||0)+' pessoa(s)</span></h4>'+(l.length?l.map(function(p){var d=p.dados||{},t=String(d.tel||'').replace(/\D/g,'');if(t&&t.length<=11)t='55'+t;var pt=pontoDe(d);
-    return '<div class="pxr"><span class="po'+(p.status==='novo'?' nv':'')+'">'+e(d.assentos||'—')+'</span><div><b>'+e(d.nome||'Sem nome')+'</b> · '+nPes(p)+' pessoa(s)<small>'+e(p.id)+(pt?' · '+e(pt):'')+(d.restante?' · falta '+e(d.restante):'')+'</small></div>'+(t?'<a target="_blank" rel="noopener" href="https://wa.me/'+t+'">WhatsApp</a>':'<span></span>')+'</div>'}).join(''):'<div class="pxt">Ninguém ainda.</div>')+'</div>'}).join('')+
+    return '<div class="pxr"><span class="po'+(p.status==='novo'?' nv':'')+'">V'+(d.van||'1')+' · '+e(d.assentos||'—')+'</span><div><b>'+e(d.nome||'Sem nome')+'</b> · '+nPes(p)+' pessoa(s)<small>'+e(p.id)+(pt?' · '+e(pt):'')+(d.restante?' · falta '+e(d.restante):'')+'</small></div>'+(t?'<a target="_blank" rel="noopener" href="https://wa.me/'+t+'">WhatsApp</a>':'<span></span>')+'</div>'}).join(''):'<div class="pxt">Ninguém ainda.</div>')+'</div>'}).join('')+
   '<div class="pxt"><b>Total na van: '+tot+' pessoa(s)</b>'+(semNome?' + '+semNome+' poltrona(s) marcada(s) sem nome':'')+'</div></div>'}
-function mapa(){fetch('/.netlify/functions/pedidos-gtour?admin=1&mapa=1',{headers:{'x-admin-key':K},cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.ok){MP=j;draw()}}).catch(function(){})}
+function mapa(){fetch('/.netlify/functions/pedidos-gtour?admin=1&mapa=1&van='+PV,{headers:{'x-admin-key':K},cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.ok){MP=j;draw()}}).catch(function(){})}
 function mapaHtml(){if(!MP)return '<div class="mp"><h3>🚐 Poltronas</h3><p>Carregando…</p></div>';
  var b=MP.bloq||[];
- return '<div class="mp"><h3>🚐 Poltronas da van</h3><p>Toque numa poltrona para ver as opções: <b>adicionar à nova reserva</b> (dá para juntar várias, ex.: casal), <b>preencher os dados</b> de uma poltrona sem nome ou <b>liberar</b>. No site, o cliente vê como ocupada o que estiver em preto, verde ou cinza.</p><div class="bus">'+ROWS.map(function(r){return '<div class="rw">'+r.map(function(n){if(n===null)return '<span></span>';if(n===0)return '<span class="st mot">Motorista</span>';
+ return '<div class="mp"><div class="vt"><button data-pv="1" class="'+(PV==='1'?'on':'')+'">Van 1 · 15 lugares</button><button data-pv="2" class="'+(PV==='2'?'on':'')+'">Van 2 · 20 lugares</button></div><h3>🚐 Poltronas da Van '+PV+'</h3><p>Toque numa poltrona para ver as opções: <b>adicionar à nova reserva</b> (dá para juntar várias, ex.: casal), <b>preencher os dados</b> de uma poltrona sem nome ou <b>liberar</b>. No site, o cliente vê como ocupada o que estiver em preto, verde ou cinza.</p><div class="bus">'+RV[PV].map(function(r){return '<div class="rw">'+r.map(function(n){if(n===null)return '<span></span>';if(n==='D')return '<span class="st dr">Porta</span>';if(n==='d')return '<span class="st dr"></span>';if(n===0)return '<span class="st mot">Motorista</span>';
   if((MP.fixos||[]).indexOf(n)>=0)return '<span class="st fx">'+n+'<small>organização</small></span>';
   if(MP.conf&&MP.conf[n])return '<button class="st cf'+(SS===n?' on':'')+'" data-st="'+n+'">'+n+'<small>'+e(nomeDe(MP.conf[n])||MP.conf[n])+'</small></button>';
   if(b.indexOf(n)>=0)return '<button class="st mb'+(SS===n?' on':'')+(nSel().indexOf(n)>=0?' sl':'')+'" data-st="'+n+'">'+n+'<small>sem nome</small></button>';
@@ -93,18 +95,19 @@ function mapaHtml(){if(!MP)return '<div class="mp"><h3>🚐 Poltronas</h3><p>Car
 function load(){mapa();api().then(function(l){L=l;draw()}).catch(function(j){sessionStorage.removeItem('gk');K='';document.getElementById('m').innerHTML='';location.reload()})}
 function draw(){var m=document.getElementById('m');document.getElementById('nvw').hidden=false;var l=L.filter(function(p){return F==='todos'||p.status===F});
  document.getElementById('tt').textContent=L.filter(function(p){return p.status==='novo'}).length+' novos';
- document.getElementById('mpw').innerHTML=mapaHtml();document.getElementById('pxw').innerHTML=pxHtml();m.innerHTML='<div class="flt">'+['todos','novo','confirmado','concluido','cancelado'].map(function(s){return '<button data-f="'+s+'" class="'+(s===F?'on':'')+'">'+s[0].toUpperCase()+s.slice(1)+'</button>'}).join('')+'</div>'+
+ document.getElementById('mpw').innerHTML=mapaHtml();document.getElementById('nvVan').textContent='Van '+PV;document.getElementById('pxw').innerHTML=pxHtml();m.innerHTML='<div class="flt">'+['todos','novo','confirmado','concluido','cancelado'].map(function(s){return '<button data-f="'+s+'" class="'+(s===F?'on':'')+'">'+s[0].toUpperCase()+s.slice(1)+'</button>'}).join('')+'</div>'+
  (l.length?l.map(function(p){var t=(p.dados.tel||'').replace(/\D/g,'');if(t&&t.length<=11)t='55'+t;
   return '<div class="c"><div class="top"><span class="pr">'+e(p.id)+'</span><span class="tg">'+e(N[p.tipo]||p.tipo)+'</span><span class="dt">'+new Date(p.em).toLocaleString('pt-BR')+'</span></div>'+
   (p.veiculo?'<div class="v">🚐 '+e(p.veiculo)+'</div>':'')+'<dl>'+Object.keys(p.dados).filter(function(k){return p.dados[k]}).map(function(k){return '<dt>'+e(C[k]||k)+'</dt><dd>'+e(p.dados[k])+'</dd>'}).join('')+'</dl>'+
   '<div class="act">'+(p.dados.tel?'<a class="cpv" target="_blank" rel="noopener" href="'+compLink(p.id,p.dados.tel)+'" style="background:#fff;color:#1E1F24;border:1.5px solid #E3E4E7">📄 Comprovante</a>':'')+'<select data-id="'+e(p.id)+'">'+['novo','confirmado','concluido','cancelado'].map(function(s){return '<option'+(s===p.status?' selected':'')+'>'+s+'</option>'}).join('')+'</select>'+(t?'<a target="_blank" rel="noopener" href="https://wa.me/'+t+'?text='+encodeURIComponent(p.status==='confirmado'?('Olá, '+((p.dados.nome||'').split(' ')[0])+'! ✅ Recebemos o seu Pix e a sua reserva '+p.id+' está CONFIRMADA.\nViagem: '+(p.dados.viagem||'')+'\nPoltrona(s): '+(p.dados.assentos||'')+'\nEmbarque: '+(p.dados.emb||'')+'\nVocê pode acompanhar em: https://capivarinhalove.com.br/sites/gusthavotour/#acompanhar\nObrigado por viajar com a Gusthavo Tour! 🌊'):('Olá! Aqui é da Gusthavo Tour, sobre a sua reserva '+p.id+'.'))+'">'+(p.status==='confirmado'?'Enviar confirmação no WhatsApp':'Chamar no WhatsApp')+'</a>':'')+'</div></div>'}).join(''):'<p class="vz">Nenhum pedido aqui.</p>')}
 document.addEventListener('click',function(ev){var b=ev.target.closest('.flt button');if(b){F=b.dataset.f;draw()}
  var pf=ev.target.closest('[data-pxf]');if(pf){PXF=pf.dataset.pxf;draw();return}
+ var pv=ev.target.closest('[data-pv]');if(pv){if(PV!==pv.dataset.pv){PV=pv.dataset.pv;SS=0;MP=null;document.getElementById('nPol').value='';nCalc();draw();mapa()}return}
  var st=ev.target.closest('[data-st]');if(st&&MP){SS=+st.dataset.st;draw();return}
  var sa=ev.target.closest('[data-sa]');if(sa&&MP&&SS){var a=sa.dataset.sa,n=SS,bl=(MP.bloq||[]).slice();
   if(a==='x'){SS=0;draw();return}
   if(a==='add'||a==='tirar'){var sel=nSel().filter(function(x){return x!==n});if(a==='add')sel.push(n);sel.sort(function(x,y){return x-y});document.getElementById('nPol').value=sel.join(', ');nCalc();SS=0;draw();if(a==='add'){document.getElementById('nvw').scrollIntoView({behavior:'smooth',block:'start'});if(!document.getElementById('nNome').value)setTimeout(function(){document.getElementById('nNome').focus()},400)}return}
-  if(a==='bloq'||a==='liberar'){var k=bl.indexOf(n);if(a==='liberar'&&k>=0)bl.splice(k,1);if(a==='bloq'&&k<0)bl.push(n);MP.bloq=bl;SS=0;draw();api({acao:'assentos',bloq:bl}).then(function(j2){MP.bloq=j2.bloq;draw()}).catch(function(){alert('Não salvou. Tente de novo.');mapa()});return}}
+  if(a==='bloq'||a==='liberar'){var k=bl.indexOf(n);if(a==='liberar'&&k>=0)bl.splice(k,1);if(a==='bloq'&&k<0)bl.push(n);MP.bloq=bl;SS=0;draw();api({acao:'assentos',van:PV,bloq:bl}).then(function(j2){MP.bloq=j2.bloq;draw()}).catch(function(){alert('Não salvou. Tente de novo.');mapa()});return}}
 });
 document.addEventListener('change',function(ev){var s=ev.target.closest('select[data-id]');if(s){api({acao:'status',id:s.dataset.id,status:s.value}).then(function(){L.forEach(function(p){if(p.id===s.dataset.id)p.status=s.value});draw();mapa()})}});
 
@@ -121,11 +124,11 @@ function nCalc(){var c=document.getElementById('nCid').value.split('|'),pol=docu
 document.getElementById('nTot').addEventListener('input',function(){nAutoT=false;nCalc()});
 document.getElementById('nPag').addEventListener('input',function(){nAutoP=false;nCalc()});
 function compLink(id,tel){return 'https://capivarinhalove.com.br/sites/gusthavotour/comprovante/?p='+id+'&t='+String(tel||'').replace(/\D/g,'').slice(-4)}
-function compMsg(id,d,link){return 'Olá, '+((d.nome||'').split(' ')[0])+'! ✅ Sua reserva na excursão Complexo Poço Azul (18/12) está registrada.\n\nProtocolo: '+id+'\nPoltrona(s): '+(d.assentos||'')+'\nTotal: '+(d.total||'')+(d.pago?'\nPago: '+d.pago:'')+(d.restante?'\nFalta pagar: '+d.restante:'')+'\n\n📄 Seu comprovante: '+link+'\n\nObrigado por viajar com a Gusthavo Tour! 🚐💙'}
+function compMsg(id,d,link){return 'Olá, '+((d.nome||'').split(' ')[0])+'! ✅ Sua reserva na excursão Complexo Poço Azul (18/12) está registrada.\n\nProtocolo: '+id+'\nVan '+(d.van||'1')+' · Poltrona(s): '+(d.assentos||'')+'\nTotal: '+(d.total||'')+(d.pago?'\nPago: '+d.pago:'')+(d.restante?'\nFalta pagar: '+d.restante:'')+'\n\n📄 Seu comprovante: '+link+'\n\nObrigado por viajar com a Gusthavo Tour! 🚐💙'}
 document.getElementById('nCriar').addEventListener('click',function(){var b=this,o=document.getElementById('nOut');
  var c=document.getElementById('nCid').value.split('|'),pol=document.getElementById('nPol').value,n=num(document.getElementById('nPes').value)||pol.split(/[^0-9]+/).filter(Boolean).length;
  var tt=num(document.getElementById('nTot').value),pg=num(document.getElementById('nPag').value);
- var d={nome:document.getElementById('nNome').value.trim(),tel:document.getElementById('nTel').value.trim(),cidade:c[0],emb:c[0]+' · '+document.getElementById('nEmb').value,assentos:pol,pessoas:String(n||''),total:brl(tt),pago:pg?brl(pg):'',restante:tt-pg>0?brl(tt-pg):'',viagem:'Complexo Poço Azul · 18/12'};
+ var d={nome:document.getElementById('nNome').value.trim(),tel:document.getElementById('nTel').value.trim(),cidade:c[0],emb:c[0]+' · '+document.getElementById('nEmb').value,assentos:pol,pessoas:String(n||''),total:brl(tt),pago:pg?brl(pg):'',restante:tt-pg>0?brl(tt-pg):'',viagem:'Complexo Poço Azul · 18/12',van:PV};
  if(!d.nome||!d.tel||!pol){o.innerHTML='<p class="nver">Preencha nome, WhatsApp e poltronas.</p>';return}
  b.disabled=true;b.textContent='Criando…';
  function vai(forcar){return api({acao:'criar',dados:d,forcar:!!forcar}).then(function(j){
