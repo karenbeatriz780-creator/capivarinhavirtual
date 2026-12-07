@@ -344,7 +344,7 @@ export default async (req) => {
     const idioma = (body && body.idioma) === 'en' ? 'en' : 'pt';
 
     if (!estilo) return json({ erro: 'Escolhe um estilo primeiro.' }, 400);
-    if (texto.length < 50) return json({ erro: 'Conta um pouco mais da história (pelo menos 50 caracteres).' }, 400);
+    if (texto.length < 30) return json({ erro: 'Conta um pouco mais da história (pelo menos 30 caracteres).' }, 400); // o Bonzinho pede 30 letras
 
     const apiKey = (process.env.UNIFICALLY_API_KEY || '').trim();
     if (!apiKey) {

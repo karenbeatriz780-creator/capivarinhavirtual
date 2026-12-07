@@ -309,7 +309,7 @@ function ligar(k){
   if(k==='fim'){ limitar(); el('bNovo').onclick=function(){ S=novo(); salvar(); wizard(0); window.scrollTo(0,0); }; }
 }
 function dados(){
-  var nomes=precisaNome()?S.nome.trim():'';
+  var nomes=precisaNome()?S.nome.trim().split(/\s+/).map(function(w){return w?w.charAt(0).toUpperCase()+w.slice(1):w}).join(' '):'';
   return {idioma:'pt', origem:'bonzinho', estilo:S.estilo, estiloOutro:'', texto:S.historia.trim(), clima:S.estilo==='gospelcelebra'?'alegre':'emocionante',
     relacao:relacao(), ocasiao:S.proposito, nomesLetra:nomes, frase:S.frase.trim(), voz:S.voz, de:S.de,
     paraGen:S.para==='deus'||S.para==='igreja'?'neutro':S.paraGen, paraOutro:S.para==='pastor'?(S.paraGen==='ela'?'minha pastora':'meu pastor'):S.para==='outro'?'uma pessoa especial':''};
