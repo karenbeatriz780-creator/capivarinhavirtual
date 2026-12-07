@@ -8,7 +8,8 @@ import { iaFetch, RESERVA_OR, TEXTO_KIE, TEXTO_TOP } from './_ia.mjs';
 // Também guarda a letra pelo id — se a pessoa sair da aba, o site recupera depois.
 // Se nenhum responder a tempo, o site cai no modo antigo (gerar-letra-background).
 // (nov/2026) a Unifically tirou o GPT-5.4 e o 5.4-mini — por isso a letra parou.
-const MODELOS = [...TEXTO_TOP, ...TEXTO_KIE, 'google/gemini-3.8-flash', 'openai/gpt-6.1-terra', 'anthropic/claude-haiku-4-5', 'openai/gpt-6.1-sol', ...RESERVA_OR];
+// (07/12) só Kie: a Unifically ficou sem saldo e a OpenRouter sem chave (só atrasavam e davam erro)
+const MODELOS = [...TEXTO_KIE];
 const LIMITE_MS = 24000; // espera a IA mais rápida terminar (antes desistia em 10 s e recomeçava do zero no modo lento)
 
 function erro(msg, status) {
