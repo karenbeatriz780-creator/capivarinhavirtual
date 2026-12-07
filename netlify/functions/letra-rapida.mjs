@@ -52,7 +52,7 @@ export default async (req) => {
   const letraAtual = str(b, 'letraAtual'), instrucao = str(b, 'instrucao', 500);
   const modoAjuste = letraAtual.length > 20 && instrucao.length >= 3;
   const texto = str(b, 'texto', 2000);
-  if (!modoAjuste && (!str(b, 'estilo') || texto.length < 50)) return erro('Dados incompletos.', 400);
+  if (!modoAjuste && (!str(b, 'estilo') || texto.length < 30)) return erro('Dados incompletos.', 400); // o Bonzinho pede 30 letras no mínimo
   const apiKey = (process.env.UNIFICALLY_API_KEY || '').trim();
   if (!apiKey) return erro('Servidor sem chave da IA.', 503);
 

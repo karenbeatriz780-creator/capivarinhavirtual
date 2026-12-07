@@ -308,7 +308,7 @@ export default async (req) => {
       if (instrucao.length < 3) return json({ erro: 'Descreve o que você quer ajustar na letra.' }, 400);
     } else {
       if (!estilo) return json({ erro: 'Escolhe um estilo primeiro.' }, 400);
-      if (texto.length < 50) return json({ erro: 'Conta um pouco mais da história (pelo menos 50 caracteres).' }, 400);
+      if (texto.length < 30) return json({ erro: 'Conta um pouco mais da história (pelo menos 30 caracteres).' }, 400);
     }
 
     const apiKey = (process.env.UNIFICALLY_API_KEY || '').trim();
