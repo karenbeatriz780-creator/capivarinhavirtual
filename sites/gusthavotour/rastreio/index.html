@@ -23,7 +23,7 @@ body{font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#0B
 .leaflet-tooltip.nm{background:#0B2A47;color:#fff;border:0;font-weight:700;padding:3px 8px;border-radius:8px}
 .leaflet-tooltip.nm:before{display:none}
 .lst{margin-top:10px;max-height:120px;overflow:auto;font-size:13.5px}.lst div{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #EEF2F6}
-</style></head><body>
+.rl{display:inline-block;white-space:nowrap;transform:translate(-50%,-140%);background:#1E6FFF;color:#fff;font:800 12px system-ui,sans-serif;padding:4px 9px;border-radius:999px;box-shadow:0 3px 10px rgba(0,0,0,.3)}</style></head><body>
 <div class="hd"><img src="../logo.png" alt="Gusthavo Tour"><div><b id="tt">Onde está a van?</b><small id="sb">Acompanhe a van da Gusthavo Tour ao vivo</small></div></div>
 <div id="mapa"></div>
 <div class="pn" id="pn"></div>
@@ -38,6 +38,14 @@ function e(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'
 function ha(ms){var s=Math.round(ms/1000);if(s<60)return 'agora';var m=Math.round(s/60);if(m<60)return 'há '+m+' min';return 'há '+Math.round(m/60)+' h'}
 var map=L.map('mapa',{zoomControl:true}).setView([-6.07,-49.9],10);
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+// Rota da van: Parauapebas (Praça dos Metais → PA-160 → PA-275) → Curionópolis → Eldorado → Marabá (Nova Marabá). Depois de Marabá o motorista escolhe o caminho.
+var ROTA=[[-6.06759,-49.90300],[-6.06482,-49.86763],[-6.08677,-49.87038],[-5.35188,-49.11155]];
+var rotaG=L.layerGroup().addTo(map);
+function desenhaRota(pts,reta){rotaG.clearLayers();L.polyline(pts,{color:'#fff',weight:9,opacity:.9}).addTo(rotaG);L.polyline(pts,{color:'#1E6FFF',weight:5,opacity:.95,dashArray:reta?'8 10':null}).addTo(rotaG);
+ var lb=function(ll,t){L.marker(ll,{interactive:false,icon:L.divIcon({className:'',html:'<div class="rl">'+t+'</div>',iconSize:null,iconAnchor:[0,0]})}).addTo(rotaG)};
+ lb(pts[0],'🏁 Parauapebas');lb(pts[pts.length-1],'Nova Marabá ➜ Carolina');if(!centrou)map.fitBounds(L.latLngBounds(pts),{paddingTopLeft:[40,60],paddingBottomRight:[110,40]})}
+(function(){var c=ls('gt_rota_v1');if(c){try{desenhaRota(JSON.parse(c));return}catch(x){}}desenhaRota([ROTA[0],ROTA[1],ROTA[2],[-6.0997,-49.6048],[-6.1036,-49.3553],ROTA[3]],true);
+ fetch('https://router.project-osrm.org/route/v1/driving/'+ROTA.map(function(p){return p[1]+','+p[0]}).join(';')+'?overview=full&geometries=geojson').then(function(r){return r.json()}).then(function(j){var g=j&&j.routes&&j.routes[0]&&j.routes[0].geometry;if(!g)return;var pts=g.coordinates.map(function(c){return [c[1],c[0]]});desenhaRota(pts);ls('gt_rota_v1',JSON.stringify(pts.filter(function(_,i){return i%3===0||i===pts.length-1})))}).catch(function(){})})();
 var vanM=null,euM=null,PM={},centrou=false,VAN=null,PS=[];
 var iVan=L.divIcon({className:'',html:'<div class="van">🚐</div>',iconSize:[52,52],iconAnchor:[26,26]});
 var iEu=L.divIcon({className:'',html:'<div class="eu"></div>',iconSize:[18,18],iconAnchor:[9,9]});
