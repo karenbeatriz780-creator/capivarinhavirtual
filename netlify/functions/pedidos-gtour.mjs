@@ -1,5 +1,5 @@
 // Reservas do site da Gusthavo Tour (excursões) com escolha de poltrona — agora com mais de uma van na mesma viagem.
-//  Cada reserva tem dados.van ('1' = van de 15 lugares, '2' = van de 20 lugares). Sem van = van 1 (reservas antigas).
+//  Cada reserva tem dados.van ('1' = van de 15 lugares, '2' e '3' = vans de 20 lugares). Sem van = van 1 (reservas antigas).
 //  GET  ?assentos=1&van=2                     → poltronas já ocupadas daquela van (pública: só os números)
 //  GET  ?vans=1                               → resumo das vans (livres por van)
 //  GET  ?protocolo=GT1001&tel=1234            → o cliente acompanha a própria reserva (status)
@@ -12,7 +12,7 @@
 import { getStore } from '@netlify/blobs';
 const json = (o, s) => new Response(JSON.stringify(o), { status: s || 200, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
 const TIPOS = ['res'];
-const VANS = { '1': { total: 15, fixos: [1, 2], nome: 'Van 1 · 15 lugares' }, '2': { total: 20, fixos: [1, 2], nome: 'Van 2 · 20 lugares', inicio: [13] } };
+const VANS = { '1': { total: 15, fixos: [1, 2], nome: 'Van 1 · 15 lugares' }, '2': { total: 20, fixos: [1, 2], nome: 'Van 2 · 20 lugares', inicio: [13] }, '3': { total: 20, fixos: [], nome: 'Van 3 · 20 lugares' } };
 const vanDe = (v) => (VANS[String(v || '1')] ? String(v || '1') : '1');
 const limpa = (v, n) => String(v == null ? '' : v).replace(/[<>]/g, '').trim().slice(0, n || 200);
 const nums = (s, van) => String(s || '').split(/[^0-9]+/).map(Number).filter((n) => n >= 1 && n <= VANS[van].total);
