@@ -10430,6 +10430,7 @@ function pnlGstRange(){
   if(_pnlGstPer==='7') return [k(pnlInicioDia(Date.now(),-6)+3600000),hoje];
   if(_pnlGstPer==='30') return [k(pnlInicioDia(Date.now(),-29)+3600000),hoje];
   if(_pnlGstPer==='mes') return [hoje.slice(0,8)+'01',hoje];
+  if(_pnlGstPer==='tudo'){ var lim=k(pnlInicioDia(Date.now(),-399)+3600000), res=(_pnlCache.resumo&&_pnlCache.resumo.dias)||{}, ini=Object.keys(res).filter(function(x){ return (res[x].n||0)>0; }).sort()[0]||lim; return [ini>lim?ini:lim, hoje]; }
   if(_pnlGstPer==='mesant'){ var u=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),0)); var f=u.toISOString().slice(0,10); return [f.slice(0,8)+'01',f]; }
   return [_pnlGstDe||hoje,_pnlGstAte||hoje];
 }
@@ -10462,7 +10463,7 @@ function pnlGastosHtml(pedidos){
   /* período escolhido */
   var R=pnlGstRange(), de=R[0], ate=R[1], P=pnlGstDados(de,ate);
   var MESES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
-  var chips=[['hoje','Hoje'],['7','7 dias'],['30','30 dias'],['mes','Este mês'],['mesant','Mês passado'],['custom','Escolher datas']].map(function(o){
+  var chips=[['hoje','Hoje'],['7','7 dias'],['30','30 dias'],['mes','Este mês'],['mesant','Mês passado'],['tudo','📅 Todos os meses'],['custom','Escolher datas']].map(function(o){
     return '<button type="button" class="gst-chip'+(_pnlGstPer===o[0]?' on':'')+'" data-gstper="'+o[0]+'">'+o[1]+'</button>'; }).join('');
   var custom=_pnlGstPer==='custom'?'<form class="gst-datas" id="gstDatas"><label>De<input type="date" id="gstDe" value="'+de+'"></label><label>Até<input type="date" id="gstAte" value="'+ate+'" max="'+hojeK+'"></label><button type="submit">Ver</button></form>':'';
   var perHtml='';
@@ -10483,7 +10484,7 @@ function pnlGastosHtml(pedidos){
       '<div class="gst-res-g"><div><small>Vendas</small><b>R$ '+fmtPreco(o.rec)+'</b><em>'+o.v+' pedidos</em></div><div><small>🤖 Kie</small><b>− R$ '+fmtPreco(o.kie)+'</b></div><div><small>📣 Meta + imposto</small><b>− R$ '+fmtPreco(o.meta)+'</b></div><div><small>Retorno do anúncio</small><b>'+(roas!=null?roas.toFixed(2).replace('.',',')+'x':'—')+'</b></div></div>'+
       (o.semKie?'<div class="gst-obs">'+o.semKie+' dia(s) sem leitura da Kie (antes de ligar o painel) — o gasto de IA desses dias não entra.</div>':'')+'</div>'+
       mesHtml+
-      '<div class="dsh-card gst-card"><div class="dsh-t">Dia a dia</div><div class="dsh-tab"><table><thead><tr><th>Dia</th><th>Vendas</th><th>Receita</th><th>Kie</th><th>Meta</th><th>Lucro</th></tr></thead><tbody>'+linhas+'</tbody></table></div></div>';
+      (_pnlGstPer==='tudo'?'':'<div class="dsh-card gst-card"><div class="dsh-t">Dia a dia</div><div class="dsh-tab"><table><thead><tr><th>Dia</th><th>Vendas</th><th>Receita</th><th>Kie</th><th>Meta</th><th>Lucro</th></tr></thead><tbody>'+linhas+'</tbody></table></div></div>');
   }
   var kieBox = !G.kie.configurado
     ? '<div class="gst-k"><span>Saldo na Kie</span><b>—</b><small>coloque a KIE_API_KEY no Netlify</small></div>'
