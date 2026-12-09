@@ -122,7 +122,7 @@ function ltHtml(){var C=ltCands().slice().sort(function(a,b){return String(a.dad
   h+='<button id="ltGo" style="margin-top:10px;width:100%">✅ Lançar '+ach+' pagamentos</button><div id="ltOut"></div>'+(pend.length?'<details style="margin-top:10px"><summary><b>'+pend.length+' reservas confirmadas que não estão no relatório</b></summary>'+pend.map(function(p){var d=p.dados||{};return '<div style="font-size:13px;padding:3px 0">'+e(p.id)+' · '+e(d.nome||'')+' · V'+e(d.van||'1')+' pol. '+e(d.assentos||'')+'</div>'}).join('')+'</details>':'')}
  return h+'</div>'}
 function ltT0(r){var p=r.id&&L.filter(function(x){return x.id===r.id})[0];if(!p)return 0;var G=r.grupo?grupoDe(p):[p];return G.reduce(function(a,x){return a+num((x.dados||{}).total)},0)}
-function ltTot(r){var T0=ltT0(r);if(r.quitado)return r.valor;if(T0&&r.valor>=T0-1)return r.valor;return Math.round(r.valor*2*100)/100} /* pagou o valor cheio = quitado; senão a 2ª parcela é igual à 1ª */
+function ltTot(r){if(r.quitado)return r.valor;return Math.round(r.valor*2*100)/100} /* regra do Gusthavo (08/12): todos pagaram a metade, a 2ª parcela é igual à 1ª; só quem pagou pacote/valor total fica quitado */
 function ltRow(r,id){r.id=id||'';var p=id&&L.filter(function(x){return x.id===id})[0];r.grupo=false;if(p){var G=grupoDe(p),np=nPes(p);if(G.length>1&&r.pes&&r.pes>np)r.grupo=true}r.total=ltTot(r)}
 function ltDraw(){var w=document.getElementById('ltw');if(w)w.innerHTML=ltHtml()}
 document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('#ltLer,#ltGo');if(!b)return;
