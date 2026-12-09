@@ -50,7 +50,7 @@ export default async (req) => {
       const p = db.lista.find((x) => x.id === pr);
       if (!p || !fim || String((p.dados && p.dados.tel) || '').replace(/\D/g, '').slice(-4) !== fim) return json({ erro: 'Reserva não encontrada. Confira o protocolo e o WhatsApp.' }, 404);
       const d = p.dados || {};
-      return json({ ok: true, id: p.id, status: p.status, nome: String(d.nome || '').split(' ')[0], assentos: d.assentos || '', van: VANS[vanDe(d.van)].nome, emb: d.emb || '', viagem: d.viagem || '', total: d.total || '', sinal: d.sinal || '', pago: d.pago || '', restante: d.restante || '', pessoas: d.pessoas || '', cidade: d.cidade || '', em: p.em });
+      return json({ ok: true, id: p.id, status: p.status, nome: String(d.nome || '').split(' ')[0], assentos: d.assentos || '', van: VANS[vanDe(d.van)].nome, emb: d.emb || '', viagem: d.viagem || '', total: d.total || '', sinal: d.sinal || '', pago: d.pago || '', restante: d.restante || '', pessoas: d.pessoas || '', cidade: d.cidade || '', acomp: d.acomp || '', em: p.em });
     }
     if (!u.searchParams.get('admin')) return json({ ok: true });
     if (!adm) return json({ erro: 'Senha incorreta.' }, 401);
@@ -95,6 +95,23 @@ export default async (req) => {
     const conf = {}, pend = {};
     db.lista.forEach((p) => { if (!daVan(p, van)) return; nums(p.dados && p.dados.assentos, van).forEach((n) => { if (OK.includes(p.status)) conf[n] = p.id; else if (p.status === 'novo') (pend[n] = pend[n] || []).push(p.id); }); });
     return json({ ok: true, van, total: T, fixos: db.fixos[van], bloq: db.bloqs[van], conf, pend, lista: db.lista });
+  }
+  if (b.acao === 'confirmar') { // pedido do site (laranja) → confirmado com os dados revisados no painel
+    if (!adm) return json({ erro: 'Senha incorreta.' }, 401);
+    const p = db.lista.find((x) => x.id === b.id); if (!p) return json({ erro: 'Pedido não encontrado' }, 404);
+    const novos = {}; Object.entries(b.dados || {}).slice(0, 20).forEach(([k, v]) => { novos[limpa(k, 20)] = limpa(v, 300); });
+    const dados = Object.assign({}, p.dados || {}, Object.fromEntries(Object.entries(novos).filter(([, v]) => v !== '')));
+    const van = vanDe(dados.van); dados.van = van;
+    const quer = [...new Set(nums(dados.assentos, van))];
+    if (!quer.length) return json({ erro: 'Coloque as poltronas.' }, 400);
+    const outros = new Set(fixosDe(db, van)); db.lista.forEach((x) => { if (x !== p && OK.includes(x.status) && daVan(x, van)) nums(x.dados && x.dados.assentos, van).forEach((n) => outros.add(n)); });
+    const conflito = quer.filter((n) => outros.has(n));
+    if (conflito.length && !b.forcar) return json({ erro: 'A poltrona ' + conflito.join(', ') + ' já está ocupada.', conflito }, 409);
+    bloqDe(db, van); db.bloqs[van] = db.bloqs[van].filter((n) => !quer.includes(n)); if (van === '1') db.bloq = db.bloqs['1'];
+    dados.assentos = quer.sort((a, c) => a - c).join(', ');
+    p.dados = dados; p.status = 'confirmado'; p.veiculo = VANS[van].nome + ' · ' + quer.length + ' poltrona(s)';
+    await S.setJSON('pedidos', db);
+    return json({ ok: true, protocolo: p.id, status: p.status, dados });
   }
   if (b.acao === 'criar') {
     if (!adm) return json({ erro: 'Senha incorreta.' }, 401);

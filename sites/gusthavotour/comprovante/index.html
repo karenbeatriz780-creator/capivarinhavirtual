@@ -39,7 +39,7 @@ fetch('/.netlify/functions/pedidos-gtour?protocolo='+encodeURIComponent(p)+'&tel
  var dt=j.em?new Date(j.em).toLocaleDateString('pt-BR'):'';
  var R=function(a,b){return b?'<div class="r"><span>'+a+'</span><b>'+e(b)+'</b></div>':''};
  c.innerHTML='<div class="cd"><div class="hd"><span class="st '+S[0]+'">'+S[1]+'</span><h1>'+e(j.viagem||'Complexo Poço Azul · 18/12')+'</h1><p class="pr">Protocolo <b>'+e(j.id)+'</b>'+(dt?' · '+dt:'')+'</p></div>'+
-  '<div class="bd">'+R('Passageiro',j.nome)+R('Cidade',j.cidade)+R('Embarque',j.emb)+R('Van',j.van)+R('Poltrona(s)',j.assentos)+R('Pessoas',j.pessoas)+R('Saída','18/12 (sexta à noite)')+R('Volta','19/12 (sábado à tarde)')+'</div>'+
+  '<div class="bd">'+R('Passageiro',j.nome)+R('Acompanhantes',j.acomp)+R('Cidade',j.cidade)+R('Embarque',j.emb)+R('Van',j.van)+R('Poltrona(s)',j.assentos)+R('Pessoas',j.pessoas)+R('Saída','18/12 (sexta à noite)')+R('Volta','19/12 (sábado à tarde)')+'</div>'+
   '<div class="tt">'+R('Valor total',j.total)+(j.pago?'<div class="r"><span>Valor pago</span><b class="ok">'+e(j.pago)+'</b></div>':'')+(j.restante?'<div class="r big"><span>Falta pagar</span><b>'+e(j.restante)+'</b></div>':'')+'</div></div>'+
   '<a class="zap" href="https://wa.me/5594991156831?text='+encodeURIComponent('Oi! Tenho uma dúvida sobre a minha reserva '+j.id)+'">Falar com a Gusthavo Tour no WhatsApp</a>';
 }).catch(function(){c.innerHTML='<div class="er">Não deu para carregar agora. Tente de novo.</div>'});
