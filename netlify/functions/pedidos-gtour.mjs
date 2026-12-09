@@ -75,9 +75,18 @@ export default async (req) => {
       const p = db.lista.find((x) => x.id === pr);
       if (!p || !fim || String((p.dados && p.dados.tel) || '').replace(/\D/g, '').slice(-4) !== fim) return json({ erro: 'Reserva não encontrada. Confira o protocolo e o WhatsApp.' }, 404);
       const d = p.dados || {};
-      const tt = numBR(d.total), rec = numBR(d.pago) || (OK.includes(p.status) ? (numBR(String(d.sinal || '').replace(/\(.*\)/, '')) || tt / 2) : 0);
-      const falta = p.status === 'concluido' ? 0 : Math.round(Math.max(0, tt - rec) * 100) / 100; // o que falta (mesma conta do painel) + Pix do Nubank CNPJ com esse valor
-      const pixF = OK.includes(p.status) && falta >= 1 ? { valor: falta, pix: brcode(falta, p.id + 'R', PIX_GT), prazo: '18/12' } : null;
+      const faltaDe = (x) => { const dx = x.dados || {}, t = numBR(dx.total), r = numBR(dx.pago) || (OK.includes(x.status) ? (numBR(String(dx.sinal || '').replace(/\(.*\)/, '')) || t / 2) : 0); return x.status === 'concluido' ? 0 : Math.round(Math.max(0, t - r) * 100) / 100; };
+      const falta = faltaDe(p); // o que falta (mesma conta do painel) + Pix do Nubank CNPJ com esse valor
+      let pixF = null;
+      if (OK.includes(p.status) && falta >= 1) { // opções: só a minha passagem · minha reserva (eu + acompanhantes) · tudo que está no meu WhatsApp (conta compartilhada)
+        const tk = String(d.tel || '').replace(/\D/g, '').slice(-8), pes = Math.max(1, Number(d.pessoas) || nums(d.assentos, vanDe(d.van)).length || 1);
+        const grupo = tk.length === 8 ? db.lista.filter((x) => OK.includes(x.status) && String((x.dados && x.dados.tel) || '').replace(/\D/g, '').slice(-8) === tk && faltaDe(x) >= 1) : [p];
+        const op = [];
+        if (pes > 1) op.push({ rot: 'Só a minha passagem', det: '1 de ' + pes + ' pessoas', valor: Math.round(falta / pes * 100) / 100, ref: p.id + 'R1' });
+        op.push({ rot: pes > 1 ? 'Minha passagem e dos meus acompanhantes' : 'A minha passagem', det: (d.assentos ? 'poltronas ' + d.assentos : ''), valor: falta, ref: p.id + 'R' });
+        if (grupo.length > 1) { const tot = Math.round(grupo.reduce((a2, x) => a2 + faltaDe(x), 0) * 100) / 100; op.push({ rot: 'Todas as reservas no meu WhatsApp', det: grupo.map((x) => x.id + ' · ' + String((x.dados && x.dados.nome) || '').split(' ')[0]).join(' + '), valor: tot, ref: p.id + 'RG' }); }
+        pixF = { valor: falta, prazo: '18/12', pix: brcode(falta, p.id + 'R', PIX_GT), opcoes: op.map((o) => ({ rot: o.rot, det: o.det, valor: o.valor, pix: brcode(o.valor, o.ref, PIX_GT) })) };
+      }
       return json({ ok: true, falta: pixF, id: p.id, status: p.status, nome: String(d.nome || '').split(' ')[0], assentos: d.assentos || '', van: VANS[vanDe(d.van)].nome, emb: d.emb || '', viagem: d.viagem || '', total: d.total || '', sinal: d.sinal || '', pago: d.pago || '', restante: d.restante || '', pessoas: d.pessoas || '', cidade: d.cidade || '', acomp: d.acomp || '', em: p.em });
     }
     if (u.searchParams.get('pix')) { // página de pagamento do cliente (link mandado no WhatsApp)
