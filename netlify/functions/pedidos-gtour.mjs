@@ -40,7 +40,7 @@ const pn = (p, van) => {
   return m;
 };
 const pnStr = (m) => Object.keys(m).map((k) => k + '=' + String(m[k]).replace(/[;=<>]/g, ' ').trim().slice(0, 30)).join(';');
-const numBR = (v) => Number(String(v || '').replace(/\./g, '').replace(',', '.').replace(/[^0-9.]/g, '')) || 0;
+const numBR = (v) => { const x = String(v == null ? '' : v).replace(/[^0-9.,]/g, ''); if (x.indexOf(',') < 0 && /\.\d{1,2}$/.test(x)) return Number(x) || 0; return Number(x.replace(/\./g, '').replace(',', '.')) || 0; }; // 137.50 e 137,50 = cento e trinta e sete e cinquenta
 const brl = (v) => 'R$ ' + Number(v || 0).toLocaleString('pt-BR', { minimumFractionDigits: Number(v) % 1 ? 2 : 0, maximumFractionDigits: 2 });
 const daVan = (p, van) => vanDe(p.dados && p.dados.van) === van;
 const mapaDe = (db, van) => { // dono de cada poltrona = o mesmo que aparece no painel; dup = poltrona em 2+ reservas confirmadas
