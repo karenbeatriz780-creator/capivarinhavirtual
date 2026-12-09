@@ -184,7 +184,7 @@ function mover(de,para){var b=document.getElementById('mvb');if(!b){b=document.c
   api({acao:'mover',van:PV,de:de,para:para}).then(function(j){b.className='';if(j&&j.conf){MP={ok:true,van:j.van,total:j.total,fixos:j.fixos,bloq:j.bloq,conf:j.conf,pend:j.pend,nomes:j.nomes,dup:j.dup};if(Array.isArray(j.lista))L=j.lista;draw()}else load();toast2('Pronto! Trocado: '+de+' ⇄ '+para)}).catch(function(j){b.innerHTML='<p>'+e((j&&j.erro)||'Não deu para trocar. Confira a internet e tente de novo.')+'</p><div><button class="g" data-mvno="1">Fechar</button></div>';mapa()})}}
 /* segurar e arrastar (celular e computador) */
 var DG=null,DRAGGED=0;
-function dgIni(el,x,y,ms){DG={el:el,de:+el.dataset.st,x:x,y:y,on:false,t:setTimeout(function(){if(!DG)return;DG.on=true;if(navigator.vibrate)navigator.vibrate(30);var g=document.createElement('div');g.id='dgh';g.textContent=el.dataset.st;document.body.appendChild(g);DG.g=g;dgPos(x,y);el.classList.add('dgo')},ms||350)}}
+function dgIni(el,x,y,ms){DG={el:el,de:+el.dataset.st,x:x,y:y,on:false,t:ms<0?0:setTimeout(function(){if(!DG)return;DG.on=true;if(navigator.vibrate)navigator.vibrate(30);var g=document.createElement('div');g.id='dgh';g.textContent=el.dataset.st;document.body.appendChild(g);DG.g=g;dgPos(x,y);el.classList.add('dgo')},ms||350)}}
 function dgPos(x,y){if(DG&&DG.g){DG.g.style.left=x+'px';DG.g.style.top=y+'px';var t=document.elementFromPoint(x,y),s=t&&t.closest&&t.closest('[data-st]');document.querySelectorAll('.st.dgt').forEach(function(z){z.classList.remove('dgt')});if(s&&+s.dataset.st!==DG.de)s.classList.add('dgt')}}
 function dgFim(x,y){if(!DG)return;clearTimeout(DG.t);var d=DG;DG=null;if(d.g)d.g.remove();d.el.classList.remove('dgo');document.querySelectorAll('.st.dgt').forEach(function(z){z.classList.remove('dgt')});
  if(!d.on)return;DRAGGED=1;setTimeout(function(){DRAGGED=0},400);var t=document.elementFromPoint(x,y),s=t&&t.closest&&t.closest('[data-st]');if(s&&+s.dataset.st!==d.de)mover(d.de,+s.dataset.st)}
@@ -192,9 +192,9 @@ document.addEventListener('touchstart',function(ev){var el=ev.target.closest&&ev
 document.addEventListener('touchmove',function(ev){if(!DG)return;var t=ev.touches[0];if(DG.on){ev.preventDefault();dgPos(t.clientX,t.clientY)}else if(Math.abs(t.clientX-DG.x)+Math.abs(t.clientY-DG.y)>12){clearTimeout(DG.t);DG=null}},{passive:false});
 document.addEventListener('touchend',function(ev){if(!DG)return;var t=ev.changedTouches[0];if(DG.on)ev.preventDefault();dgFim(t.clientX,t.clientY)},{passive:false});
 document.addEventListener('touchcancel',function(){if(DG){clearTimeout(DG.t);if(DG.g)DG.g.remove();DG=null}});
-document.addEventListener('mousedown',function(ev){var el=ev.target.closest&&ev.target.closest('.bus [data-st]');if(!el||!MP||ev.button)return;ev.preventDefault();dgIni(el,ev.clientX,ev.clientY,150)});
+document.addEventListener('mousedown',function(ev){var el=ev.target.closest&&ev.target.closest('.bus [data-st]');if(!el||!MP||ev.button)return;ev.preventDefault();dgIni(el,ev.clientX,ev.clientY,-1)});
 document.addEventListener('mousemove',function(ev){if(DG&&DG.on)dgPos(ev.clientX,ev.clientY);else if(DG&&Math.abs(ev.clientX-DG.x)+Math.abs(ev.clientY-DG.y)>6){clearTimeout(DG.t);var e2=DG.el;DG.on=true;var g=document.createElement('div');g.id='dgh';g.textContent=e2.dataset.st;document.body.appendChild(g);DG.g=g;e2.classList.add('dgo');dgPos(ev.clientX,ev.clientY)}});
-document.addEventListener('mouseup',function(ev){if(DG)dgFim(ev.clientX,ev.clientY)});
+document.addEventListener('mouseup',function(ev){if(!DG)return;if(!DG.on){clearTimeout(DG.t);DG=null;return}dgFim(ev.clientX,ev.clientY)});
 document.addEventListener('contextmenu',function(ev){if(ev.target.closest&&ev.target.closest('.bus [data-st]'))ev.preventDefault()});
 function gpSet(){var o={};if(!SS||!MP||!MP.conf||!MP.conf[SS])return o;var p=L.filter(function(x){return x.id===MP.conf[SS]})[0];if(!p)return o;grupoDe(p).forEach(function(x){o[x.id]=1});return Object.keys(o).length>1?o:{}}
 function mapaHtml(){if(!MP)return '<div class="mp"><h3>🚐 Poltronas</h3><p>Carregando…</p></div>';var GP=gpSet();
