@@ -12,6 +12,7 @@
 //  POST {acao:'mover', van, de, para} (x-admin-key) → troca/move poltrona (reserva ↔ reserva, reserva ↔ organização, ou para uma livre)
 //  POST {acao:'assentos', van, bloq, fixos} → também dá para liberar/mudar as poltronas fixas da organização
 import { getStore } from '@netlify/blobs';
+import { criarLinkIP } from './_infinitepay.mjs';
 const json = (o, s) => new Response(JSON.stringify(o), { status: s || 200, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
 const TIPOS = ['res'];
 const VANS = { '1': { total: 15, fixos: [1, 2], nome: 'Van 1 · 15 lugares' }, '2': { total: 20, fixos: [1, 2], nome: 'Van 2 · 20 lugares', inicio: [13] }, '3': { total: 20, fixos: [], nome: 'Van 3 · 20 lugares' } };
@@ -167,6 +168,17 @@ export default async (req) => {
       if (conflito.length) return json({ erro: 'A poltrona ' + conflito.join(', ') + ' já é de outra pessoa. Use “📝 Preencher com os dados enviados” e escolha outra poltrona.', conflito }, 409);
     }
     p.status = novo; await S.setJSON('pedidos', db); return json({ ok: true });
+  }
+  if (b.acao === 'link') { // 🔗 link de pagamento (Pix ou cartão) com o valor que falta — NÃO dá baixa sozinho: o Gusthavo confere no banco e lança no financeiro
+    if (!adm) return json({ erro: 'Senha incorreta.' }, 401);
+    const p = db.lista.find((x) => x.id === b.id); if (!p) return json({ erro: 'Pedido não encontrado' }, 404);
+    const d = p.dados || {}, valor = Math.round(numBR(b.valor) * 100) / 100;
+    if (!(valor >= 1)) return json({ erro: 'Coloque o valor do link.' }, 400);
+    let r; try { r = await criarLinkIP(p.id + '-' + Date.now().toString(36), valor, 'Gusthavo Tour · Poço Azul 18/12 · ' + p.id, { nome: d.nome, tel: d.tel }, { redirect: 'https://capivarinhalove.com.br/sites/gusthavotour/' }); }
+    catch (e) { return json({ erro: 'Não deu para gerar o link agora. Tente de novo em instantes.', det: String(e && e.message).slice(0, 200) }, 502); }
+    p.links = (p.links || []).concat([{ url: r.url, valor, em: new Date().toISOString() }]).slice(-10);
+    await S.setJSON('pedidos', db);
+    return json({ ok: true, id: p.id, url: r.url, valor, links: p.links });
   }
   if (b.acao === 'editar') { // 💰 financeiro do cliente (total com desconto, quanto recebeu) e nome de quem senta em cada poltrona
     if (!adm) return json({ erro: 'Senha incorreta.' }, 401);
