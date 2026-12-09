@@ -26,7 +26,30 @@ const bloqDe = (db, van) => {
   return db.bloqs[van];
 };
 const fixosDe = (db, van) => (db.fixos && Array.isArray(db.fixos[van]) ? db.fixos[van] : VANS[van].fixos);
+// nome de quem senta em cada poltrona da reserva: titular na 1ª, acompanhantes nas outras (ou o que o Gusthavo escreveu no painel em dados.pnomes "4=Ana;5=João")
+const pn = (p, van) => {
+  const d = p.dados || {}, s = nums(d.assentos, van).sort((a, c) => a - c), m = {};
+  String(d.pnomes || '').split(';').forEach((x) => { const k = x.indexOf('='); if (k > 0) { const n = Number(x.slice(0, k)), v = x.slice(k + 1).trim(); if (s.includes(n) && v) m[n] = v; } });
+  const tit = String(d.nome || '').trim().split(/\s+/)[0] || 'Reservada';
+  const ac = String(d.acomp || '').split(/\s*[,;+\/]\s*|\s+e\s+/i).map((x) => x.trim().split(/\s+/)[0]).filter(Boolean);
+  const usados = new Set(Object.values(m).map((v) => v.toLowerCase()));
+  const fila = [tit].concat(ac).filter((x) => !usados.has(x.toLowerCase()));
+  s.forEach((n) => { if (!m[n]) m[n] = fila.shift() || 'Acomp. de ' + tit; });
+  return m;
+};
+const pnStr = (m) => Object.keys(m).map((k) => k + '=' + String(m[k]).replace(/[;=<>]/g, ' ').trim().slice(0, 30)).join(';');
+const numBR = (v) => Number(String(v || '').replace(/\./g, '').replace(',', '.').replace(/[^0-9.]/g, '')) || 0;
+const brl = (v) => 'R$ ' + Number(v || 0).toLocaleString('pt-BR', { minimumFractionDigits: Number(v) % 1 ? 2 : 0, maximumFractionDigits: 2 });
 const daVan = (p, van) => vanDe(p.dados && p.dados.van) === van;
+const mapaDe = (db, van) => { // dono de cada poltrona = o mesmo que aparece no painel; dup = poltrona em 2+ reservas confirmadas
+  const conf = {}, pend = {}, nomes = {}, cont = {};
+  db.lista.forEach((p) => { if (!daVan(p, van)) return; const m = OK.includes(p.status) ? pn(p, van) : null; nums(p.dados && p.dados.assentos, van).forEach((n) => {
+    if (m) { conf[n] = p.id; nomes[n] = m[n]; (cont[n] = cont[n] || []).push(p.id); }
+    else if (p.status === 'novo') (pend[n] = pend[n] || []).push(p.id);
+  }); });
+  const dup = Object.keys(cont).filter((n) => cont[n].length > 1).map((n) => ({ n: Number(n), ids: cont[n] }));
+  return { conf, pend, nomes, dup };
+};
 const ocupados = (db, van, semBloq) => {
   const o = new Set(fixosDe(db, van).concat(semBloq ? [] : bloqDe(db, van)));
   db.lista.forEach((p) => { if (OK.includes(p.status) && daVan(p, van)) nums(p.dados && p.dados.assentos, van).forEach((n) => o.add(n)); });
@@ -41,7 +64,7 @@ export default async (req) => {
     if (u.searchParams.get('vans')) return json({ ok: true, vans: Object.keys(VANS).map((k) => ({ van: k, nome: VANS[k].nome, total: VANS[k].total, livres: VANS[k].total - ocupados(db, k).length })) });
     if (u.searchParams.get('assentos')) { // + primeiro nome de quem já tem a poltrona confirmada (o Gusthavo pediu para aparecer no mapa)
       const nomes = {}; fixosDe(db, van).concat(bloqDe(db, van)).forEach((n) => { nomes[n] = 'Organização'; });
-      db.lista.forEach((p) => { if (OK.includes(p.status) && daVan(p, van)) { const nm = String((p.dados && p.dados.nome) || '').trim().split(/\s+/)[0] || 'Reservada'; nums(p.dados && p.dados.assentos, van).forEach((n) => { nomes[n] = nm.slice(0, 12); }); } });
+      db.lista.forEach((p) => { if (OK.includes(p.status) && daVan(p, van)) { const m = pn(p, van); Object.keys(m).forEach((n) => { nomes[n] = String(m[n]).split(/\s+/)[0].slice(0, 12); }); } });
       return json({ ok: true, van, total: VANS[van].total, ocupados: ocupados(db, van), nomes });
     }
     if (u.searchParams.get('protocolo')) {
@@ -55,12 +78,7 @@ export default async (req) => {
     if (!u.searchParams.get('admin')) return json({ ok: true });
     if (!adm) return json({ erro: 'Senha incorreta.' }, 401);
     if (u.searchParams.get('mapa')) {
-      const conf = {}, pend = {};
-      db.lista.forEach((p) => { if (!daVan(p, van)) return; nums(p.dados && p.dados.assentos, van).forEach((n) => {
-        if (OK.includes(p.status)) conf[n] = p.id;
-        else if (p.status === 'novo') (pend[n] = pend[n] || []).push(p.id);
-      }); });
-      return json({ ok: true, van, total: VANS[van].total, fixos: fixosDe(db, van), bloq: bloqDe(db, van), conf, pend });
+      return json(Object.assign({ ok: true, van, total: VANS[van].total, fixos: fixosDe(db, van), bloq: bloqDe(db, van) }, mapaDe(db, van)));
     }
     return json(db.lista);
   }
@@ -80,21 +98,28 @@ export default async (req) => {
     const van = vanDe(b.van), de = Number(b.de), para = Number(b.para), T = VANS[van].total;
     if (!(de >= 1 && de <= T && para >= 1 && para <= T) || de === para) return json({ erro: 'Poltronas inválidas.' }, 400);
     bloqDe(db, van); db.fixos = db.fixos || {}; if (!Array.isArray(db.fixos[van])) db.fixos[van] = VANS[van].fixos.slice();
-    const occ = (n) => { const tem = (x) => daVan(x, van) && nums(x.dados && x.dados.assentos, van).includes(n); const p = db.lista.find((x) => OK.includes(x.status) && tem(x)) || db.lista.find((x) => x.status === 'novo' && tem(x)); if (p) return p;
+    const tem = (x, n) => daVan(x, van) && nums(x.dados && x.dados.assentos, van).includes(n);
+    const occ = (n, nao) => { let r = null; db.lista.forEach((x) => { if (x !== nao && OK.includes(x.status) && tem(x, n)) r = x; }); // mesmo dono que o painel mostra
+      if (!r) db.lista.forEach((x) => { if (x !== nao && !r && x.status === 'novo' && tem(x, n)) r = x; }); if (r) return r;
       if (db.fixos[van].includes(n)) return 'f'; if (db.bloqs[van].includes(n)) return 'b'; return null; };
-    const A = occ(de), B = occ(para);
-    if (!A) return json({ erro: 'A poltrona ' + de + ' está livre: não tem o que mover.' }, 400);
+    const A = occ(de); if (!A) return json({ erro: 'A poltrona ' + de + ' está livre: não tem o que mover.' }, 400);
+    let B = occ(para, typeof A === 'object' ? A : null);
+    if (typeof A === 'object' && tem(A, para)) { // a pessoa já tem a outra poltrona na mesma reserva: só troca entre os dois dela (a não ser que outra reserva confirmada também esteja lá)
+      let outra = null; db.lista.forEach((x) => { if (x !== A && OK.includes(x.status) && tem(x, para)) outra = x; }); B = outra;
+    }
+    if (B && typeof B === 'object' && typeof A === 'object' && tem(A, para) && OK.includes(B.status)) { // a mesma poltrona estava em 2 reservas: vale a que aparece no painel
+      const m = pn(A, van); delete m[para]; A.dados.assentos = Object.keys(m).map(Number).sort((a, c) => a - c).join(', '); A.dados.pnomes = pnStr(m);
+    }
+    if (B === A) B = null;
     const sw = (x) => (x === de ? para : x === para ? de : x), ord = (l) => [...new Set(l)].sort((a, c) => a - c);
     [...new Set([A, B].filter(Boolean))].forEach((c) => {
       if (c === 'f') db.fixos[van] = ord(db.fixos[van].map(sw));
       else if (c === 'b') db.bloqs[van] = ord(db.bloqs[van].map(sw));
-      else c.dados.assentos = ord(nums(c.dados.assentos, van).map(sw)).join(', ');
+      else { const m = pn(c, van), m2 = {}; Object.keys(m).forEach((k) => { m2[sw(Number(k))] = m[k]; }); c.dados.assentos = Object.keys(m2).map(Number).sort((a, c2) => a - c2).join(', '); c.dados.pnomes = pnStr(m2); }
     });
     if (van === '1') db.bloq = db.bloqs['1'];
     await S.setJSON('pedidos', db);
-    const conf = {}, pend = {};
-    db.lista.forEach((p) => { if (!daVan(p, van)) return; nums(p.dados && p.dados.assentos, van).forEach((n) => { if (OK.includes(p.status)) conf[n] = p.id; else if (p.status === 'novo') (pend[n] = pend[n] || []).push(p.id); }); });
-    return json({ ok: true, van, total: T, fixos: db.fixos[van], bloq: db.bloqs[van], conf, pend, lista: db.lista });
+    return json(Object.assign({ ok: true, van, total: T, fixos: db.fixos[van], bloq: db.bloqs[van], lista: db.lista }, mapaDe(db, van)));
   }
   if (b.acao === 'confirmar') { // pedido do site (laranja) → confirmado com os dados revisados no painel
     if (!adm) return json({ erro: 'Senha incorreta.' }, 401);
@@ -134,7 +159,24 @@ export default async (req) => {
   if (b.acao === 'status') {
     if (!adm) return json({ erro: 'Senha incorreta.' }, 401);
     const p = db.lista.find((x) => x.id === b.id); if (!p) return json({ erro: 'Pedido não encontrado' }, 404);
-    p.status = limpa(b.status, 30); await S.setJSON('pedidos', db); return json({ ok: true });
+    const novo = limpa(b.status, 30);
+    if (OK.includes(novo) && !OK.includes(p.status) && !b.forcar) { // não deixa confirmar em cima de poltrona de outra pessoa
+      const van = vanDe(p.dados && p.dados.van), outros = new Set(fixosDe(db, van));
+      db.lista.forEach((x) => { if (x !== p && OK.includes(x.status) && daVan(x, van)) nums(x.dados && x.dados.assentos, van).forEach((n) => outros.add(n)); });
+      const conflito = nums(p.dados && p.dados.assentos, van).filter((n) => outros.has(n));
+      if (conflito.length) return json({ erro: 'A poltrona ' + conflito.join(', ') + ' já é de outra pessoa. Use “📝 Preencher com os dados enviados” e escolha outra poltrona.', conflito }, 409);
+    }
+    p.status = novo; await S.setJSON('pedidos', db); return json({ ok: true });
+  }
+  if (b.acao === 'editar') { // 💰 financeiro do cliente (total com desconto, quanto recebeu) e nome de quem senta em cada poltrona
+    if (!adm) return json({ erro: 'Senha incorreta.' }, 401);
+    const p = db.lista.find((x) => x.id === b.id); if (!p) return json({ erro: 'Pedido não encontrado' }, 404);
+    const d = p.dados = p.dados || {}, van = vanDe(d.van);
+    Object.entries(b.dados || {}).forEach(([k, v]) => { if (['total', 'pago', 'acomp', 'nome', 'tel', 'obs'].includes(k)) d[k] = limpa(v, 300); });
+    if (b.dados && ('total' in b.dados || 'pago' in b.dados)) { const t = numBR(d.total), g = numBR(d.pago); d.restante = t - g > 0 ? brl(t - g) : ''; }
+    if (b.assento) { const n = Number(b.assento.n), m = pn(p, van); if (m[n] !== undefined) { m[n] = limpa(b.assento.nome, 30) || m[n]; d.pnomes = pnStr(m); } }
+    await S.setJSON('pedidos', db);
+    return json(Object.assign({ ok: true, id: p.id, dados: d }, mapaDe(db, van)));
   }
   if (!TIPOS.includes(b.tipo)) return json({ erro: 'Tipo inválido' }, 400);
   const dados = {}; Object.entries(b.dados || {}).slice(0, 20).forEach(([k, v]) => { dados[limpa(k, 20)] = limpa(v, 300); });
