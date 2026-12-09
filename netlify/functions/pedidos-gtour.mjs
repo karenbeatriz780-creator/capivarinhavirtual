@@ -80,7 +80,7 @@ export default async (req) => {
     const van = vanDe(b.van), de = Number(b.de), para = Number(b.para), T = VANS[van].total;
     if (!(de >= 1 && de <= T && para >= 1 && para <= T) || de === para) return json({ erro: 'Poltronas inválidas.' }, 400);
     bloqDe(db, van); db.fixos = db.fixos || {}; if (!Array.isArray(db.fixos[van])) db.fixos[van] = VANS[van].fixos.slice();
-    const occ = (n) => { const p = db.lista.find((x) => OK.includes(x.status) && daVan(x, van) && nums(x.dados && x.dados.assentos, van).includes(n)); if (p) return p;
+    const occ = (n) => { const tem = (x) => daVan(x, van) && nums(x.dados && x.dados.assentos, van).includes(n); const p = db.lista.find((x) => OK.includes(x.status) && tem(x)) || db.lista.find((x) => x.status === 'novo' && tem(x)); if (p) return p;
       if (db.fixos[van].includes(n)) return 'f'; if (db.bloqs[van].includes(n)) return 'b'; return null; };
     const A = occ(de), B = occ(para);
     if (!A) return json({ erro: 'A poltrona ' + de + ' está livre: não tem o que mover.' }, 400);
