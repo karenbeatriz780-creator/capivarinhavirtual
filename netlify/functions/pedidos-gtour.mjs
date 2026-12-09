@@ -33,7 +33,7 @@ const ocupados = (db, van, semBloq) => {
   return [...o].sort((a, b) => a - b);
 };
 export default async (req) => {
-  const S = getStore('gtour'), u = new URL(req.url);
+  const S = getStore({ name: 'gtour', consistency: 'strong' }), u = new URL(req.url); // strong: sem isso, logo depois de salvar o painel lia a versão antiga (a troca parecia não acontecer)
   const senha = (process.env.ADMIN_SENHA || '').trim(), adm = senha && (req.headers.get('x-admin-key') || '') === senha;
   const db = (await S.get('pedidos', { type: 'json' }).catch(() => null)) || { seq: 1000, lista: [] };
   if (req.method === 'GET') {
@@ -92,7 +92,9 @@ export default async (req) => {
     });
     if (van === '1') db.bloq = db.bloqs['1'];
     await S.setJSON('pedidos', db);
-    return json({ ok: true, van, fixos: db.fixos[van], bloq: db.bloqs[van] });
+    const conf = {}, pend = {};
+    db.lista.forEach((p) => { if (!daVan(p, van)) return; nums(p.dados && p.dados.assentos, van).forEach((n) => { if (OK.includes(p.status)) conf[n] = p.id; else if (p.status === 'novo') (pend[n] = pend[n] || []).push(p.id); }); });
+    return json({ ok: true, van, total: T, fixos: db.fixos[van], bloq: db.bloqs[van], conf, pend, lista: db.lista });
   }
   if (b.acao === 'criar') {
     if (!adm) return json({ erro: 'Senha incorreta.' }, 401);
