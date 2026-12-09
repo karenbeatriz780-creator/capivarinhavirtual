@@ -25,17 +25,16 @@ function telBR(t) {
   return /^55\d{10,11}$/.test(d) ? '+' + d : null;
 }
 // cria o link de pagamento do pedido. valor em reais. cli = { nome, tel } pra já vir preenchido na InfinitePay.
-export async function criarLinkIP(id, valor, descricao, cli, opts) { // opts.redirect: volta para outra página e sem webhook (ex.: Gusthavo Tour, baixa manual)
+export async function criarLinkIP(id, valor, descricao, cli) {
   const cust = {}; const nm = String((cli && cli.nome) || '').replace(/[^\p{L} '.-]/gu, '').trim().slice(0, 60); const tl = telBR(cli && cli.tel);
   if (nm.length >= 2) cust.name = nm; if (tl) cust.phone_number = tl;
-  try { return await criarLinkIP0(id, valor, descricao, Object.keys(cust).length ? cust : null, opts); }
-  catch (e) { if (!Object.keys(cust).length) throw e; console.error('InfinitePay recusou com dados do cliente, tentando sem:', e.message); return await criarLinkIP0(id, valor, descricao, null, opts); }
+  try { return await criarLinkIP0(id, valor, descricao, Object.keys(cust).length ? cust : null); }
+  catch (e) { if (!Object.keys(cust).length) throw e; console.error('InfinitePay recusou com dados do cliente, tentando sem:', e.message); return await criarLinkIP0(id, valor, descricao, null); }
 }
-async function criarLinkIP0(id, valor, descricao, customer, opts) {
+async function criarLinkIP0(id, valor, descricao, customer) {
   const corpo = { handle: IP_HANDLE, order_nsu: String(id), items: [{ quantity: 1, price: Math.round(Number(valor) * 100), description: String(descricao || 'Música Personalizada').slice(0, 120) }],
     redirect_url: SITE + '/.netlify/functions/infinitepay-retorno?id=' + encodeURIComponent(id),
     webhook_url: SITE + '/.netlify/functions/infinitepay-webhook' };
-  if (opts && opts.redirect) { corpo.redirect_url = opts.redirect; delete corpo.webhook_url; }
   if (customer) corpo.customer = customer;
   if (chave()) corpo.options = { require_delivery_address: false }; // sem endereço (só funciona com a chave da API)
   const ac = new AbortController(), to = setTimeout(() => ac.abort(), 12000);

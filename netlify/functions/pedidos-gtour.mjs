@@ -12,7 +12,8 @@
 //  POST {acao:'mover', van, de, para} (x-admin-key) → troca/move poltrona (reserva ↔ reserva, reserva ↔ organização, ou para uma livre)
 //  POST {acao:'assentos', van, bloq, fixos} → também dá para liberar/mudar as poltronas fixas da organização
 import { getStore } from '@netlify/blobs';
-import { criarLinkIP } from './_infinitepay.mjs';
+import { brcode } from './_pixmanual.mjs';
+const PIX_GT = { chave: 'e3a554e8-5274-4e3b-9f08-48772164cac2', nome: 'GUSTHAVO TOUR', cidade: 'PARAUAPEBAS' }; // chave Pix da conta Nubank CNPJ (passada pelo Gusthavo em 08/12)
 const json = (o, s) => new Response(JSON.stringify(o), { status: s || 200, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
 const TIPOS = ['res'];
 const VANS = { '1': { total: 15, fixos: [1, 2], nome: 'Van 1 · 15 lugares' }, '2': { total: 20, fixos: [1, 2], nome: 'Van 2 · 20 lugares', inicio: [13] }, '3': { total: 20, fixos: [], nome: 'Van 3 · 20 lugares' } };
@@ -75,6 +76,13 @@ export default async (req) => {
       if (!p || !fim || String((p.dados && p.dados.tel) || '').replace(/\D/g, '').slice(-4) !== fim) return json({ erro: 'Reserva não encontrada. Confira o protocolo e o WhatsApp.' }, 404);
       const d = p.dados || {};
       return json({ ok: true, id: p.id, status: p.status, nome: String(d.nome || '').split(' ')[0], assentos: d.assentos || '', van: VANS[vanDe(d.van)].nome, emb: d.emb || '', viagem: d.viagem || '', total: d.total || '', sinal: d.sinal || '', pago: d.pago || '', restante: d.restante || '', pessoas: d.pessoas || '', cidade: d.cidade || '', acomp: d.acomp || '', em: p.em });
+    }
+    if (u.searchParams.get('pix')) { // página de pagamento do cliente (link mandado no WhatsApp)
+      const k = String(u.searchParams.get('pix')).slice(0, 30); let achou = null, dono = null;
+      db.lista.forEach((p) => (p.links || []).forEach((l) => { if (l.k === k) { achou = l; dono = p; } }));
+      if (!achou) return json({ erro: 'Link não encontrado.' }, 404);
+      const d = dono.dados || {};
+      return json({ ok: true, id: dono.id, nome: String(d.nome || '').split(' ')[0], valor: achou.valor, pix: achou.pix, cartao: achou.cartao || '', assentos: d.assentos || '', recebedor: 'Gusthavo Tour (Nubank)' });
     }
     if (!u.searchParams.get('admin')) return json({ ok: true });
     if (!adm) return json({ erro: 'Senha incorreta.' }, 401);
@@ -169,16 +177,17 @@ export default async (req) => {
     }
     p.status = novo; await S.setJSON('pedidos', db); return json({ ok: true });
   }
-  if (b.acao === 'link') { // 🔗 link de pagamento (Pix ou cartão) com o valor que falta — NÃO dá baixa sozinho: o Gusthavo confere no banco e lança no financeiro
+  if (b.acao === 'link') { // 🔗 Pix copia e cola + QR Code (Nubank CNPJ) com o valor que falta — NÃO dá baixa sozinho: o Gusthavo confere no banco e lança no financeiro
     if (!adm) return json({ erro: 'Senha incorreta.' }, 401);
     const p = db.lista.find((x) => x.id === b.id); if (!p) return json({ erro: 'Pedido não encontrado' }, 404);
-    const d = p.dados || {}, valor = Math.round(numBR(b.valor) * 100) / 100;
+    const valor = Math.round(numBR(b.valor) * 100) / 100;
     if (!(valor >= 1)) return json({ erro: 'Coloque o valor do link.' }, 400);
-    let r; try { r = await criarLinkIP(p.id + '-' + Date.now().toString(36), valor, 'Gusthavo Tour · Poço Azul 18/12 · ' + p.id, { nome: d.nome, tel: d.tel }, { redirect: 'https://capivarinhalove.com.br/sites/gusthavotour/' }); }
-    catch (e) { return json({ erro: 'Não deu para gerar o link agora. Tente de novo em instantes.', det: String(e && e.message).slice(0, 200) }, 502); }
-    p.links = (p.links || []).concat([{ url: r.url, valor, em: new Date().toISOString() }]).slice(-10);
+    const k = Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-4);
+    const pix = brcode(valor, p.id + 'P' + ((p.links || []).length + 2), PIX_GT);
+    const cartao = /^https:\/\/[^\s<>"]+$/.test(String(b.cartao || '').trim()) ? String(b.cartao).trim().slice(0, 300) : '';
+    p.links = (p.links || []).concat([{ k, valor, pix, cartao, em: new Date().toISOString() }]).slice(-10);
     await S.setJSON('pedidos', db);
-    return json({ ok: true, id: p.id, url: r.url, valor, links: p.links });
+    return json({ ok: true, id: p.id, url: 'https://capivarinhalove.com.br/sites/gusthavotour/pagar/?k=' + k, pix, valor, cartao });
   }
   if (b.acao === 'editar') { // 💰 financeiro do cliente (total com desconto, quanto recebeu) e nome de quem senta em cada poltrona
     if (!adm) return json({ erro: 'Senha incorreta.' }, 401);

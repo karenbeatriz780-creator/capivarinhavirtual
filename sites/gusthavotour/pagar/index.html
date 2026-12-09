@@ -1,0 +1,25 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Pagamento · Gusthavo Tour</title>
+<style>*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#F6F6F7;color:#1E1F24}
+.w{max-width:440px;margin:0 auto;padding:20px}.h{display:flex;align-items:center;gap:10px;margin-bottom:14px}.h img{height:46px}.h b{font-size:18px}
+.c{background:#fff;border:1px solid #e5e5e7;border-radius:18px;padding:20px;text-align:center}.v{font-size:38px;font-weight:900;color:#E25A00;margin:4px 0}.s{color:#61646B;font-size:14px}
+#qr{display:grid;place-items:center;margin:16px auto;padding:12px;background:#fff;border-radius:12px;width:max-content}textarea{width:100%;height:84px;border:1.5px solid #E3E4E7;border-radius:12px;padding:10px;font:12px monospace;resize:none}
+button,.bt{display:block;width:100%;padding:14px;border:0;border-radius:12px;background:#F26A0B;color:#fff;font:800 16px system-ui;margin-top:10px;cursor:pointer;text-decoration:none}.bt{background:#1E1F24}
+.p{margin-top:14px;text-align:left;font-size:14px;color:#3b3d44;background:#F6F6F7;border-radius:12px;padding:12px 14px}.ok{color:#127a3e;font-weight:800;margin-top:8px;min-height:22px}</style></head>
+<body><div class="w"><div class="h"><img src="../logo.png" alt="Gusthavo Tour"><b>Pagamento da reserva</b></div><div class="c" id="c"><p class="s">Carregando…</p></div></div>
+<script src="qr.js"></script>
+<script>
+(function(){var k=new URLSearchParams(location.search).get('k')||'',c=document.getElementById('c');
+function e(s){return String(s==null?'':s).replace(/[&<>"]/g,function(x){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[x]})}
+function brl(v){return 'R$ '+Number(v||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}
+fetch('/.netlify/functions/pedidos-gtour?pix='+encodeURIComponent(k),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
+ if(!j||!j.ok){c.innerHTML='<p>Link não encontrado. Fale com a Gusthavo Tour no WhatsApp.</p>';return}
+ c.innerHTML='<p class="s">'+(j.nome?e(j.nome)+', este':'Este')+' é o pagamento da sua reserva '+e(j.id)+'<br>Excursão Complexo Poço Azul · 18/12</p><div class="v">'+brl(j.valor)+'</div><p class="s">Pix para <b>'+e(j.recebedor)+'</b></p><div id="qr"></div>'+
+  '<textarea id="cc" readonly>'+e(j.pix)+'</textarea><button id="cp">📋 Copiar Pix copia e cola</button><div class="ok" id="okm"></div>'+
+  (j.cartao?'<a class="bt" href="'+e(j.cartao)+'" target="_blank" rel="noopener">💳 Pagar no cartão de crédito</a>':'')+
+  '<div class="p"><b>Como pagar:</b><br>1. Toque em <b>Copiar Pix copia e cola</b>.<br>2. Abra o app do seu banco → Pix → <b>Pix copia e cola</b>.<br>3. Cole, confira o valor e pague.<br>4. Mande o comprovante no WhatsApp da Gusthavo Tour. ✅</div>';
+ try{var q=document.getElementById('qr');q.innerHTML=QRCodeGen.toSVG(j.pix,{ec:'M',quiet:2});q.firstChild.setAttribute('width','220');q.firstChild.setAttribute('height','220')}catch(x){document.getElementById('qr').remove()}
+ document.getElementById('cp').onclick=function(){var t=document.getElementById('cc');var ok=function(){document.getElementById('okm').textContent='Copiado! Agora cole no app do seu banco.'};
+  if(navigator.clipboard)navigator.clipboard.writeText(j.pix).then(ok).catch(function(){t.select();document.execCommand('copy');ok()});else{t.select();document.execCommand('copy');ok()}};
+}).catch(function(){c.innerHTML='<p>Sem conexão. Tente de novo.</p>'})})();
+</script></body></html>
