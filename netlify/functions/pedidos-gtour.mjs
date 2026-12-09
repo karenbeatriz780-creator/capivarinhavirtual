@@ -80,7 +80,7 @@ export default async (req) => {
       let pixF = null;
       if (OK.includes(p.status) && falta >= 1) { // opções: só a minha passagem · minha reserva (eu + acompanhantes) · tudo que está no meu WhatsApp (conta compartilhada)
         const tk = String(d.tel || '').replace(/\D/g, '').slice(-8), pes = Math.max(1, Number(d.pessoas) || nums(d.assentos, vanDe(d.van)).length || 1);
-        const grupo = tk.length === 8 ? db.lista.filter((x) => OK.includes(x.status) && String((x.dados && x.dados.tel) || '').replace(/\D/g, '').slice(-8) === tk && faltaDe(x) >= 1) : [p];
+        const vistos = new Set(); const grupo = tk.length === 8 ? db.lista.filter((x) => { if (!(OK.includes(x.status) && String((x.dados && x.dados.tel) || '').replace(/\D/g, '').slice(-8) === tk && faltaDe(x) >= 1)) return false; const ch = vanDe(x.dados.van) + '|' + nums(x.dados.assentos, vanDe(x.dados.van)).join(','); if (x !== p && vistos.has(ch)) return false; vistos.add(ch); return true; }) : [p]; // reserva repetida (mesma van e poltronas) não soma 2x
         const op = [];
         if (pes > 1) op.push({ rot: 'Só a minha passagem', det: '1 de ' + pes + ' pessoas', valor: Math.round(falta / pes * 100) / 100, ref: p.id + 'R1' });
         op.push({ rot: pes > 1 ? 'Minha passagem e dos meus acompanhantes' : 'A minha passagem', det: (d.assentos ? 'poltronas ' + d.assentos : ''), valor: falta, ref: p.id + 'R' });
@@ -200,6 +200,17 @@ export default async (req) => {
     p.links = (p.links || []).concat([{ k, valor, pix, cartao, em: new Date().toISOString() }]).slice(-10);
     await S.setJSON('pedidos', db);
     return json({ ok: true, id: p.id, url: 'https://capivarinhalove.com.br/sites/gusthavotour/pagar/?k=' + k, pix, valor, cartao });
+  }
+  if (b.acao === 'grupo') { // 💰 conta compartilhada: o Gusthavo lança o total e o recebido do grupo; divide entre as reservas pelo nº de pessoas
+    if (!adm) return json({ erro: 'Senha incorreta.' }, 401);
+    const ps = (Array.isArray(b.ids) ? b.ids : []).map((id) => db.lista.find((x) => x.id === id)).filter(Boolean);
+    if (!ps.length) return json({ erro: 'Reservas não encontradas' }, 404);
+    const pes = ps.map((p) => Math.max(1, Number(p.dados && p.dados.pessoas) || nums(p.dados && p.dados.assentos, vanDe(p.dados && p.dados.van)).length || 1)), P = pes.reduce((a2, c) => a2 + c, 0);
+    const reparte = (v) => { let resto = Math.round(v * 100); return ps.map((p, i) => { if (i === ps.length - 1) return resto / 100; const c = Math.round(v * 100 * pes[i] / P); resto -= c; return c / 100; }); };
+    const T = String(b.total == null ? '' : b.total).trim() !== '' ? reparte(numBR(b.total)) : null, G = reparte(numBR(b.pago));
+    ps.forEach((p, i) => { const d = p.dados = p.dados || {}; if (T) d.total = brl(T[i]); d.pago = G[i] ? brl(G[i]) : ''; const t = numBR(d.total); d.restante = t - G[i] > 0 ? brl(t - G[i]) : ''; });
+    await S.setJSON('pedidos', db);
+    return json({ ok: true, lista: ps.map((p) => ({ id: p.id, dados: p.dados })) });
   }
   if (b.acao === 'editar') { // 💰 financeiro do cliente (total com desconto, quanto recebeu) e nome de quem senta em cada poltrona
     if (!adm) return json({ erro: 'Senha incorreta.' }, 401);
