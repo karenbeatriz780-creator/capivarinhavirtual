@@ -75,7 +75,10 @@ export default async (req) => {
       const p = db.lista.find((x) => x.id === pr);
       if (!p || !fim || String((p.dados && p.dados.tel) || '').replace(/\D/g, '').slice(-4) !== fim) return json({ erro: 'Reserva não encontrada. Confira o protocolo e o WhatsApp.' }, 404);
       const d = p.dados || {};
-      return json({ ok: true, id: p.id, status: p.status, nome: String(d.nome || '').split(' ')[0], assentos: d.assentos || '', van: VANS[vanDe(d.van)].nome, emb: d.emb || '', viagem: d.viagem || '', total: d.total || '', sinal: d.sinal || '', pago: d.pago || '', restante: d.restante || '', pessoas: d.pessoas || '', cidade: d.cidade || '', acomp: d.acomp || '', em: p.em });
+      const tt = numBR(d.total), rec = numBR(d.pago) || (OK.includes(p.status) ? (numBR(String(d.sinal || '').replace(/\(.*\)/, '')) || tt / 2) : 0);
+      const falta = p.status === 'concluido' ? 0 : Math.round(Math.max(0, tt - rec) * 100) / 100; // o que falta (mesma conta do painel) + Pix do Nubank CNPJ com esse valor
+      const pixF = OK.includes(p.status) && falta >= 1 ? { valor: falta, pix: brcode(falta, p.id + 'R', PIX_GT), prazo: '18/12' } : null;
+      return json({ ok: true, falta: pixF, id: p.id, status: p.status, nome: String(d.nome || '').split(' ')[0], assentos: d.assentos || '', van: VANS[vanDe(d.van)].nome, emb: d.emb || '', viagem: d.viagem || '', total: d.total || '', sinal: d.sinal || '', pago: d.pago || '', restante: d.restante || '', pessoas: d.pessoas || '', cidade: d.cidade || '', acomp: d.acomp || '', em: p.em });
     }
     if (u.searchParams.get('pix')) { // página de pagamento do cliente (link mandado no WhatsApp)
       const k = String(u.searchParams.get('pix')).slice(0, 30); let achou = null, dono = null;
