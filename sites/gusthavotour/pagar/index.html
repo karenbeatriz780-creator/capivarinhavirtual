@@ -14,7 +14,7 @@ function e(s){return String(s==null?'':s).replace(/[&<>"]/g,function(x){return{'
 function brl(v){return 'R$ '+Number(v||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}
 fetch('/.netlify/functions/pedidos-gtour?pix='+encodeURIComponent(k),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
  if(!j||!j.ok){c.innerHTML='<p>Link não encontrado. Fale com a Gusthavo Tour no WhatsApp.</p>';return}
- c.innerHTML='<p class="s">'+(j.nome?e(j.nome)+', este':'Este')+' é o pagamento da sua reserva '+e(j.id)+'<br>Excursão Complexo Poço Azul · 18/12</p><div class="v">'+brl(j.valor)+'</div><p class="s">Pix para <b>'+e(j.recebedor)+'</b></p><div id="qr"></div>'+
+ c.innerHTML='<p class="s">'+(j.nome?e(j.nome)+', este':'Este')+' é o pagamento do restante da sua reserva '+e(j.id)+'<br>Excursão Complexo Poço Azul · 18/12</p><div class="v">'+brl(j.valor)+'</div><p class="s">Pix para <b>'+e(j.recebedor)+'</b></p><div id="qr"></div>'+
   '<textarea id="cc" readonly>'+e(j.pix)+'</textarea><button id="cp">📋 Copiar Pix copia e cola</button><div class="ok" id="okm"></div>'+
   (j.cartao?'<a class="bt" href="'+e(j.cartao)+'" target="_blank" rel="noopener">💳 Pagar no cartão de crédito</a>':'')+
   '<div class="p"><b>Como pagar:</b><br>1. Toque em <b>Copiar Pix copia e cola</b>.<br>2. Abra o app do seu banco → Pix → <b>Pix copia e cola</b>.<br>3. Cole, confira o valor e pague.<br>4. Mande o comprovante no WhatsApp da Gusthavo Tour. ✅</div>';
