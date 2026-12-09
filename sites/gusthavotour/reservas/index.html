@@ -68,8 +68,9 @@ function telK(d){return String((d&&d.tel)||'').replace(/\D/g,'').slice(-8)}
 function chDe(x){var d=x.dados||{};return (d.van||'1')+'|'+String(d.assentos||'').split(/[^0-9]+/).filter(Boolean).sort(function(a,b){return a-b}).join(',')}
 function grupoTodo(p){var k=telK(p.dados);if(!k||k.length<8)return [p];var g=L.filter(function(x){return (x===p||x.status==='confirmado'||x.status==='concluido')&&telK(x.dados)===k});return g.length?g:[p]}
 function donos(){var o={};L.forEach(function(x){if(x.status!=='confirmado'&&x.status!=='concluido')return;var d=x.dados||{};String(d.assentos||'').split(/[^0-9]+/).filter(Boolean).forEach(function(n){o[(d.van||'1')+'|'+(+n)]=x.id})});return o}
-function visivel(x,D){var d=x.dados||{},a=String(d.assentos||'').split(/[^0-9]+/).filter(Boolean);if(x.status!=='confirmado'&&x.status!=='concluido')return true;if(!a.length)return true;D=D||donos();return a.some(function(n){return D[(d.van||'1')+'|'+(+n)]===x.id})}
-function quemTem(x,D){var d=x.dados||{};D=D||donos();return String(d.assentos||'').split(/[^0-9]+/).filter(Boolean).map(function(n){var id=D[(d.van||'1')+'|'+(+n)];if(id===x.id)return '';var o=L.filter(function(y){return y.id===id})[0];return 'a '+n+' é de '+(o?String((o.dados||{}).nome||'').split(' ')[0]+' ('+id+')':id)}).filter(Boolean).join(', ')}
+var CAP={'1':15,'2':20,'3':20};
+function visivel(x,D){var d=x.dados||{},a0=String(d.assentos||'').split(/[^0-9]+/).filter(Boolean),a=a0.filter(function(n){return +n>=1&&+n<=(CAP[d.van||'1']||20)});if(x.status!=='confirmado'&&x.status!=='concluido')return true;if(!a0.length)return true;if(!a.length)return false;D=D||donos();return a.some(function(n){return D[(d.van||'1')+'|'+(+n)]===x.id})}
+function quemTem(x,D){var d=x.dados||{};D=D||donos();return String(d.assentos||'').split(/[^0-9]+/).filter(Boolean).map(function(n){if(+n>(CAP[d.van||'1']||20))return 'a '+n+' não existe na Van '+(d.van||'1');var id=D[(d.van||'1')+'|'+(+n)];if(id===x.id)return '';var o=L.filter(function(y){return y.id===id})[0];return 'a '+n+' é de '+(o?String((o.dados||{}).nome||'').split(' ')[0]+' ('+id+')':id)}).filter(Boolean).join(', ')}
 function grupoDe(p){var D=donos(),g=grupoTodo(p);return g.filter(function(x){return x===p||visivel(x,D)})}
 function repetida(x,g,p){var G=grupoDe(p);if(G.indexOf(x)>=0)return false;return quemTem(x)||'sem poltrona no mapa'}
 function recDe(x){var d=x.dados||{};if(num(d.pago))return num(d.pago);if(x.status==='confirmado'||x.status==='concluido')return num(String(d.sinal||'').replace(/\(.*\)/,''))||num(d.total)/2;return 0}
@@ -105,11 +106,15 @@ function pontoDe(d){var t=String(d.emb||'');var x=t.split(' · ');return x.lengt
 var LT=null;
 function normN(s){return String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z ]/g,' ').split(/\s+/).filter(function(w){return w.length>2&&['dos','das','de','da','do','e'].indexOf(w)<0})}
 function ltCands(){var D=donos();return L.filter(function(p){return (p.status==='confirmado'||p.status==='concluido')&&visivel(p,D)})}
-function ltMatch(nome,C){var t=normN(nome);if(!t.length)return null;var best=null,bs=0;C.forEach(function(p){var u=normN((p.dados||{}).nome);var sc=0;t.forEach(function(w){if(u.indexOf(w)>=0)sc+=(w===t[0]&&w===u[0])?3:1});if(sc>bs){bs=sc;best=p}});return bs>=3||bs>=2?best:null}
-function ltParse(txt){var rows=[],ult='';var ls=String(txt||'').split(/\n/);for(var i=0;i<ls.length;i++){var l=ls[i].trim();if(!l)continue;if(/^resumo/i.test(l.replace(/[^A-Za-zÀ-ú]/g,'')))break;var vs=l.match(/R\$\s*[\d.]*\d(?:,\d{1,2})?/g);
-  if(!vs){if(/[–—-]/.test(l))ult=l.split(/[–—-]/).slice(1).join(' ').trim();continue}
-  var bul=/^[*•\-]/.test(l),nm=bul?l.replace(/^[*•\-\s]+/,'').split(/\s[–—-]\s|\s*R\$/)[0].trim():ult;if(!nm)continue;
-  var v=num(vs[vs.length-1]),q=/valor total|pacote|quitad/i.test(l),pm=l.match(/\((\d+)\s*(passage|vaga|pessoa)/i);rows.push({nome:nm,valor:v,quitado:q,pes:pm?+pm[1]:0,linha:l})}
+function lev(a,b){var m=a.length,n=b.length,d=[],i,j;for(i=0;i<=m;i++){d[i]=[i]}for(j=1;j<=n;j++)d[0][j]=j;for(i=1;i<=m;i++)for(j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[m][n]}
+function simW(a,b){if(a===b)return 1;if(a.length>=4&&b.length>=4&&(a.indexOf(b)>=0||b.indexOf(a)>=0))return .9;var s=1-lev(a,b)/Math.max(a.length,b.length);return s}
+function ltScore(t,u0){var u=u0.slice();for(var z=0;z+1<u0.length;z++)u.push(u0[z]+u0[z+1]);var sc=0;t.forEach(function(w,k){var best=0,bi=-1;u.forEach(function(x,ui){var v=simW(w,x);if(v>best){best=v;bi=ui}});if(best>=.7)sc+=(k===0&&bi===0?2:1)*best});return sc}
+function ltMatch(nome,C){var t=normN(nome);if(!t.length)return null;var best=null,bs=0,seg=0;C.forEach(function(p){var sc=ltScore(t,normN((p.dados||{}).nome));if(sc>bs){seg=bs;bs=sc;best=p}else if(sc>seg)seg=sc});return bs>=1.4&&bs-seg>=.3?best:(bs>=2.5?best:null)}
+function ltParse(txt){var rows=[],ult='';var ls=String(txt||'').split(/\n/);for(var i=0;i<ls.length;i++){var l=ls[i].replace(/\*/g,'').trim();if(!l)continue;if(/^resumo/i.test(l.replace(/[^A-Za-zÀ-ú]/g,'')))break;var vs=l.match(/R\$\s*[\d.]*\d(?:,\d{1,2})?/g);
+  if(!vs){if(/\s[–—-]\s/.test(l))ult=l.split(/\s[–—-]\s/).slice(1).join(' ').trim();continue}
+  if(/^total|^subtotal/i.test(l.replace(/^[•\-\s]+/,'')))continue;
+  var bul=/^([•\-]|\d+[.)])\s*/.test(l),nm=bul?l.replace(/^([•\-]|\d+[.)])\s*/,'').split(/\s[–—-]\s|\s*R\$|\s*\(/)[0].trim():ult;if(!nm)continue;
+  var pg=l.match(/pago\s*(R\$\s*[\d.]*\d(?:,\d{1,2})?)/i),v=num(pg?pg[1]:(/totalizando|total de/i.test(l)?vs[vs.length-1]:vs[vs.length-1])),q=/valor total|pacote|quitad|100%/i.test(l),pm=l.match(/\((\d+)\s*(passage|vaga|pessoa)/i);rows.push({nome:nm,valor:v,quitado:q,pes:pm?+pm[1]:0,linha:l})}
  return rows}
 function ltHtml(){var C=ltCands().slice().sort(function(a,b){return String(a.dados.nome).localeCompare(String(b.dados.nome))});
  var opt=function(sel){return '<option value="">— não achei / pular —</option>'+C.map(function(p){var d=p.dados||{};return '<option value="'+e(p.id)+'"'+(sel===p.id?' selected':'')+'>'+e(d.nome||p.id)+' · '+e(p.id)+' · V'+e(d.van||'1')+' pol. '+e(d.assentos||'')+'</option>'}).join('')};

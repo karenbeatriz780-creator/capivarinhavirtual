@@ -78,10 +78,10 @@ export default async (req) => {
       const faltaDe = (x) => { const dx = x.dados || {}, t = numBR(dx.total), r = numBR(dx.pago) || (OK.includes(x.status) ? (numBR(String(dx.sinal || '').replace(/\(.*\)/, '')) || t / 2) : 0); return x.status === 'concluido' ? 0 : Math.round(Math.max(0, t - r) * 100) / 100; };
       const falta = faltaDe(p); // o que falta (mesma conta do painel) + Pix do Nubank CNPJ com esse valor
       let pixF = null;
-      const mv = mapaDe(db, vanDe(d.van)), aP = nums(d.assentos, vanDe(d.van)), pVis = !aP.length || aP.some((n) => mv.conf[n] === p.id);
+      const mv = mapaDe(db, vanDe(d.van)), aP = nums(d.assentos, vanDe(d.van)), pVis = aP.length ? aP.some((n) => mv.conf[n] === p.id) : !/\d/.test(String(d.assentos || '')); // poltrona que não existe nessa van = reserva antiga
       if (OK.includes(p.status) && falta >= 1 && pVis) { // opções: só a minha passagem · minha reserva (eu + acompanhantes) · tudo que está no meu WhatsApp (conta compartilhada)
         const tk = String(d.tel || '').replace(/\D/g, '').slice(-8), pes = Math.max(1, Number(d.pessoas) || nums(d.assentos, vanDe(d.van)).length || 1);
-        const MPs = {}, visivel = (x) => { const v = vanDe(x.dados && x.dados.van); MPs[v] = MPs[v] || mapaDe(db, v); const a2 = nums(x.dados && x.dados.assentos, v); return !a2.length || a2.some((n) => MPs[v].conf[n] === x.id); }; // reserva antiga (a poltrona está com outra pessoa no mapa) não é cobrada
+        const MPs = {}, visivel = (x) => { const v = vanDe(x.dados && x.dados.van); MPs[v] = MPs[v] || mapaDe(db, v); const a2 = nums(x.dados && x.dados.assentos, v); return a2.length ? a2.some((n) => MPs[v].conf[n] === x.id) : !/\d/.test(String((x.dados && x.dados.assentos) || '')); }; // reserva antiga (a poltrona está com outra pessoa no mapa) não é cobrada
         const grupo = tk.length === 8 ? db.lista.filter((x) => x === p || (OK.includes(x.status) && String((x.dados && x.dados.tel) || '').replace(/\D/g, '').slice(-8) === tk && faltaDe(x) >= 1 && visivel(x))) : [p];
         const op = [];
         if (pes > 1) op.push({ rot: 'Só a minha passagem', det: '1 de ' + pes + ' pessoas', valor: Math.round(falta / pes * 100) / 100, ref: p.id + 'R1' });
