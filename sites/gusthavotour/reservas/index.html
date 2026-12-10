@@ -275,7 +275,7 @@ function nFill(id){var p=L.filter(function(x){return x.id===id})[0];if(!p)return
 document.addEventListener('click',function(ev){if(ev.target.closest&&ev.target.closest('[data-nvcan]')){ev.preventDefault();EDIT=null;['nNome','nTel','nAco','nPol','nPes','nTot','nPag'].forEach(function(i){document.getElementById(i).value=''});nAutoT=nAutoP=true;nCalc();document.getElementById('nOut').innerHTML='';document.getElementById('nCriar').textContent='Criar reserva e gerar comprovante'}});
 function nCalc(){var c=document.getElementById('nCid').value.split('|'),pol=document.getElementById('nPol').value.split(/[^0-9]+/).filter(Boolean),pe=document.getElementById('nPes');
  var n=num(pe.value)||pol.length; if(!pe.value&&pol.length)pe.placeholder=pol.length+' (pelas poltronas)';
- var t=n*Number(c[1]||0); if(n>=4)t-=60;else if(n>=2)t-=20; if(n<1)t=0;
+ var t=n*Number(c[1]||0); if(n<1)t=0; /* sem desconto automático: o Gusthavo ajusta o total se combinar */
  if(nAutoT)document.getElementById('nTot').value=t?String(t):''; var tt=num(document.getElementById('nTot').value);
  if(nAutoP)document.getElementById('nPag').value=tt?String(Math.round(tt/2*100)/100).replace('.',','):''; var pg=num(document.getElementById('nPag').value);
  document.getElementById('nRes').innerHTML='<span>Pessoas</span><b>'+(n||'—')+'</b><span>Total</span><b>'+brl(tt)+'</b><span>Pago</span><b>'+brl(pg)+'</b><span>Falta pagar</span><b>'+brl(Math.max(0,tt-pg))+'</b>'}
