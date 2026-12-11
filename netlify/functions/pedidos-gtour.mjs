@@ -116,6 +116,35 @@ export default async (req) => {
     if (van === '1') db.bloq = db.bloqs['1'];
     await S.setJSON('pedidos', db); return json({ ok: true, van, bloq: db.bloqs[van], fixos: fixosDe(db, van), ocupados: ocupados(db, van) });
   }
+  if (b.acao === 'moverVan') { // 🚐 passa um passageiro para outra van (se a poltrona de destino tiver gente, os dois trocam)
+    if (!adm) return json({ erro: 'Senha incorreta.' }, 401);
+    const vA = vanDe(b.van), vB = vanDe(b.vanPara), de = Number(b.de), para = Number(b.para);
+    if (vA === vB) return json({ erro: 'Escolha outra van.' }, 400);
+    if (!(de >= 1 && de <= VANS[vA].total && para >= 1 && para <= VANS[vB].total)) return json({ erro: 'Poltrona inválida.' }, 400);
+    const MA = mapaDe(db, vA), MB = mapaDe(db, vB);
+    const dono = (M, v, n) => { const id = M.conf[n] || (M.pend[n] && M.pend[n][0]); return id ? db.lista.find((x) => x.id === id) : null; };
+    const A = dono(MA, vA, de); if (!A) return json({ erro: 'A poltrona ' + de + ' da ' + VANS[vA].nome + ' está sem passageiro.' }, 400);
+    if (fixosDe(db, vB).includes(para) || bloqDe(db, vB).includes(para)) return json({ erro: 'A poltrona ' + para + ' da ' + VANS[vB].nome + ' é da organização/bloqueada. Libere ela antes.' }, 409);
+    const B = dono(MB, vB, para);
+    const tira = (X, v, n) => { // se a reserva tem mais de uma poltrona, separa esse passageiro numa reserva própria (com a parte dele do valor)
+      const d = X.dados, seats = nums(d.assentos, v), m = pn(X, v);
+      if (seats.length <= 1) return X;
+      const pes = Math.max(seats.length, Number(d.pessoas) || seats.length), fr = (k) => Math.round(numBR(d[k]) / pes * 100) / 100;
+      db.seq = (db.seq || 1000) + 1;
+      const Y = { id: 'GT' + db.seq, tipo: 'res', status: X.status, em: X.em, painel: true, de: X.id, dados: Object.assign({}, d, { nome: m[n] || d.nome, acomp: '', pnomes: '', pessoas: '1', assentos: String(n) }) };
+      ['total', 'pago', 'restante'].forEach((k) => { if (d[k]) Y.dados[k] = fr(k) ? brl(fr(k)) : ''; });
+      ['total', 'pago'].forEach((k) => { if (d[k]) d[k] = brl(Math.max(0, numBR(d[k]) - fr(k))); });
+      if (d.restante) d.restante = brl(Math.max(0, numBR(d.total) - numBR(d.pago)));
+      delete m[n]; d.assentos = Object.keys(m).map(Number).sort((a2, c) => a2 - c).join(', '); d.pnomes = pnStr(m); d.pessoas = String(Math.max(1, pes - 1));
+      const ac = String(d.acomp || '').split(/\s*[,;+\/]\s*|\s+e\s+/i).filter((x) => x && x.trim().split(/\s+/)[0].toLowerCase() !== String(Y.dados.nome).split(/\s+/)[0].toLowerCase()); d.acomp = ac.join(', ');
+      db.lista.unshift(Y); return Y;
+    };
+    const poe = (X, v, n, nome) => { X.dados.van = v; X.dados.assentos = String(n); X.dados.pnomes = nome ? n + '=' + String(nome).replace(/[;=<>]/g, ' ').slice(0, 30) : ''; X.veiculo = VANS[v].nome + ' · 1 poltrona(s)'; };
+    const nA = pn(A, vA)[de], PA = tira(A, vA, de), nB = B ? pn(B, vB)[para] : '', PB = B ? tira(B, vB, para) : null;
+    poe(PA, vB, para, nA); if (PB) poe(PB, vA, de, nB);
+    await S.setJSON('pedidos', db);
+    return json({ ok: true, lista: db.lista, msg: (nA || PA.id) + ' foi para a ' + VANS[vB].nome + ', poltrona ' + para + (PB ? ' e ' + (nB || PB.id) + ' veio para a ' + VANS[vA].nome + ', poltrona ' + de : '') + '.' });
+  }
   if (b.acao === 'mover') { // segurar e arrastar no painel: troca o que está em "de" com o que está em "para"
     if (!adm) return json({ erro: 'Senha incorreta.' }, 401);
     const van = vanDe(b.van), de = Number(b.de), para = Number(b.para), T = VANS[van].total;
