@@ -116,6 +116,15 @@ export default async (req) => {
     if (van === '1') db.bloq = db.bloqs['1'];
     await S.setJSON('pedidos', db); return json({ ok: true, van, bloq: db.bloqs[van], fixos: fixosDe(db, van), ocupados: ocupados(db, van) });
   }
+  if (b.acao === 'tirarPoltrona') { // 🗑️ tira a pessoa desta poltrona (se era a única poltrona da reserva, a reserva fica cancelada)
+    if (!adm) return json({ erro: 'Senha incorreta.' }, 401);
+    const p = db.lista.find((x) => x.id === b.id); if (!p) return json({ erro: 'Reserva não encontrada' }, 404);
+    const d = p.dados = p.dados || {}, van = vanDe(d.van), n = Number(b.n), m = pn(p, van);
+    if (m[n] === undefined) { if (!nums(d.assentos, van).length) { p.status = 'cancelado'; } } else { delete m[n]; d.assentos = Object.keys(m).map(Number).sort((a2, c) => a2 - c).join(', '); d.pnomes = pnStr(m); if (Number(d.pessoas) > 1) d.pessoas = String(Number(d.pessoas) - 1); }
+    if (!nums(d.assentos, van).length) p.status = 'cancelado';
+    await S.setJSON('pedidos', db);
+    return json(Object.assign({ ok: true, id: p.id, status: p.status, dados: d, lista: db.lista }, mapaDe(db, van)));
+  }
   if (b.acao === 'moverVan') { // 🚐 passa um passageiro para outra van (se a poltrona de destino tiver gente, os dois trocam)
     if (!adm) return json({ erro: 'Senha incorreta.' }, 401);
     const vA = vanDe(b.van), vB = vanDe(b.vanPara), de = Number(b.de), para = Number(b.para);
