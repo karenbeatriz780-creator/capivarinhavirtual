@@ -256,7 +256,7 @@ export default async (req) => {
     if (!adm) return json({ erro: 'Senha incorreta.' }, 401);
     const p = db.lista.find((x) => x.id === b.id); if (!p) return json({ erro: 'Pedido não encontrado' }, 404);
     const d = p.dados = p.dados || {}, van = vanDe(d.van);
-    Object.entries(b.dados || {}).forEach(([k, v]) => { if (['total', 'pago', 'acomp', 'nome', 'tel', 'obs'].includes(k)) d[k] = limpa(v, 300); });
+    Object.entries(b.dados || {}).forEach(([k, v]) => { if (['total', 'pago', 'acomp', 'nome', 'tel', 'obs', 'parc'].includes(k)) d[k] = limpa(v, 300); });
     if (b.dados && ('total' in b.dados || 'pago' in b.dados)) { const t = numBR(d.total), g = numBR(d.pago); d.restante = t - g > 0 ? brl(t - g) : ''; }
     if (b.assento) { const n = Number(b.assento.n), m = pn(p, van); if (m[n] !== undefined) { m[n] = limpa(b.assento.nome, 30) || m[n]; d.pnomes = pnStr(m); } }
     await S.setJSON('pedidos', db);
