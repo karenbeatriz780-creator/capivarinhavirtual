@@ -1805,9 +1805,24 @@ function ligarRecentesLivros(){
   var box=el('lvpRec'); if(!box) return;
   _lvp.recDias=_lvp.recDias||120; _lvp.recSo=_lvp.recSo||'pagos';
   box.innerHTML='<b>📖 Todos os livros</b><div style="font-size:.85rem;color:#888;margin-top:.3rem">Carregando…</div>';
-  lvpPost({acao:'recentes',dias:_lvp.recDias,so:_lvp.recSo==='pagos'?'pagos':''}).then(function(r){
-    if(!r.ok){ box.innerHTML='<b>📖 Todos os livros</b><div style="color:#B4380A">'+esc(r.d.erro||'Não carregou.')+'</div>'; return; }
-    var ls=r.d.livros||[];
+  /* 12/12: pega a lista de TODOS os livros (rápido) e carrega os detalhes de 30 em 30, mostrando conforme chega */
+  var busca=(el('lvpRecBusca')||{}).value||'';
+  lvpPost({acao:'livros-ids'}).then(function(r0){
+    if(!r0.ok||!r0.d.ok){ box.innerHTML='<b>📖 Todos os livros</b><div style="color:#B4380A">'+esc((r0.d&&r0.d.erro)||'Não carregou.')+'</div>'; return; }
+    var ids=r0.d.ids||[],tudo=[],i=0,falhou=0;
+    if(!ids.length){ desenhar([],false); return; }
+    (function lote(){
+      var parte=ids.slice(i,i+30); i+=30;
+      lvpPost({acao:'recentes',ids:parte}).then(function(r){ if(r.ok&&r.d.ok) tudo=tudo.concat(r.d.livros||[]); else falhou+=parte.length; }).catch(function(){ falhou+=parte.length; }).then(function(){
+        var mais=i<ids.length; desenhar(tudo,mais,falhou); if(mais) lote();
+      });
+    })();
+  }).catch(function(){ box.innerHTML='<b>📖 Todos os livros</b><div style="color:#B4380A">Sem conexão.</div>'; });
+  function desenhar(todos,carregando,falhou){
+    var lim=_lvp.recDias>=120?0:Date.now()-_lvp.recDias*864e5;
+    var ls=todos.filter(function(l){ return (_lvp.recSo!=='pagos'||l.pago||l.cortesia)&&(!lim||(l.criadoEm||0)>=lim); }).sort(function(a,b){ return (b.criadoEm||0)-(a.criadoEm||0); });
+    var aberta=document.activeElement&&document.activeElement.getAttribute&&document.activeElement.getAttribute('data-recNum'.toLowerCase());
+    if((aberta||(document.activeElement&&document.activeElement.id==='lvpRecBusca'))&&carregando) return; /* não atrapalha enquanto você digita um número */
     function st(l){
       if((l.pago||l.cortesia)&&l.status==='pronto') return '<span class="lvp-st pub">✅ Livro pronto</span>';
       if(l.pago||l.cortesia) return '<span class="lvp-st" style="background:#FFF6DB;color:#8A5A00">⏳ Criando o livro</span>';
@@ -1829,17 +1844,18 @@ function ligarRecentesLivros(){
           '<button class="pnl-link" data-recWa="'+esc(l.id)+'" data-nome="'+esc(l.nome||'')+'" data-tit="'+esc(l.titulo||'')+'" data-link="'+esc(l.link)+'">💬 Pelo meu WhatsApp</button>'+
           '<a class="pnl-link" href="'+esc(l.link)+'" target="_blank" rel="noopener">👀 Ver</a></div></div></div>';
     }
-    box.innerHTML='<div style="display:flex;align-items:center;gap:.5rem;flex-wrap:wrap"><b style="flex:1">📖 Todos os livros ('+ls.length+')</b>'+
+    box.innerHTML='<div style="display:flex;align-items:center;gap:.5rem;flex-wrap:wrap"><b style="flex:1">📖 Todos os livros ('+ls.length+')'+(carregando?' <small style="color:#888;font-weight:400">carregando mais…</small>':'')+(falhou?' <small style="color:#B4380A;font-weight:400">'+falhou+' não carregaram, toque ↻</small>':'')+'</b>'+
       '<select id="lvpRecSo" style="padding:.35rem;border-radius:8px;border:1px solid #ddd"><option value="pagos"'+(_lvp.recSo==='pagos'?' selected':'')+'>Livros pagos/liberados</option><option value="tudo"'+(_lvp.recSo!=='pagos'?' selected':'')+'>Com as prévias</option></select>'+
       '<select id="lvpRecDias" style="padding:.35rem;border-radius:8px;border:1px solid #ddd">'+[[1,'hoje'],[7,'7 dias'],[30,'30 dias'],[120,'todos']].map(function(o){ return '<option value="'+o[0]+'"'+(o[0]===_lvp.recDias?' selected':'')+'>'+o[1]+'</option>'; }).join('')+'</select>'+
       '<button class="pnl-link" id="lvpRecAtt">↻</button></div>'+
-      '<input id="lvpRecBusca" placeholder="🔎 Buscar por nome ou número" style="width:100%;box-sizing:border-box;margin:.5rem 0 .2rem;padding:.55rem .7rem;border:1px solid #ddd;border-radius:10px;font:inherit">'+
+      '<input id="lvpRecBusca" value="'+esc(busca)+'" placeholder="🔎 Buscar por nome ou número" style="width:100%;box-sizing:border-box;margin:.5rem 0 .2rem;padding:.55rem .7rem;border:1px solid #ddd;border-radius:10px;font:inherit">'+
       '<div style="font-size:.78rem;color:#777;margin:.2rem 0 .4rem">📲 <b>Enviar livro</b> manda pelo sistema (capa + link) pro número do campo — só funciona se a pessoa falou com o WhatsApp da loja nas últimas 24 h. 💬 <b>Pelo meu WhatsApp</b> abre o seu WhatsApp com a mensagem pronta pra esse número (funciona sempre).</div>'+
       '<div id="lvpRecLista">'+(ls.length?ls.map(card).join(''):'<div style="font-size:.85rem;color:#888;margin-top:.4rem">Nenhum livro nesse período.</div>')+'</div>';
-    el('lvpRecDias').onchange=function(){ _lvp.recDias=+this.value; ligarRecentesLivros(); };
-    el('lvpRecSo').onchange=function(){ _lvp.recSo=this.value; ligarRecentesLivros(); };
+    el('lvpRecDias').onchange=function(){ _lvp.recDias=+this.value; desenhar(todos,carregando,falhou); };
+    el('lvpRecSo').onchange=function(){ _lvp.recSo=this.value; desenhar(todos,carregando,falhou); };
     el('lvpRecAtt').onclick=function(){ ligarRecentesLivros(); };
-    el('lvpRecBusca').oninput=function(){ var q=this.value.toLowerCase().trim(),qd=q.replace(/\D/g,''); box.querySelectorAll('.lvr-c').forEach(function(c){ var t=c.getAttribute('data-q'); c.style.display=!q||t.indexOf(q)>=0||(qd.length>=4&&t.indexOf(qd)>=0)?'':'none'; }); };
+    el('lvpRecBusca').oninput=function(){ busca=this.value; var q=this.value.toLowerCase().trim(),qd=q.replace(/\D/g,''); box.querySelectorAll('.lvr-c').forEach(function(c){ var t=c.getAttribute('data-q'); c.style.display=!q||t.indexOf(q)>=0||(qd.length>=4&&t.indexOf(qd)>=0)?'':'none'; }); };
+    if(busca) el('lvpRecBusca').oninput.call(el('lvpRecBusca'));
     function numDe(id){ var i=box.querySelector('[data-recNum="'+id+'"],[data-recnum="'+id+'"]'); return i?i.value.trim():''; }
     box.querySelectorAll('[data-recLib],[data-reclib]').forEach(function(b){ b.onclick=function(){
       var id=b.getAttribute('data-recLib')||b.getAttribute('data-reclib'); b.disabled=true; b.textContent='Liberando…';
@@ -1865,7 +1881,7 @@ function ligarRecentesLivros(){
       var txt='📖✨ *'+(tit||'Livro Mágico')+'*\n\nO livro de *'+nm+'* está aqui! Toque pra ler e ouvir as músicas:\n'+link+' 💛';
       window.open('https://wa.me/'+n+'?text='+encodeURIComponent(txt),'_blank');
     }; });
-  }).catch(function(){ box.innerHTML='<b>📖 Todos os livros</b><div style="color:#B4380A">Sem conexão.</div>'; });
+  }
 }
 function ligarRelatorioLivros(){
   var box=el('lvpRel'); if(!box) return;

@@ -449,6 +449,30 @@ export default async (req) => {
       try { await avancarLivro(id, process.env.URL || new URL(req.url).origin); } catch (e) {}
       return json({ ok: true });
     }
+    if (b.acao === 'livros-ids') {
+      // 📖 12/12: TODOS os livros = todo pedido que tem capa guardada (1 listagem só, rápida) + os dos últimos 7 dias
+      const vistos = {};
+      try { const r = await loja().list({ prefix: 'img/L' }); (r && r.blobs || []).forEach((x) => { const m = /^img\/(L[0-9a-f]{14})\//.exec(x.key); if (m) vistos[m[1]] = 1; }); } catch (e) { console.error('livros-ids', e && e.message); }
+      try { const idx = await lerDias().catch(() => null); (await idsDosDiasTudo(idx, 7, 'p')).forEach((x) => { if (/^L[0-9a-f]{14}$/.test(x)) vistos[x] = 1; }); } catch (e) {}
+      return json({ ok: true, ids: Object.keys(vistos) });
+    }
+    if (b.acao === 'recentes' && Array.isArray(b.ids)) {
+      // detalhes de um lote de livros (o painel pede de 30 em 30)
+      const ids = b.ids.map(String).filter((x) => /^L[0-9a-f]{14}$/.test(x)).slice(0, 40);
+      const pres = getStore('presentes'), zl = getStore('whatsapp'), temas = await lerTemas();
+      const gs = (await Promise.all(ids.map((id) => pres.get(id, { type: 'json' }).catch(() => null)))).filter((g) => g && g.livro && !g.cancelado && !g.pacoteDe);
+      const lista = await Promise.all(gs.map(async (g) => {
+        const L = g.livro, t = temas.find((x) => x.id === L.tema);
+        const env = await zl.get('lvadmzap_' + g.id, { type: 'json' }).catch(() => null);
+        return { id: g.id, nome: L.nome, idade: L.idade === 0 ? (L.idadeMeses || 0) + ' meses' : (L.idade || '?') + ' anos',
+          tema: L.tema === 'propria' ? '✨ História própria' : t ? (t.emoji || '📖') + ' ' + t.nome : L.tema,
+          titulo: flex((L.temaProprio && L.temaProprio.titulo) || (t && t.titulo) || '', L.nome, L.genero).replace(/\{nome\}/g, L.nome),
+          whatsapp: L.zapEntrega || g.whatsapp || '', criadoEm: g.criadoEm || null, pago: !!g.pago, cortesia: !!g.cortesia, status: L.status || '',
+          capa: L.capa && L.capa.ok ? '/.netlify/functions/livro-img?k=' + encodeURIComponent('img/' + g.id + '/capa') + '&t=' + L.token : null,
+          link: '/#/livro/' + g.id + '.' + L.token, enviadoEm: env ? env.em : null };
+      }));
+      return json({ ok: true, livros: lista });
+    }
     if (b.acao === 'recentes') {
       // 📖 LIVROS RECENTES: prévias e livros dos últimos dias (mais novo primeiro), pra liberar e mandar no WhatsApp
       const dias = Math.max(1, Math.min(120, parseInt(b.dias, 10) || 3)); // 12/12: até 120 dias = todos os livros
