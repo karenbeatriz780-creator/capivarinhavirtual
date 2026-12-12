@@ -203,9 +203,10 @@ document.addEventListener('click',function(ev){var t=ev.target.closest&&ev.targe
  if(t.dataset.ovok){t.disabled=true;t.textContent='Passando…';api({acao:'moverVan',van:OV.van,de:OV.de,vanPara:OV.vanPara,para:OV.para}).then(function(j){L=j.lista;var vp=OV.vanPara,pp=OV.para;OV=null;PV=vp;SS=pp;MP=null;draw();mapa();toast2(j.msg||'Pronto')}).catch(function(j){t.disabled=false;t.textContent='✅ Confirmar';toast2((j&&j.erro)||'Não deu.')})}
 });
 /* 💰 RELATÓRIO DE LUCRO: receita das reservas (sem as canceladas) menos os gastos (editáveis, guardados neste aparelho) */
-var CU0={v1:2300,v2:3700,v3:3700,v4:0,v5:2300,v6:3700,v7:0,an:1000,ag:340,ou:0,an2:0,ag2:0,ou2:0};
+var CU0={v1:2300,v2:3700,v3:3700,v4:0,v5:2300,v6:3700,v7:0,an:1300,ag:340,ou:0,an2:0,ag2:0,ou2:0};
 /* 12/12: o lucro é SÓ da data da aba aberta (18/12 ou 26/12). A VIP de R$ 4.000 que foi digitada no campo de 26/12 passa pra VIP de 18/12 (uma vez só). */
-function cus(){var c=null;try{c=JSON.parse(localStorage.getItem('gt_custos')||'null')}catch(x){}c=Object.assign({},CU0,c||{});if(!c.mig12&&c.v7>0&&!c.v4){c.v4=c.v7;c.v7=0}if(!c.mig12){c.mig12=1;try{localStorage.setItem('gt_custos',JSON.stringify(c))}catch(x){}}return c}
+function cus(){var c=null;try{c=JSON.parse(localStorage.getItem('gt_custos')||'null')}catch(x){}c=Object.assign({},CU0,c||{});if(!c.mig12&&c.v7>0&&!c.v4){c.v4=c.v7;c.v7=0}if(!c.mig13){c.mig13=1;c.an=1300;c.mig12=1;try{localStorage.setItem('gt_custos',JSON.stringify(c))}catch(x){}} /* 12/12: anúncio do dia 18 passou pra R$ 1.300 */
+ if(!c.mig12){c.mig12=1;try{localStorage.setItem('gt_custos',JSON.stringify(c))}catch(x){}}return c}
 var LC_K={'18/12':{vans:['1','2','3','4'],v:[['v1','Van 1 · 15'],['v2','Van 2 · 20'],['v3','Van 3 · 20'],['v4','⭐ Van 4 VIP']],x:['an','ag','ou']},'26/12':{vans:['5','6','7'],v:[['v5','Van 1 · 15'],['v6','Van 2 · 20'],['v7','⭐ Van VIP']],x:['an2','ag2','ou2']}};
 var LC_FIX={'1':2,'2':2,'5':2},LC_MED=285; /* poltronas da organização; preço médio (R$ 295 Parauapebas / R$ 275 Marabá) */
 function pgDe(p){var d=p.dados||{},t=num(d.total);if(p.status==='concluido')return t;if(d.pago)return Math.min(num(d.pago),t||num(d.pago));return p.status==='confirmado'?t/2:0}
