@@ -203,18 +203,25 @@ document.addEventListener('click',function(ev){var t=ev.target.closest&&ev.targe
  if(t.dataset.ovok){t.disabled=true;t.textContent='Passando…';api({acao:'moverVan',van:OV.van,de:OV.de,vanPara:OV.vanPara,para:OV.para}).then(function(j){L=j.lista;var vp=OV.vanPara,pp=OV.para;OV=null;PV=vp;SS=pp;MP=null;draw();mapa();toast2(j.msg||'Pronto')}).catch(function(j){t.disabled=false;t.textContent='✅ Confirmar';toast2((j&&j.erro)||'Não deu.')})}
 });
 /* 💰 RELATÓRIO DE LUCRO: receita das reservas (sem as canceladas) menos os gastos (editáveis, guardados neste aparelho) */
-var CU0={v1:2300,v2:3700,v3:3700,v4:0,v5:2300,v6:3700,v7:0,an:1000,ag:340,ou:0};
-function cus(){try{var c=JSON.parse(localStorage.getItem('gt_custos')||'null');if(c)return Object.assign({},CU0,c)}catch(x){}return Object.assign({},CU0)}
+var CU0={v1:2300,v2:3700,v3:3700,v4:0,v5:2300,v6:3700,v7:0,an:1000,ag:340,ou:0,an2:0,ag2:0,ou2:0};
+/* 12/12: o lucro é SÓ da data da aba aberta (18/12 ou 26/12). A VIP de R$ 4.000 que foi digitada no campo de 26/12 passa pra VIP de 18/12 (uma vez só). */
+function cus(){var c=null;try{c=JSON.parse(localStorage.getItem('gt_custos')||'null')}catch(x){}c=Object.assign({},CU0,c||{});if(!c.mig12&&c.v7>0&&!c.v4){c.v4=c.v7;c.v7=0}if(!c.mig12){c.mig12=1;try{localStorage.setItem('gt_custos',JSON.stringify(c))}catch(x){}}return c}
+var LC_K={'18/12':{vans:['1','2','3','4'],v:[['v1','Van 1 · 15'],['v2','Van 2 · 20'],['v3','Van 3 · 20'],['v4','⭐ Van 4 VIP']],x:['an','ag','ou']},'26/12':{vans:['5','6','7'],v:[['v5','Van 1 · 15'],['v6','Van 2 · 20'],['v7','⭐ Van VIP']],x:['an2','ag2','ou2']}};
+var LC_FIX={'1':2,'2':2,'5':2},LC_MED=285; /* poltronas da organização; preço médio (R$ 295 Parauapebas / R$ 275 Marabá) */
 function pgDe(p){var d=p.dados||{},t=num(d.total);if(p.status==='concluido')return t;if(d.pago)return Math.min(num(d.pago),t||num(d.pago));return p.status==='confirmado'?t/2:0}
-function lucHtml(){var c=cus(),gast=c.v1+c.v2+c.v3+(c.v4||0)+(c.v5||0)+(c.v6||0)+(c.v7||0)+c.an+c.ag+c.ou;
- var DD=donos(),cf=L.filter(function(p){return (p.status==='confirmado'||p.status==='concluido')&&visivel(p,DD)}),nv=L.filter(function(p){return p.status==='novo'});
+function lucHtml(){var c=cus(),DT=DTo(PV),K=LC_K[DT]||LC_K['18/12'],daData=function(p){return K.vans.indexOf(String((p.dados||{}).van||'1'))>=0};
+ var gast=0;K.v.forEach(function(v){gast+=Number(c[v[0]])||0});K.x.forEach(function(k){gast+=Number(c[k])||0});
+ var DD=donos(),cf=L.filter(function(p){return (p.status==='confirmado'||p.status==='concluido')&&visivel(p,DD)&&daData(p)}),nv=L.filter(function(p){return p.status==='novo'&&daData(p)});
  var rec=0,pg=0,pes=0,recN=0,pesN=0;cf.forEach(function(p){rec+=num((p.dados||{}).total);pg+=pgDe(p);pes+=nPes(p)});nv.forEach(function(p){recN+=num((p.dados||{}).total);pesN+=nPes(p)});
- var luc=rec-gast,lucN=luc+recN,cx=pg-0;
- var inp=function(k,t){return '<label class="lc-i"><span>'+t+'</span><input type="number" inputmode="decimal" data-cu="'+k+'" value="'+c[k]+'"></label>'};
- return '<div class="mp lc"><h3>💰 Lucro da excursão</h3>'+
+ /* poltronas ainda livres em cada van dessa data → quanto entra se vender tudo */
+ var livN=0,livV=0;K.vans.forEach(function(v){var oc={};L.forEach(function(p){var d=p.dados||{};if(p.status==='cancelado'||String(d.van||'1')!==v)return;String(d.assentos||'').split(/[^0-9]+/).filter(Boolean).forEach(function(n){if(+n>=1&&+n<=CAP[v])oc[+n]=1})});var f=Object.keys(oc).length+(LC_FIX[v]||0);if(LC_FIX[v]){if(oc[1])f--;if(oc[2])f--}var l=Math.max(0,CAP[v]-f);if(v==='4'||v==='7')livV+=l;else livN+=l});
+ var recL=livN*LC_MED+livV*339,luc=rec-gast,lucN=luc+recN,lucT=lucN+recL;
+ var inp=function(k,t){return '<label class="lc-i"><span>'+t+'</span><input type="number" inputmode="decimal" data-cu="'+k+'" value="'+(Number(c[k])||0)+'"></label>'};
+ return '<div class="mp lc"><h3>💰 Lucro da excursão · '+DT+'</h3>'+
  '<div class="lc-big '+(luc>=0?'ok':'neg')+'"><small>Lucro com as reservas confirmadas</small><b>'+brl(luc)+'</b><span>'+pes+' passageiros · receita '+brl(rec)+' − gastos '+brl(gast)+'</span></div>'+
  '<div class="lc-g"><div><small>Já recebido</small><b>'+brl(pg)+'</b></div><div><small>A receber no embarque</small><b>'+brl(Math.max(0,rec-pg))+'</b></div><div><small>Pendentes (novo)</small><b>'+brl(recN)+'</b><span>'+pesN+(pesN===1?' pessoa':' pessoas')+'</span></div><div><small>Lucro se os pendentes confirmarem</small><b>'+brl(lucN)+'</b></div></div>'+
- '<details class="lc-d"><summary>Gastos (toque para editar) · total '+brl(gast)+'</summary><div class="lc-f">'+inp('v1','18/12 · Van 1 · 15')+inp('v2','18/12 · Van 2 · 20')+inp('v3','18/12 · Van 3 · 20')+inp('v4','18/12 · Van 4 VIP')+inp('v5','26/12 · Van 1 · 15')+inp('v6','26/12 · Van 2 · 20')+inp('v7','26/12 · Van VIP')+inp('an','Anúncio')+inp('ag','Água e refri')+inp('ou','Outros')+'</div><p class="lc-n">Os gastos ficam guardados neste aparelho.</p></details></div>'}
+ '<div class="lc-big '+(lucT>=0?'ok':'neg')+'" style="margin-top:10px"><small>🚐 Lucro se vender todas as poltronas</small><b>'+brl(lucT)+'</b><span>'+(livN+livV)+' poltronas livres'+(livV?' ('+livV+' na VIP a R$ 339)':'')+' · + '+brl(recL)+(livN?' (média R$ '+LC_MED+' nas normais)':'')+'</span></div>'+
+ '<details class="lc-d"><summary>Gastos de '+DT+' (toque para editar) · total '+brl(gast)+'</summary><div class="lc-f">'+K.v.map(function(v){return inp(v[0],v[1])}).join('')+inp(K.x[0],'Anúncio')+inp(K.x[1],'Água e refri')+inp(K.x[2],'Outros')+'</div><p class="lc-n">Os gastos ficam guardados neste aparelho. Pra ver a outra data, troque a aba da van lá em cima.</p></details></div>'}
 document.addEventListener('change',function(ev){var k=ev.target&&ev.target.getAttribute&&ev.target.getAttribute('data-cu');if(!k)return;var c=cus();c[k]=Number(ev.target.value)||0;try{localStorage.setItem('gt_custos',JSON.stringify(c))}catch(x){}var w=document.getElementById('lucw');if(w){w.innerHTML=lucHtml();var d=w.querySelector('details');if(d)d.open=true}});
 function pxHtml(){var at=L.filter(function(p){return p.status!=='cancelado'});
  var tot=0,por={};at.forEach(function(p){var c=cidDe(p.dados),n=nPes(p);tot+=n;por[c]=(por[c]||0)+n});
