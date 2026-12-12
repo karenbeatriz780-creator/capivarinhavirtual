@@ -1800,37 +1800,47 @@ function ligarVitrinePnl(){
 _lvp.relDias=_lvp.relDias||30;
 function lvTempo(ms){ if(ms==null||ms<0) return '—'; var s=Math.round(ms/1000); if(s<90) return s+' s'; var m=Math.round(s/60); if(m<90) return m+' min'; return (m/60).toFixed(1).replace('.',',')+' h'; }
 function lvMedia(l){ l=l.filter(function(x){ return x!=null&&x>=0; }); if(!l.length) return null; l.sort(function(a,b){ return a-b; }); return l[Math.floor(l.length/2)]; }
-/* 📖 LIVROS RECENTES: liberar (cria o livro) e mandar no WhatsApp da pessoa (capa + nome do livro + nome da criança) */
+/* 📖 TODOS OS LIVROS (12/12): lista com nome, número, ver, e reenviar pro número (pelo sistema ou pelo seu WhatsApp) */
 function ligarRecentesLivros(){
   var box=el('lvpRec'); if(!box) return;
-  _lvp.recDias=_lvp.recDias||3;
-  box.innerHTML='<b>📖 Livros recentes</b><div style="font-size:.85rem;color:#888;margin-top:.3rem">Carregando…</div>';
-  lvpPost({acao:'recentes',dias:_lvp.recDias}).then(function(r){
-    if(!r.ok){ box.innerHTML='<b>📖 Livros recentes</b><div style="color:#B4380A">'+esc(r.d.erro||'Não carregou.')+'</div>'; return; }
+  _lvp.recDias=_lvp.recDias||120; _lvp.recSo=_lvp.recSo||'pagos';
+  box.innerHTML='<b>📖 Todos os livros</b><div style="font-size:.85rem;color:#888;margin-top:.3rem">Carregando…</div>';
+  lvpPost({acao:'recentes',dias:_lvp.recDias,so:_lvp.recSo==='pagos'?'pagos':''}).then(function(r){
+    if(!r.ok){ box.innerHTML='<b>📖 Todos os livros</b><div style="color:#B4380A">'+esc(r.d.erro||'Não carregou.')+'</div>'; return; }
     var ls=r.d.livros||[];
     function st(l){
-      if(l.pago&&l.status==='pronto') return '<span class="lvp-st pub">✅ Livro pronto</span>';
-      if(l.pago) return '<span class="lvp-st" style="background:#FFF6DB;color:#8A5A00">⏳ Criando o livro</span>';
+      if((l.pago||l.cortesia)&&l.status==='pronto') return '<span class="lvp-st pub">✅ Livro pronto</span>';
+      if(l.pago||l.cortesia) return '<span class="lvp-st" style="background:#FFF6DB;color:#8A5A00">⏳ Criando o livro</span>';
       return '<span class="lvp-st ras">Prévia</span>';
     }
-    box.innerHTML='<div style="display:flex;align-items:center;gap:.5rem;flex-wrap:wrap"><b style="flex:1">📖 Livros recentes</b>'+
-      '<select id="lvpRecDias" style="padding:.35rem;border-radius:8px;border:1px solid #ddd">'+[1,3,7,15].map(function(n){ return '<option value="'+n+'"'+(n===_lvp.recDias?' selected':'')+'>'+(n===1?'hoje':n+' dias')+'</option>'; }).join('')+'</select>'+
+    function so9(n){ return String(n||'').replace(/\D/g,''); }
+    function waNum(n){ n=so9(n); if(n.length>=10&&(!/^55/.test(n)||n.length<=11)) n='55'+n; return n; }
+    function card(l){
+      var dt=l.criadoEm?new Date(l.criadoEm).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
+      return '<div class="lvr-c" data-q="'+esc((String(l.nome||'')+' '+so9(l.whatsapp)+' '+(l.titulo||'')).toLowerCase())+'" style="display:flex;gap:.6rem;border-top:1px solid #f0f0f0;padding:.6rem 0;align-items:flex-start">'+
+        (l.capa?'<img src="'+esc(l.capa)+'" alt="" loading="lazy" style="width:54px;height:72px;object-fit:cover;border-radius:8px;flex:none">':'<div style="width:54px;height:72px;border-radius:8px;background:#F3EEFA;display:grid;place-items:center;flex:none">📖</div>')+
+        '<div style="flex:1;min-width:0;font-size:.85rem"><b>'+esc(l.nome||'')+'</b> · '+esc(l.idade||'')+'<div style="color:#555">'+esc(l.titulo||l.tema||'')+'</div>'+
+        '<div style="color:#888;font-size:.78rem">'+dt+(l.enviadoEm?' · ✅ enviado '+new Date(l.enviadoEm).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'')+'</div>'+
+        '<div style="margin:.25rem 0">'+st(l)+'</div>'+
+        '<label style="display:flex;align-items:center;gap:.35rem;margin:.3rem 0;font-size:.8rem;color:#555">📱<input data-recNum="'+esc(l.id)+'" inputmode="tel" value="'+esc(l.whatsapp||'')+'" placeholder="WhatsApp da pessoa" style="flex:1;min-width:0;padding:.4rem .5rem;border:1px solid #ddd;border-radius:8px;font:inherit"></label>'+
+        '<div style="display:flex;gap:.35rem;flex-wrap:wrap">'+
+          (!(l.pago||l.cortesia)?'<button class="pnl-link" data-recLib="'+esc(l.id)+'">🔓 Liberar e criar o livro</button>':'')+
+          '<button class="pnl-link" data-recZap="'+esc(l.id)+'">📲 Enviar livro</button>'+
+          '<button class="pnl-link" data-recWa="'+esc(l.id)+'" data-nome="'+esc(l.nome||'')+'" data-tit="'+esc(l.titulo||'')+'" data-link="'+esc(l.link)+'">💬 Pelo meu WhatsApp</button>'+
+          '<a class="pnl-link" href="'+esc(l.link)+'" target="_blank" rel="noopener">👀 Ver</a></div></div></div>';
+    }
+    box.innerHTML='<div style="display:flex;align-items:center;gap:.5rem;flex-wrap:wrap"><b style="flex:1">📖 Todos os livros ('+ls.length+')</b>'+
+      '<select id="lvpRecSo" style="padding:.35rem;border-radius:8px;border:1px solid #ddd"><option value="pagos"'+(_lvp.recSo==='pagos'?' selected':'')+'>Livros pagos/liberados</option><option value="tudo"'+(_lvp.recSo!=='pagos'?' selected':'')+'>Com as prévias</option></select>'+
+      '<select id="lvpRecDias" style="padding:.35rem;border-radius:8px;border:1px solid #ddd">'+[[1,'hoje'],[7,'7 dias'],[30,'30 dias'],[120,'todos']].map(function(o){ return '<option value="'+o[0]+'"'+(o[0]===_lvp.recDias?' selected':'')+'>'+o[1]+'</option>'; }).join('')+'</select>'+
       '<button class="pnl-link" id="lvpRecAtt">↻</button></div>'+
-      '<div style="font-size:.8rem;color:#777;margin:.3rem 0 .4rem">Liberar cria o livro inteiro (sem pagamento). Enviar manda 1 mensagem com a capa, o nome do livro e da criança (~R$ 0,035).</div>'+
-      (ls.length?ls.map(function(l){
-        var dt=l.criadoEm?new Date(l.criadoEm).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
-        return '<div style="display:flex;gap:.6rem;border-top:1px solid #f0f0f0;padding:.55rem 0;align-items:flex-start">'+
-          (l.capa?'<img src="'+esc(l.capa)+'" alt="" loading="lazy" style="width:54px;height:72px;object-fit:cover;border-radius:8px;flex:none">':'<div style="width:54px;height:72px;border-radius:8px;background:#F3EEFA;display:grid;place-items:center;flex:none">📖</div>')+
-          '<div style="flex:1;min-width:0;font-size:.85rem"><b>'+esc(l.nome||'')+'</b> · '+esc(l.idade||'')+'<div style="color:#555">'+esc(l.titulo||l.tema||'')+'</div>'+
-          '<div style="color:#888;font-size:.78rem">'+dt+(l.whatsapp?' · 📱 '+esc(l.whatsapp):' · sem WhatsApp')+(l.enviadoEm?' · ✅ enviado '+new Date(l.enviadoEm).toLocaleString('pt-BR',{hour:'2-digit',minute:'2-digit'}):'')+'</div>'+
-          '<div style="margin:.25rem 0">'+st(l)+'</div>'+
-          '<div style="display:flex;gap:.35rem;flex-wrap:wrap">'+
-            (!l.pago?'<button class="pnl-link" data-recLib="'+esc(l.id)+'">🔓 Liberar e criar o livro</button>':'')+
-            (l.whatsapp?'<button class="pnl-link" data-recZap="'+esc(l.id)+'">📲 Enviar no WhatsApp</button>':'')+
-            '<a class="pnl-link" href="'+esc(l.link)+'" target="_blank" rel="noopener">👀 Ver</a></div></div></div>';
-      }).join(''):'<div style="font-size:.85rem;color:#888;margin-top:.4rem">Nenhum livro nesse período.</div>');
+      '<input id="lvpRecBusca" placeholder="🔎 Buscar por nome ou número" style="width:100%;box-sizing:border-box;margin:.5rem 0 .2rem;padding:.55rem .7rem;border:1px solid #ddd;border-radius:10px;font:inherit">'+
+      '<div style="font-size:.78rem;color:#777;margin:.2rem 0 .4rem">📲 <b>Enviar livro</b> manda pelo sistema (capa + link) pro número do campo — só funciona se a pessoa falou com o WhatsApp da loja nas últimas 24 h. 💬 <b>Pelo meu WhatsApp</b> abre o seu WhatsApp com a mensagem pronta pra esse número (funciona sempre).</div>'+
+      '<div id="lvpRecLista">'+(ls.length?ls.map(card).join(''):'<div style="font-size:.85rem;color:#888;margin-top:.4rem">Nenhum livro nesse período.</div>')+'</div>';
     el('lvpRecDias').onchange=function(){ _lvp.recDias=+this.value; ligarRecentesLivros(); };
+    el('lvpRecSo').onchange=function(){ _lvp.recSo=this.value; ligarRecentesLivros(); };
     el('lvpRecAtt').onclick=function(){ ligarRecentesLivros(); };
+    el('lvpRecBusca').oninput=function(){ var q=this.value.toLowerCase().trim(),qd=q.replace(/\D/g,''); box.querySelectorAll('.lvr-c').forEach(function(c){ var t=c.getAttribute('data-q'); c.style.display=!q||t.indexOf(q)>=0||(qd.length>=4&&t.indexOf(qd)>=0)?'':'none'; }); };
+    function numDe(id){ var i=box.querySelector('[data-recNum="'+id+'"],[data-recnum="'+id+'"]'); return i?i.value.trim():''; }
     box.querySelectorAll('[data-recLib],[data-reclib]').forEach(function(b){ b.onclick=function(){
       var id=b.getAttribute('data-recLib')||b.getAttribute('data-reclib'); b.disabled=true; b.textContent='Liberando…';
       lvpPost({acao:'livro-liberar',id:id}).then(function(x){
@@ -1839,14 +1849,23 @@ function ligarRecentesLivros(){
       }).catch(function(){ b.disabled=false; b.textContent='🔓 Liberar e criar o livro'; toast('Sem conexão.'); });
     }; });
     box.querySelectorAll('[data-recZap],[data-reczap]').forEach(function(b){ b.onclick=function(){
-      var id=b.getAttribute('data-recZap')||b.getAttribute('data-reczap'); b.disabled=true; b.textContent='Enviando…';
-      lvpPost({acao:'enviar-zap',id:id}).then(function(x){
-        b.disabled=false; b.textContent='📲 Enviar no WhatsApp';
-        if(x.ok&&x.d.ok){ toast('✅ Enviado no WhatsApp!'); ligarRecentesLivros(); return; }
-        toast((x.d&&x.d.erro)||'Não deu pra enviar.');
-      }).catch(function(){ b.disabled=false; b.textContent='📲 Enviar no WhatsApp'; toast('Sem conexão.'); });
+      var id=b.getAttribute('data-recZap')||b.getAttribute('data-reczap'),n=numDe(id);
+      if(so9(n).length<10){ toast('Coloque o WhatsApp com DDD.'); return; }
+      b.disabled=true; b.textContent='Enviando…';
+      lvpPost({acao:'enviar-zap',id:id,numero:n}).then(function(x){
+        b.disabled=false; b.textContent='📲 Enviar livro';
+        if(x.ok&&x.d.ok){ toast('✅ Livro enviado no WhatsApp!'); return; }
+        toast((x.d&&x.d.erro)||'Não deu pra enviar. Use 💬 Pelo meu WhatsApp.');
+      }).catch(function(){ b.disabled=false; b.textContent='📲 Enviar livro'; toast('Sem conexão.'); });
     }; });
-  }).catch(function(){ box.innerHTML='<b>📖 Livros recentes</b><div style="color:#B4380A">Sem conexão.</div>'; });
+    box.querySelectorAll('[data-recWa],[data-recwa]').forEach(function(b){ b.onclick=function(){
+      var id=b.getAttribute('data-recWa')||b.getAttribute('data-recwa'),n=waNum(numDe(id));
+      if(n.length<12){ toast('Coloque o WhatsApp com DDD.'); return; }
+      var link=location.origin+b.getAttribute('data-link'),tit=b.getAttribute('data-tit'),nm=b.getAttribute('data-nome');
+      var txt='📖✨ *'+(tit||'Livro Mágico')+'*\n\nO livro de *'+nm+'* está aqui! Toque pra ler e ouvir as músicas:\n'+link+' 💛';
+      window.open('https://wa.me/'+n+'?text='+encodeURIComponent(txt),'_blank');
+    }; });
+  }).catch(function(){ box.innerHTML='<b>📖 Todos os livros</b><div style="color:#B4380A">Sem conexão.</div>'; });
 }
 function ligarRelatorioLivros(){
   var box=el('lvpRel'); if(!box) return;

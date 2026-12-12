@@ -451,13 +451,13 @@ export default async (req) => {
     }
     if (b.acao === 'recentes') {
       // 📖 LIVROS RECENTES: prévias e livros dos últimos dias (mais novo primeiro), pra liberar e mandar no WhatsApp
-      const dias = Math.max(1, Math.min(30, parseInt(b.dias, 10) || 3));
+      const dias = Math.max(1, Math.min(120, parseInt(b.dias, 10) || 3)); // 12/12: até 120 dias = todos os livros
       const idx = await lerDias().catch(() => null);
-      const ids = [...new Set((await idsDosDiasTudo(idx, dias, 'p')).filter((x) => /^L[0-9a-f]{14}$/.test(x)))].slice(-200);
+      const ids = [...new Set((await idsDosDiasTudo(idx, dias, 'p')).filter((x) => /^L[0-9a-f]{14}$/.test(x)))].slice(-800);
       const pres = getStore('presentes'), zl = getStore('whatsapp');
       const gs = (await Promise.all(ids.map((id) => pres.get(id, { type: 'json' }).catch(() => null)))).filter((g) => g && g.livro && !g.cancelado && !g.pacoteDe);
       const temas = await lerTemas();
-      const lista = await Promise.all(gs.sort((a, c) => (c.criadoEm || 0) - (a.criadoEm || 0)).slice(0, 80).map(async (g) => {
+      const lista = await Promise.all(gs.sort((a, c) => (c.criadoEm || 0) - (a.criadoEm || 0)).slice(0, b.so === 'pagos' ? 800 : 400).filter((g) => b.so !== 'pagos' || g.pago || g.cortesia).map(async (g) => {
         const L = g.livro, t = temas.find((x) => x.id === L.tema);
         const env = await zl.get('lvadmzap_' + g.id, { type: 'json' }).catch(() => null);
         return { id: g.id, nome: L.nome, idade: L.idade === 0 ? (L.idadeMeses || 0) + ' meses' : (L.idade || '?') + ' anos',
@@ -476,7 +476,8 @@ export default async (req) => {
       const g = await getStore('presentes').get(id, { type: 'json' }).catch(() => null);
       if (!g || !g.livro) return json({ erro: 'Livro não encontrado.' }, 404);
       const L = g.livro;
-      let num = String(L.zapEntrega || g.whatsapp || '').replace(/\D/g, '');
+      // 12/12: dá pra mandar pra outro número digitado no painel (b.numero)
+      let num = String(b.numero || L.zapEntrega || g.whatsapp || '').replace(/\D/g, '');
       if (num.length < 10) return json({ erro: 'Esse livro não tem WhatsApp cadastrado.' }, 400);
       if (!num.startsWith('55') || num.length <= 11) num = '55' + num;
       const para = await conversaAberta(num);
