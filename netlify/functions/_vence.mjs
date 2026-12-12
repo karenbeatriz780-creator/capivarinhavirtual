@@ -9,6 +9,8 @@ export const idSempre = (id) => id + '-x-sempre-1';
 export async function ehParaSempre(g) {
   if (!g) return false;
   if (g.paraSempre) return true;
+  // 📖 12/12 (regra do Gusthavo): música de LIVRO é permanente — o prazo de 15 dias vale só pras músicas avulsas
+  if (g.livro) return true;
   // clipe + retrato (na hora do Pix ou no combo especial) também deixa pra sempre (24/11)
   const ex = g.extrasPix || [];
   if (g.especial || (ex.indexOf('clipe') >= 0 && ex.indexOf('quadro') >= 0)) return true;

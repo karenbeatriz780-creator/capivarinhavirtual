@@ -12063,7 +12063,7 @@ function montarMusicaEntrega(g, opts){
   var nomeKid=String(g.musicaParaNome||'').split(/,|\s+e\s+/)[0].trim();
   /* ⏳ 24/11 (Gusthavo): música paga fica 15 dias no site; "para sempre" por R$ 5 */
   var vence = g.pago ? (g.venceEm || (Math.max(g.pagoEm||g.criadoEm||0, Date.parse('2026-11-24T14:00:00Z'))+15*864e5)) : 0;
-  var sempre = !!g.paraSempre || extraPago(g.id,'cq','1') || !!g.especial || ((g.extrasPix||[]).indexOf('clipe')>=0 && (g.extrasPix||[]).indexOf('quadro')>=0), avisoVence = cliente && g.pago && !g.cancelado && !sempre && faixas.length;
+  var sempre = !!g.paraSempre || !!g.livro || extraPago(g.id,'cq','1') || !!g.especial || ((g.extrasPix||[]).indexOf('clipe')>=0 && (g.extrasPix||[]).indexOf('quadro')>=0), avisoVence = cliente && g.pago && !g.cancelado && !sempre && faixas.length;
   if(faixas.length && g.pago && !g.cancelado && !sempre && Date.now()>vence){
     el('app').innerHTML='<div class="mx"><div class="mx-bg mx-bg-sem"></div><div class="mx-in"><div class="mx-vence mx-vence-fim">'+
       '<b>⏳ '+(cliente?'Suas músicas expiraram':'Essa música não está mais disponível')+'</b>'+
