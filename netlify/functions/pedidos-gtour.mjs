@@ -16,7 +16,7 @@ import { brcode } from './_pixmanual.mjs';
 const PIX_GT = { chave: 'e3a554e8-5274-4e3b-9f08-48772164cac2', nome: 'GUSTHAVO TOUR', cidade: 'PARAUAPEBAS' }; // chave Pix da conta Nubank CNPJ (passada pelo Gusthavo em 08/12)
 const json = (o, s) => new Response(JSON.stringify(o), { status: s || 200, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
 const TIPOS = ['res'];
-const VANS = { '1': { total: 15, fixos: [1, 2], nome: 'Van 1 · 15 lugares' }, '2': { total: 20, fixos: [1, 2], nome: 'Van 2 · 20 lugares', inicio: [13] }, '3': { total: 20, fixos: [], nome: 'Van 3 · 20 lugares' }, '4': { total: 19, fixos: [], nome: 'Van 4 VIP · 19 lugares', vip: 330 } };
+const VANS = { '1': { total: 15, fixos: [1, 2], nome: 'Van 1 · 15 lugares' }, '2': { total: 20, fixos: [1, 2], nome: 'Van 2 · 20 lugares', inicio: [13] }, '3': { total: 20, fixos: [], nome: 'Van 3 · 20 lugares' }, '4': { total: 19, fixos: [], nome: 'Van 4 VIP · 19 lugares', vip: 339 } };
 const vanDe = (v) => (VANS[String(v || '1')] ? String(v || '1') : '1');
 const limpa = (v, n) => String(v == null ? '' : v).replace(/[<>]/g, '').trim().slice(0, n || 200);
 const nums = (s, van) => String(s || '').split(/[^0-9]+/).map(Number).filter((n) => n >= 1 && n <= VANS[van].total);
