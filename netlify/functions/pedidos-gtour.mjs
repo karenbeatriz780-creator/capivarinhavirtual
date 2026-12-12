@@ -16,7 +16,9 @@ import { brcode } from './_pixmanual.mjs';
 const PIX_GT = { chave: 'e3a554e8-5274-4e3b-9f08-48772164cac2', nome: 'GUSTHAVO TOUR', cidade: 'PARAUAPEBAS' }; // chave Pix da conta Nubank CNPJ (passada pelo Gusthavo em 08/12)
 const json = (o, s) => new Response(JSON.stringify(o), { status: s || 200, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
 const TIPOS = ['res'];
-const VANS = { '1': { total: 15, fixos: [1, 2], nome: 'Van 1 · 15 lugares' }, '2': { total: 20, fixos: [1, 2], nome: 'Van 2 · 20 lugares', inicio: [13] }, '3': { total: 20, fixos: [], nome: 'Van 3 · 20 lugares' }, '4': { total: 19, fixos: [], nome: 'Van 4 VIP · 19 lugares', vip: 339 } };
+const VANS = { '1': { total: 15, fixos: [1, 2], nome: 'Van 1 · 15 lugares', data: '18/12' }, '2': { total: 20, fixos: [1, 2], nome: 'Van 2 · 20 lugares', inicio: [13], data: '18/12' }, '3': { total: 20, fixos: [], nome: 'Van 3 · 20 lugares', data: '18/12' }, '4': { total: 19, fixos: [], nome: 'Van 4 VIP · 19 lugares', vip: 339, data: '18/12' },
+  // 2ª saída: 26/12 → 27/12 (confirmada em 12/12)
+  '5': { total: 15, fixos: [1, 2], nome: 'Van 1 · 15 lugares · 26/12', data: '26/12' }, '6': { total: 20, fixos: [], nome: 'Van 2 · 20 lugares · 26/12', data: '26/12' }, '7': { total: 19, fixos: [], nome: 'Van VIP · 19 lugares · 26/12', vip: 339, data: '26/12' } };
 const vanDe = (v) => (VANS[String(v || '1')] ? String(v || '1') : '1');
 const limpa = (v, n) => String(v == null ? '' : v).replace(/[<>]/g, '').trim().slice(0, n || 200);
 const nums = (s, van) => String(s || '').split(/[^0-9]+/).map(Number).filter((n) => n >= 1 && n <= VANS[van].total);
@@ -63,7 +65,7 @@ export default async (req) => {
   const db = (await S.get('pedidos', { type: 'json' }).catch(() => null)) || { seq: 1000, lista: [] };
   if (req.method === 'GET') {
     const van = vanDe(u.searchParams.get('van'));
-    if (u.searchParams.get('vans')) return json({ ok: true, vans: Object.keys(VANS).map((k) => ({ van: k, nome: VANS[k].nome, total: VANS[k].total, livres: VANS[k].total - ocupados(db, k).length })) });
+    if (u.searchParams.get('vans')) return json({ ok: true, vans: Object.keys(VANS).map((k) => ({ van: k, data: VANS[k].data, nome: VANS[k].nome, total: VANS[k].total, livres: VANS[k].total - ocupados(db, k).length })) });
     if (u.searchParams.get('assentos')) { // + primeiro nome de quem já tem a poltrona confirmada (o Gusthavo pediu para aparecer no mapa)
       const nomes = {}; fixosDe(db, van).concat(bloqDe(db, van)).forEach((n) => { nomes[n] = 'Organização'; });
       db.lista.forEach((p) => { if (OK.includes(p.status) && daVan(p, van)) { const m = pn(p, van); Object.keys(m).forEach((n) => { nomes[n] = String(m[n]).split(/\s+/)[0].slice(0, 12); }); } });
@@ -87,7 +89,7 @@ export default async (req) => {
         if (pes > 1) op.push({ rot: 'Só a minha passagem', det: '1 de ' + pes + ' pessoas', valor: Math.round(falta / pes * 100) / 100, ref: p.id + 'R1' });
         op.push({ rot: pes > 1 ? 'Minha passagem e dos meus acompanhantes' : 'A minha passagem', det: (d.assentos ? 'poltronas ' + d.assentos : ''), valor: falta, ref: p.id + 'R' });
         if (grupo.length > 1) { const tot = Math.round(grupo.reduce((a2, x) => a2 + faltaDe(x), 0) * 100) / 100; op.push({ rot: 'Todas as reservas no meu WhatsApp', det: grupo.map((x) => x.id + ' · ' + String((x.dados && x.dados.nome) || '').split(' ')[0]).join(' + '), valor: tot, ref: p.id + 'RG' }); }
-        pixF = { valor: falta, prazo: '18/12', pix: brcode(falta, p.id + 'R', PIX_GT), opcoes: op.map((o) => ({ rot: o.rot, det: o.det, valor: o.valor, pix: brcode(o.valor, o.ref, PIX_GT) })) };
+        pixF = { valor: falta, prazo: VANS[vanDe(d.van)].data || '18/12', pix: brcode(falta, p.id + 'R', PIX_GT), opcoes: op.map((o) => ({ rot: o.rot, det: o.det, valor: o.valor, pix: brcode(o.valor, o.ref, PIX_GT) })) };
       }
       return json({ ok: true, falta: pixF, id: p.id, status: p.status, nome: String(d.nome || '').split(' ')[0], assentos: d.assentos || '', van: VANS[vanDe(d.van)].nome, emb: d.emb || '', viagem: d.viagem || '', total: d.total || '', sinal: d.sinal || '', pago: d.pago || '', restante: d.restante || '', pessoas: d.pessoas || '', cidade: d.cidade || '', acomp: d.acomp || '', em: p.em });
     }
@@ -96,7 +98,7 @@ export default async (req) => {
       db.lista.forEach((p) => (p.links || []).forEach((l) => { if (l.k === k) { achou = l; dono = p; } }));
       if (!achou) return json({ erro: 'Link não encontrado.' }, 404);
       const d = dono.dados || {};
-      return json({ ok: true, id: dono.id, nome: String(d.nome || '').split(' ')[0], valor: achou.valor, pix: achou.pix, cartao: achou.cartao || '', assentos: d.assentos || '', recebedor: 'Gusthavo Tour (Nubank)' });
+      return json({ ok: true, id: dono.id, data: VANS[vanDe(d.van)].data || '18/12', nome: String(d.nome || '').split(' ')[0], valor: achou.valor, pix: achou.pix, cartao: achou.cartao || '', assentos: d.assentos || '', recebedor: 'Gusthavo Tour (Nubank)' });
     }
     if (!u.searchParams.get('admin')) return json({ ok: true });
     if (!adm) return json({ erro: 'Senha incorreta.' }, 401);
