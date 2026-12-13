@@ -78,7 +78,12 @@ export default async (req) => {
       if (!p || !fim || String((p.dados && p.dados.tel) || '').replace(/\D/g, '').slice(-4) !== fim) return json({ erro: 'Reserva não encontrada. Confira o protocolo e o WhatsApp.' }, 404);
       const d = p.dados || {};
       const faltaDe = (x) => { const dx = x.dados || {}, t = numBR(dx.total), r = numBR(dx.pago) || (OK.includes(x.status) ? (numBR(String(dx.sinal || '').replace(/\(.*\)/, '')) || t / 2) : 0); return x.status === 'concluido' ? 0 : Math.round(Math.max(0, t - r) * 100) / 100; };
-      const falta = faltaDe(p); // o que falta (mesma conta do painel) + Pix do Nubank CNPJ com esse valor
+      // 13/12: deixa claro as 2 parcelas — 1ª (50%) é na hora da reserva, 2ª (50%) até o dia da viagem
+      const tP = numBR(d.total), pgX = numBR(d.pago), p1v = Math.round(tP / 2 * 100) / 100, p2v = Math.round((tP - p1v) * 100) / 100;
+      const nadaPago = !pgX && String(d.restante || '').trim() !== '' && numBR(d.restante) >= tP - 0.5;
+      const p1paga = pgX ? pgX >= p1v - 0.5 : !nadaPago;
+      const falta0 = faltaDe(p);
+      const falta = p1paga ? falta0 : Math.round(Math.max(0, p1v - pgX) * 100) / 100; // o que pagar AGORA + Pix do Nubank CNPJ com esse valor
       let pixF = null;
       const mv = mapaDe(db, vanDe(d.van)), aP = nums(d.assentos, vanDe(d.van)), pVis = aP.length ? aP.some((n) => mv.conf[n] === p.id) : !/\d/.test(String(d.assentos || '')); // poltrona que não existe nessa van = reserva antiga
       if (OK.includes(p.status) && falta >= 1 && pVis) { // opções: só a minha passagem · minha reserva (eu + acompanhantes) · tudo que está no meu WhatsApp (conta compartilhada)
@@ -89,7 +94,7 @@ export default async (req) => {
         if (pes > 1) op.push({ rot: 'Só a minha passagem', det: '1 de ' + pes + ' pessoas', valor: Math.round(falta / pes * 100) / 100, ref: p.id + 'R1' });
         op.push({ rot: pes > 1 ? 'Minha passagem e dos meus acompanhantes' : 'A minha passagem', det: (d.assentos ? 'poltronas ' + d.assentos : ''), valor: falta, ref: p.id + 'R' });
         if (grupo.length > 1) { const tot = Math.round(grupo.reduce((a2, x) => a2 + faltaDe(x), 0) * 100) / 100; op.push({ rot: 'Todas as reservas no meu WhatsApp', det: grupo.map((x) => x.id + ' · ' + String((x.dados && x.dados.nome) || '').split(' ')[0]).join(' + '), valor: tot, ref: p.id + 'RG' }); }
-        pixF = { valor: falta, prazo: VANS[vanDe(d.van)].data || '18/12', pix: brcode(falta, p.id + 'R', PIX_GT), opcoes: op.map((o) => ({ rot: o.rot, det: o.det, valor: o.valor, pix: brcode(o.valor, o.ref, PIX_GT) })) };
+        pixF = { valor: falta, prazo: VANS[vanDe(d.van)].data || '18/12', parcelas: tP ? { p1: p1v, p2: p2v, p1paga, faltaTudo: p1paga ? falta0 : Math.round((tP - pgX) * 100) / 100 } : null, pix: brcode(falta, p.id + 'R', PIX_GT), opcoes: op.map((o) => ({ rot: o.rot, det: o.det, valor: o.valor, pix: brcode(o.valor, o.ref, PIX_GT) })) };
       }
       return json({ ok: true, falta: pixF, id: p.id, status: p.status, nome: String(d.nome || '').split(' ')[0], assentos: d.assentos || '', van: VANS[vanDe(d.van)].nome, emb: d.emb || '', viagem: d.viagem || '', total: d.total || '', sinal: d.sinal || '', pago: d.pago || '', restante: d.restante || '', pessoas: d.pessoas || '', cidade: d.cidade || '', acomp: d.acomp || '', em: p.em });
     }
