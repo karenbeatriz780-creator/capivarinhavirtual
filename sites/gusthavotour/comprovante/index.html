@@ -25,6 +25,7 @@ h1{font-size:23px;margin-top:10px;line-height:1.2}
 .pg{background:#fff;border-radius:20px;padding:18px;margin-top:14px;text-align:center}.pg h2{margin:0 0 2px;font-size:18px}.pg .v{font-size:32px;font-weight:900;color:#E25A00}.pg .pz{display:inline-block;background:#FFF1E6;color:#E25A00;font-weight:800;border-radius:999px;padding:4px 12px;font-size:13px;margin:4px 0 10px}.pg .qr{width:220px;margin:6px auto}.pg .qr svg{width:220px;height:220px;display:block}.pg textarea{width:100%;height:72px;border:1.5px solid #E3E4E7;border-radius:12px;padding:8px;font:11px monospace;resize:none;margin-top:8px}.pg button{width:100%;padding:14px;border:0;border-radius:12px;background:#F26A0B;color:#fff;font:800 16px system-ui;margin-top:8px}.op{display:grid;gap:8px;margin:4px 0 12px;text-align:left}.op label{display:flex;gap:10px;align-items:center;border:2px solid #E3E4E7;border-radius:12px;padding:10px 12px;cursor:pointer}.op label.on{border-color:#F26A0B;background:#FFF6EE}.op input{width:auto;accent-color:#F26A0B}.op b{display:block}.op span{font-size:12.5px;color:#5b6b7c}.op i{margin-left:auto;font-style:normal;font-weight:900;color:#E25A00;white-space:nowrap}.pg small{display:block;color:#5b6b7c;margin-top:8px}
 .pol{background:#fff;border-radius:20px;padding:18px 20px;margin-top:14px;border:1.5px solid #f3c2c2}.pol h2{margin:0 0 6px;font-size:17px;color:#b42318}.pol p{margin:6px 0;font-size:14px;color:#3b3d44}.pol ul{margin:8px 0;padding-left:0;list-style:none}.pol li{font-size:14px;line-height:1.45;margin:7px 0;color:#1E1F24}.pol .pok{font-size:12.5px;color:#5b6b7c;border-top:1px dashed #e5e5e7;padding-top:8px}
 .pc{display:grid;gap:8px;margin:6px 0 4px;text-align:left}.pc>div{display:grid;grid-template-columns:1fr auto;gap:2px 10px;border:1.5px solid #E6E8EC;border-radius:14px;padding:10px 12px}.pc>div span{font-weight:800;text-align:right}.pc>div em{grid-column:1/-1;font-style:normal;font-size:13px;color:#61646B}.pc .ag{border-color:#F26B0F;background:#FFF5EC}.pc .ag em{color:#C2410C;font-weight:700}.pc .ok{border-color:#16A34A;background:#F0FDF4}.pc .ok em{color:#15803D;font-weight:700}
+.pg.cob{margin-top:16px;border:3px solid #F26B0F}.pg.cob .qr,.pg.cob .qr svg{width:270px;height:270px}.cbh{background:#0B3D6B;color:#fff;border-radius:14px;padding:10px 12px;margin:-4px -4px 12px;font-size:15px}.cbh small{color:#cfe3f5}.zap.env{margin-top:14px;font-size:17px}
 </style><script src="../pagar/qr.js"></script></head><body><div class="w">
 <div class="top"><img src="../logo.png" alt="Gusthavo Tour"><p>Comprovante de reserva</p></div>
 <div id="c"><div class="er">Carregando…</div></div>
@@ -54,6 +55,23 @@ if(j.falta){var OPS=(j.falta.opcoes&&j.falta.opcoes.length)?j.falta.opcoes:[{val
   var mostra=function(o){CUR=o;try{document.getElementById('qr').innerHTML=QRCodeGen.toSVG(o.pix,{ec:'M',quiet:2})}catch(x){}document.getElementById('cc').value=o.pix;document.querySelector('.pg .v').textContent=Number(o.valor).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});document.getElementById('okm').textContent='Pix para Gusthavo Tour (Nubank). Depois de pagar, mande o comprovante no WhatsApp.'};mostra(CUR);
   [].forEach.call(document.querySelectorAll('.op input'),function(r){r.onchange=function(){[].forEach.call(document.querySelectorAll('.op label'),function(l){l.classList.remove('on')});r.closest('label').classList.add('on');mostra(OPS[+r.value])}});
   document.getElementById('cp').onclick=function(){var tx=document.getElementById('cc'),ok=function(){document.getElementById('okm').textContent='Copiado! Agora cole no app do seu banco (Pix → Pix copia e cola).'};if(navigator.clipboard)navigator.clipboard.writeText(CUR.pix).then(ok).catch(function(){tx.select();document.execCommand('copy');ok()});else{tx.select();document.execCommand('copy');ok()}}}
+
+ /* 13/12: MODO COBRANÇA (aberto pelo painel: &cobrar=1&z=WhatsApp) — QR grande no topo pra pessoa escanear no seu celular + botão de mandar no WhatsApp dela */
+ if(q.get('cobrar')==='1'){
+  var top=document.querySelector('.top p');if(top)top.textContent='Cobrança da reserva';
+  var pg=document.querySelector('.pg');
+  if(!pg){c.insertAdjacentHTML('afterbegin','<div class="pg"><h2>✅ Nada para cobrar</h2><p>'+e(j.nome||'')+' · '+e(j.id)+' está com tudo pago.</p></div>');return}
+  pg.classList.add('cob');c.insertBefore(pg,c.firstChild);
+  pg.insertAdjacentHTML('afterbegin','<div class="cbh"><b>'+e(j.nome||'')+'</b> · '+e(j.id)+'<br><small>'+e(j.van||'')+' · poltrona(s) '+e(j.assentos||'')+'</small></div>');
+  var z=(q.get('z')||'').replace(/\D/g,'');if(z.length>=10&&(z.indexOf('55')!==0||z.length<=11))z='55'+z;
+  var lk=location.origin+location.pathname+'?p='+encodeURIComponent(p)+'&t='+t;
+  var bt=document.createElement('a');bt.className='zap env';bt.target='_blank';bt.rel='noopener';bt.textContent='📲 Enviar cobrança no WhatsApp '+(z?'da pessoa':'');pg.appendChild(bt);
+  var P=j.falta.parcelas,M=function(v){return Number(v).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})};
+  var msg=function(){var o=CUR;return 'Olá, '+(j.nome||'')+'! 💙\n\n🚐 *Gusthavo Tour* · Reserva '+j.id+'\n'+(P?(P.p1paga?'✅ 1ª parcela: paga\n💰 *2ª parcela: '+M(o.valor)+'* (até '+j.falta.prazo+')':'💰 *1ª parcela (50%): '+M(o.valor)+'* → pagar agora para garantir a poltrona'+(o.valor<=j.falta.valor+0.01?'\n📅 2ª parcela: '+M(Math.round(P.p2*o.valor/j.falta.valor*100)/100)+' até '+j.falta.prazo:'\n📅 2ª parcela até '+j.falta.prazo)):'💰 Valor: *'+M(o.valor)+'*')+(o.rot?'\n('+o.rot+(o.det?' · '+o.det:'')+')':'')+'\n\n👉 Toque no link para pagar com QR Code ou Pix copia e cola:\n'+lk+'\n\nDepois de pagar, me mande o comprovante aqui. Obrigado! 🙏'};
+  var att=function(){bt.href=z?'https://wa.me/'+z+'?text='+encodeURIComponent(msg()):'https://wa.me/?text='+encodeURIComponent(msg())};att();
+  [].forEach.call(document.querySelectorAll('.op input'),function(r){r.addEventListener('change',function(){setTimeout(att,0)})});
+  window.scrollTo(0,0);
+ }
  }).catch(function(){c.innerHTML='<div class="er">Não deu para carregar agora. Tente de novo.</div>'});
 })();
 </script></body></html>
