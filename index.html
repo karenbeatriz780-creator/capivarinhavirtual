@@ -8272,6 +8272,9 @@ function telaAoVivo(){
 function telaPainel(chaveUrl){
   /* painel aberto: quem tem o link entra sem senha. A senha só é pedida
      (uma vez) pra ações que mexem em pedidos: cancelar e marcar como pago. */
+  /* 14/12: #/painel-capivarinha/tour abre direto na aba Excursão (o nome da aba não é a chave) */
+  var ABAS_LINK={tour:1,campanhas:1,subir:1,livros:1,musicas:1,pagos:1,gastos:1,sites:1,hoje:1};
+  if(chaveUrl && ABAS_LINK[chaveUrl]){ _pnlAba=chaveUrl; chaveUrl=null; }
   if(chaveUrl){ Store.set('cl_admin_key', chaveUrl); }
   entrarPainel(chaveUrl || Store.get('cl_admin_key') || '');
 }
