@@ -9,7 +9,7 @@ import { getStore } from '@netlify/blobs';
 import { metaAds } from './_gastos.mjs';
 import { lerCfg, aplicarAcao, logRobo, avisar } from './_meta.mjs';
 import { resumoDia, textoResumo, saldoKieBRL, diaBR, horaBR, brl, rankingCampanhas } from './_resumo.mjs';
-import { iaFetch, TEXTO_KIE, RESERVA_OR, TEXTO_TOP } from './_ia.mjs';
+import { iaFetch, TEXTO_KIE, RESERVA_OR, TEXTO_TOP, TEXTO_KIE_RESERVA } from './_ia.mjs';
 
 export const config = { schedule: '*/15 * * * *' };
 const L = () => getStore({ name: 'gastos', consistency: 'strong' });
@@ -35,7 +35,7 @@ async function iaFunciona() {
     } catch (e) {} finally { clearTimeout(t); }
     throw new Error('falhou');
   };
-  try { return await Promise.any([TEXTO_TOP[0], TEXTO_KIE[0], TEXTO_KIE[1], RESERVA_OR[0], RESERVA_OR[1]].filter(Boolean).map(testar)); } catch (e) { return false; }
+  try { return await Promise.any([TEXTO_TOP[0], TEXTO_KIE[0], TEXTO_KIE[1], ...TEXTO_KIE_RESERVA, RESERVA_OR[0], RESERVA_OR[1]].filter(Boolean).map(testar)); } catch (e) { return false; }
 }
 
 async function protecao(cfg) {
@@ -56,13 +56,11 @@ async function protecao(cfg) {
   }
   s.falhas = (s.falhas || 0) + 1; s.em = Date.now(); await L().setJSON('saude', s);
   if (s.falhas < 3 || emerg || !cfg.protecaoQueda) return; // só com certeza: 3 testes seguidos (~20-30 min fora)
-  const meta = await metaAds(7, null, null, true);
-  if (meta && meta.campanhas) meta.campanhas = meta.campanhas.filter((c) => !/^Sites ·/.test(String(c.nome || ''))); // 🚀 campanhas de sites (WhatsApp) ficam fora do robô das músicas
-  const ativas = (meta.campanhas || []).filter((c) => c.status === 'ACTIVE'), ids = [];
-  for (const c of ativas) { try { await aplicarAcao(c, 'pausar', 'robô'); ids.push(c.id); } catch (e) {} }
+  // 🔒 15/12: o Gusthavo proibiu desligar campanha automaticamente → só AVISA no WhatsApp
+  const ids = [];
   await L().setJSON('emergencia', { em: Date.now(), ids, motivo: kie && kie.creditos < 15 ? 'sem saldo na IA' : 'IA não responde' });
   await logRobo({ tipo: 'pausou', camp: 'Emergência', motivo: (kie && kie.creditos < 15 ? 'sem saldo na IA' : 'a IA do site não responde') + ' — pausei ' + ids.length + ' campanha(s)' });
-  await avisar('🚨 *EMERGÊNCIA:* ' + (kie && kie.creditos < 15 ? 'acabou o saldo da IA (Kie)' : 'a IA do site parou de responder') + '. Os clientes não iam receber a música.\n\n⏸ Pausei ' + ids.length + ' campanha(s) pra não queimar dinheiro. Quando voltar, eu religo sozinho e te aviso.');
+  await avisar('🚨 *ATENÇÃO:* ' + (kie && kie.creditos < 15 ? 'acabou o saldo da IA (Kie)' : 'a IA que escreve a letra parou de responder (todas as IAs falharam nos últimos testes)') + '.\n\nNÃO desliguei nenhuma campanha. Confira o teste: https://capivarinhalove.com.br/.netlify/functions/letra-rapida?teste=1');
 }
 
 export async function rodarAvisos(forcar) {
