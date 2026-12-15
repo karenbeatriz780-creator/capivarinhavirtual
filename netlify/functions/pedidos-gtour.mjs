@@ -63,6 +63,13 @@ export default async (req) => {
   const S = getStore({ name: 'gtour', consistency: 'strong' }), u = new URL(req.url); // strong: sem isso, logo depois de salvar o painel lia a versão antiga (a troca parecia não acontecer)
   const senha = (process.env.ADMIN_SENHA || '').trim(), adm = senha && (req.headers.get('x-admin-key') || '') === senha;
   const db = (await S.get('pedidos', { type: 'json' }).catch(() => null)) || { seq: 1000, lista: [] };
+  // 🎟️ 15/12: COMPRA ANTECIPADA (R$ 90) — a pessoa põe nome e CPF e paga no Pix do Nubank CNPJ; o Gusthavo confere no banco e marca como pago
+  const ANT_VALOR = 90;
+  if (req.method === 'GET' && u.searchParams.get('antecipadas')) {
+    if (!adm) return json({ erro: 'Senha incorreta.' }, 401);
+    const A = (await S.get('antecipadas', { type: 'json' }).catch(() => null)) || { seq: 0, lista: [] };
+    return json({ ok: true, valor: ANT_VALOR, lista: A.lista });
+  }
   if (req.method === 'GET') {
     const van = vanDe(u.searchParams.get('van'));
     if (u.searchParams.get('vans')) return json({ ok: true, vans: Object.keys(VANS).map((k) => ({ van: k, data: VANS[k].data, nome: VANS[k].nome, total: VANS[k].total, livres: VANS[k].total - ocupados(db, k).length })) });
@@ -114,6 +121,22 @@ export default async (req) => {
   }
   if (req.method !== 'POST') return json({ erro: 'Método inválido' }, 405);
   let b; try { b = await req.json(); } catch { return json({ erro: 'Dados inválidos' }, 400); }
+  if (b.acao === 'antecipada' || b.acao === 'antecipadaStatus') {
+    const A = (await S.get('antecipadas', { type: 'json' }).catch(() => null)) || { seq: 0, lista: [] };
+    if (b.acao === 'antecipadaStatus') {
+      if (!adm) return json({ erro: 'Senha incorreta.' }, 401);
+      const x = A.lista.find((y) => y.id === b.id); if (!x) return json({ erro: 'Não achei essa compra.' }, 404);
+      x.status = ['pago', 'pendente', 'cancelado'].includes(b.status) ? b.status : x.status; x.alterado = Date.now();
+      await S.setJSON('antecipadas', A); return json({ ok: true, lista: A.lista });
+    }
+    const nome = String(b.nome || '').trim().replace(/\s+/g, ' ').slice(0, 80), cpf = String(b.cpf || '').replace(/\D/g, '');
+    const cpfOk = (c) => { if (c.length !== 11 || /^(\d)\1{10}$/.test(c)) return false; for (let t = 9; t < 11; t++) { let sm = 0; for (let i = 0; i < t; i++) sm += +c[i] * (t + 1 - i); if (((sm * 10) % 11) % 10 !== +c[t]) return false; } return true; };
+    if (nome.split(' ').length < 2) return json({ erro: 'Coloque o nome completo.' }, 400);
+    if (!cpfOk(cpf)) return json({ erro: 'CPF inválido. Confira os números.' }, 400);
+    let x = A.lista.find((y) => y.cpf === cpf && y.status !== 'cancelado');
+    if (!x) { A.seq = (A.seq || 0) + 1; x = { id: 'AC' + String(A.seq).padStart(3, '0'), nome, cpf, valor: ANT_VALOR, item: 'Entrada Complexo Poço Azul', dia: '19/12', status: 'pendente', criado: Date.now() }; A.lista.push(x); await S.setJSON('antecipadas', A); }
+    return json({ ok: true, id: x.id, nome: x.nome, valor: x.valor, status: x.status, pix: brcode(x.valor, x.id, PIX_GT) });
+  }
   if (b.acao === 'assentos') {
     if (!adm) return json({ erro: 'Senha incorreta.' }, 401);
     const van = vanDe(b.van); bloqDe(db, van);

@@ -1,0 +1,48 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Entrada do Poço Azul · 19/12 · Gusthavo Tour</title><meta name="robots" content="noindex">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#EEF4FB;color:#10233d}
+.top{background:#0B3D6B;color:#fff;text-align:center;padding:18px 16px 54px}.top img{width:150px}
+.top h1{margin:8px 0 2px;font-size:22px}.top p{margin:0;color:#BFE0FF;font-weight:600}
+.card{max-width:440px;margin:-38px auto 24px;background:#fff;border-radius:20px;box-shadow:0 10px 30px rgba(11,61,107,.15);padding:20px}
+.val{text-align:center;margin-bottom:14px}.val small{display:block;color:#4a5b70;font-weight:700}.val b{font-size:38px;color:#0B3D6B}
+label{display:block;font-weight:700;font-size:14px;margin:12px 0 6px}
+input{width:100%;padding:14px;border:2px solid #C9DBEF;border-radius:12px;font-size:17px}input:focus{outline:none;border-color:#0B3D6B}
+.bt{display:block;width:100%;margin-top:16px;padding:15px;border:0;border-radius:14px;background:#0B3D6B;color:#fff;font-size:17px;font-weight:800;cursor:pointer;text-align:center;text-decoration:none}
+.bt.z{background:#16A34A}.bt[disabled]{opacity:.6}
+.er{color:#B42318;font-weight:700;margin-top:10px;min-height:1em}
+.qr{display:flex;justify-content:center;margin:10px 0}.qr svg{width:250px;height:250px}
+.cc{font-family:ui-monospace,monospace;font-size:12px;word-break:break-all;background:#EEF4FB;border-radius:10px;padding:10px;border:1px solid #C9DBEF}
+.ok{background:#E3EEFA;border-radius:12px;padding:10px 12px;font-weight:600;margin-bottom:10px}
+.st{text-align:center;color:#4a5b70;font-size:13px;margin-top:12px}
+</style></head><body>
+<div class="top"><img src="../logo.png" alt="Gusthavo Tour"><h1>Entrada do Poço Azul</h1><p>Compra antecipada · 19/12 (sábado) · Riachão – MA</p></div>
+<div class="card" id="c">
+ <div class="val"><small>Entrada do Complexo Poço Azul · 19/12</small><b>R$ 90,00</b></div>
+ <p style="margin:0 0 4px;color:#4a5b70;font-size:14px">Preencha com o <b>nome e o CPF de quem vai entrar</b>. Cada pessoa faz a sua compra.</p>
+ <form id="f">
+  <label for="n">Nome completo</label><input id="n" autocomplete="name" placeholder="Seu nome completo" required>
+  <label for="cpf">CPF</label><input id="cpf" inputmode="numeric" placeholder="000.000.000-00" maxlength="14" required>
+  <button class="bt" id="go">Gerar Pix de R$ 90,00</button><div class="er" id="er"></div>
+ </form>
+</div>
+<script src="../pagar/qr.js"></script>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},F='/.netlify/functions/pedidos-gtour',ZAP='5594991156831';
+function e(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+$('cpf').addEventListener('input',function(){var d=this.value.replace(/\D/g,'').slice(0,11);this.value=d.replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2')});
+$('f').addEventListener('submit',function(ev){ev.preventDefault();var b=$('go');$('er').textContent='';b.disabled=true;b.textContent='Gerando…';
+ fetch(F,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({acao:'antecipada',nome:$('n').value,cpf:$('cpf').value})}).then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j}})}).then(function(x){
+  if(!x.ok||!x.j.ok){b.disabled=false;b.textContent='Gerar Pix de R$ 90,00';$('er').textContent=(x.j&&x.j.erro)||'Não deu certo. Tente de novo.';return}
+  var j=x.j,svg='';try{svg=QRCodeGen.toSVG(j.pix,{ec:'M',quiet:2})}catch(_){}
+  var msg='Olá! Paguei a entrada antecipada do Poço Azul (19/12) – código '+j.id+', R$ 90,00, no nome de '+j.nome+'. Segue o comprovante do Pix 👇';
+  $('c').innerHTML='<div class="val"><small>Entrada do Poço Azul · 19/12</small><b>R$ 90,00</b></div>'+(j.status==='pago'?'<div class="ok">✅ Essa compra já está paga. Obrigado!</div>':'<div class="ok">✅ <b>'+e(j.nome)+'</b>, falta só pagar o Pix. Código: <b>'+e(j.id)+'</b></div>')+
+   '<div class="qr">'+svg+'</div><div class="cc" id="cc">'+e(j.pix)+'</div><button class="bt" id="cp">📋 Copiar Pix copia e cola</button>'+
+   '<a class="bt z" target="_blank" rel="noopener" href="https://wa.me/'+ZAP+'?text='+encodeURIComponent(msg)+'">📲 Enviar comprovante no WhatsApp</a>'+
+   '<p class="st">Pix em nome de GUSTHAVO TOUR. Depois de pagar, mande o comprovante para a gente confirmar.</p>';
+  $('cp').onclick=function(){var t=j.pix,ok=function(){$('cp').textContent='✅ Copiado!';setTimeout(function(){$('cp').textContent='📋 Copiar Pix copia e cola'},2000)};if(navigator.clipboard)navigator.clipboard.writeText(t).then(ok,function(){fb()});else fb();function fb(){var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();ok()}};
+ }).catch(function(){b.disabled=false;b.textContent='Gerar Pix de R$ 90,00';$('er').textContent='Sem conexão. Tente de novo.'});
+});
+})();
+</script></body></html>
