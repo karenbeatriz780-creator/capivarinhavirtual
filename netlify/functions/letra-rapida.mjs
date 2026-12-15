@@ -23,7 +23,8 @@ const str = (b, k, n) => String((b && b[k]) || '').trim().slice(0, n || 3000);
 async function testarModelos() {
   const apiKey = (process.env.UNIFICALLY_API_KEY || '').trim();
   const out = { kie: process.env.KIE_API_KEY ? 'chave ok' : 'SEM KIE_API_KEY', openrouter: process.env.OPENROUTER_API_KEY ? 'chave ok' : 'sem chave', unifically: apiKey ? 'chave ok' : 'sem chave' };
-  await Promise.all(MODELOS.map(async (m) => {
+  // 15/12: o teste também mostra as IAs da Unifically (reserva do modo lento)
+  await Promise.all([...MODELOS, 'openai/gpt-6.1-sol', 'google/gemini-3.8-flash', 'anthropic/claude-haiku-4-5'].map(async (m) => {
     const t = Date.now();
     try {
       const r = await iaFetch('ia', {
