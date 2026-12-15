@@ -16,9 +16,9 @@ input{width:100%;padding:14px;border:2px solid #C9DBEF;border-radius:12px;font-s
 .ok{background:#E3EEFA;border-radius:12px;padding:10px 12px;font-weight:600;margin-bottom:10px}
 .st{text-align:center;color:#4a5b70;font-size:13px;margin-top:12px}
 </style></head><body>
-<div class="top"><img src="../logo.png" alt="Gusthavo Tour"><h1>Entrada do Poço Azul</h1><p>Compra antecipada · 19/12 (sábado) · Riachão – MA</p></div>
+<div class="top"><img src="../logo.png" alt="Gusthavo Tour"><h1>Entrada do Poço Azul</h1><p>Compra antecipada · <span data-dia>19/12</span> (<span data-sem>sábado</span>) · Riachão – MA</p></div>
 <div class="card" id="c">
- <div class="val"><small>Entrada do Complexo Poço Azul · 19/12</small><b>R$ 90,00</b></div>
+ <div class="val"><small>Entrada do Complexo Poço Azul · <span data-dia>19/12</span></small><b>R$ 90,00</b></div>
  <p style="margin:0 0 4px;color:#4a5b70;font-size:14px">Preencha com o <b>nome e o CPF de quem vai entrar</b>. Cada pessoa faz a sua compra.</p>
  <form id="f">
   <label for="n">Nome completo</label><input id="n" autocomplete="name" placeholder="Seu nome completo" required>
@@ -30,14 +30,17 @@ input{width:100%;padding:14px;border:2px solid #C9DBEF;border-radius:12px;font-s
 <script>
 (function(){
 var $=function(i){return document.getElementById(i)},F='/.netlify/functions/pedidos-gtour',ZAP='5594991156831';
+/* 15/12: ?d=27 → entrada do dia 27/12 (2ª saída) */
+var DIA=/(^|[?&])d=27\b/.test(location.search)?'27/12':'19/12',SEM=DIA==='27/12'?'domingo':'sábado';
+[].forEach.call(document.querySelectorAll('[data-dia]'),function(el){el.textContent=DIA});[].forEach.call(document.querySelectorAll('[data-sem]'),function(el){el.textContent=SEM});document.title='Entrada do Poço Azul · '+DIA+' · Gusthavo Tour';
 function e(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 $('cpf').addEventListener('input',function(){var d=this.value.replace(/\D/g,'').slice(0,11);this.value=d.replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2')});
 $('f').addEventListener('submit',function(ev){ev.preventDefault();var b=$('go');$('er').textContent='';b.disabled=true;b.textContent='Gerando…';
- fetch(F,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({acao:'antecipada',nome:$('n').value,cpf:$('cpf').value})}).then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j}})}).then(function(x){
+ fetch(F,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({acao:'antecipada',dia:DIA,nome:$('n').value,cpf:$('cpf').value})}).then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j}})}).then(function(x){
   if(!x.ok||!x.j.ok){b.disabled=false;b.textContent='Gerar Pix de R$ 90,00';$('er').textContent=(x.j&&x.j.erro)||'Não deu certo. Tente de novo.';return}
   var j=x.j,svg='';try{svg=QRCodeGen.toSVG(j.pix,{ec:'M',quiet:2})}catch(_){}
-  var msg='Olá! Paguei a entrada antecipada do Poço Azul (19/12) – código '+j.id+', R$ 90,00, no nome de '+j.nome+'. Segue o comprovante do Pix 👇';
-  $('c').innerHTML='<div class="val"><small>Entrada do Poço Azul · 19/12</small><b>R$ 90,00</b></div>'+(j.status==='pago'?'<div class="ok">✅ Essa compra já está paga. Obrigado!</div>':'<div class="ok">✅ <b>'+e(j.nome)+'</b>, falta só pagar o Pix. Código: <b>'+e(j.id)+'</b></div>')+
+  var msg='Olá! Paguei a entrada antecipada do Poço Azul ('+DIA+') – código '+j.id+', R$ 90,00, no nome de '+j.nome+'. Segue o comprovante do Pix 👇';
+  $('c').innerHTML='<div class="val"><small>Entrada do Poço Azul · '+DIA+'</small><b>R$ 90,00</b></div>'+(j.status==='pago'?'<div class="ok">✅ Essa compra já está paga. Obrigado!</div>':'<div class="ok">✅ <b>'+e(j.nome)+'</b>, falta só pagar o Pix. Código: <b>'+e(j.id)+'</b></div>')+
    '<div class="qr">'+svg+'</div><div class="cc" id="cc">'+e(j.pix)+'</div><button class="bt" id="cp">📋 Copiar Pix copia e cola</button>'+
    '<a class="bt z" target="_blank" rel="noopener" href="https://wa.me/'+ZAP+'?text='+encodeURIComponent(msg)+'">📲 Enviar comprovante no WhatsApp</a>'+
    '<p class="st">Pix em nome de GUSTHAVO TOUR. Depois de pagar, mande o comprovante para a gente confirmar.</p>';

@@ -135,9 +135,10 @@ export default async (req) => {
     const cpfOk = (c) => { if (c.length !== 11 || /^(\d)\1{10}$/.test(c)) return false; for (let t = 9; t < 11; t++) { let sm = 0; for (let i = 0; i < t; i++) sm += +c[i] * (t + 1 - i); if (((sm * 10) % 11) % 10 !== +c[t]) return false; } return true; };
     if (nome.split(' ').length < 2) return json({ erro: 'Coloque o nome completo.' }, 400);
     if (!cpfOk(cpf)) return json({ erro: 'CPF inválido. Confira os números.' }, 400);
-    let x = A.lista.find((y) => y.cpf === cpf && y.status !== 'cancelado');
-    if (!x) { A.seq = (A.seq || 0) + 1; x = { id: 'AC' + String(A.seq).padStart(3, '0'), nome, cpf, valor: ANT_VALOR, item: 'Entrada Complexo Poço Azul', dia: '19/12', status: 'pendente', criado: Date.now() }; A.lista.push(x); await S.setJSON('antecipadas', A); }
-    return json({ ok: true, id: x.id, nome: x.nome, valor: x.valor, status: x.status, pix: brcode(x.valor, x.id, PIX_GT) });
+    const dia = ['19/12', '27/12'].includes(b.dia) ? b.dia : '19/12'; // 15/12: entrada da 2ª saída é dia 27/12
+    let x = A.lista.find((y) => y.cpf === cpf && (y.dia || '19/12') === dia && y.status !== 'cancelado');
+    if (!x) { A.seq = (A.seq || 0) + 1; x = { id: 'AC' + String(A.seq).padStart(3, '0'), nome, cpf, valor: ANT_VALOR, item: 'Entrada Complexo Poço Azul', dia, status: 'pendente', criado: Date.now() }; A.lista.push(x); await S.setJSON('antecipadas', A); }
+    return json({ ok: true, id: x.id, nome: x.nome, valor: x.valor, dia: x.dia || '19/12', status: x.status, pix: brcode(x.valor, x.id, PIX_GT) });
   }
   if (b.acao === 'assentos') {
     if (!adm) return json({ erro: 'Senha incorreta.' }, 401);
