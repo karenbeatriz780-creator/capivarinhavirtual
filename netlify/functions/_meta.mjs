@@ -99,6 +99,11 @@ export async function avisar(texto) {
 // c = campanha (de metaAds), com orcamentoDia / orcamentoNaCampanha / conjuntos
 export async function aplicarAcao(c, acao, quem) {
   const id = String(c.id);
+  // 🔒 15/12 (ordem do Gusthavo): NENHUM robô/vigia/emergência pode DESLIGAR campanha. Só ele, pelo painel ou pelo app do Meta.
+  if (acao === 'pausar' && !/^você/.test(String(quem || ''))) {
+    console.log('pausa automática BLOQUEADA:', id, c.nome || '', 'quem:', quem);
+    throw new Error('desligar automático bloqueado — só o Gusthavo desliga campanha');
+  }
   if (acao === 'pausar') { await graph('POST', id, { status: 'PAUSED' }); await registrarAcao(id, 'pausar', { quem }); }
   else if (acao === 'ativar') { await graph('POST', id, { status: 'ACTIVE' }); await registrarAcao(id, 'ativar', { quem }); }
   else if (acao === 'subir') {
