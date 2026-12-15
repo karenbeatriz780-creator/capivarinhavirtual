@@ -126,7 +126,9 @@ export default async (req) => {
     if (b.acao === 'antecipadaStatus') {
       if (!adm) return json({ erro: 'Senha incorreta.' }, 401);
       const x = A.lista.find((y) => y.id === b.id); if (!x) return json({ erro: 'Não achei essa compra.' }, 404);
-      x.status = ['pago', 'pendente', 'cancelado'].includes(b.status) ? b.status : x.status; x.alterado = Date.now();
+      if (b.status) x.status = ['pago', 'pendente', 'cancelado'].includes(b.status) ? b.status : x.status;
+      if ('lancado' in b) { x.lancado = !!b.lancado; x.lancadoEm = b.lancado ? Date.now() : null; } // 15/12: já lancei no sistema do Poço Azul
+      x.alterado = Date.now();
       await S.setJSON('antecipadas', A); return json({ ok: true, lista: A.lista });
     }
     const nome = String(b.nome || '').trim().replace(/\s+/g, ' ').slice(0, 80), cpf = String(b.cpf || '').replace(/\D/g, '');
