@@ -1,5 +1,5 @@
 import { indexarDia } from './_indice.mjs';
-import { iaFetch, RESERVA_OR, TEXTO_KIE, TEXTO_TOP } from './_ia.mjs';
+import { iaFetch, RESERVA_OR, TEXTO_KIE, TEXTO_TOP, TEXTO_KIE_RESERVA } from './_ia.mjs';
 function json(obj, status = 200) {
   return new Response(JSON.stringify(obj), {
     status,
@@ -311,10 +311,7 @@ export default async (req) => {
       if (texto.length < 30) return json({ erro: 'Conta um pouco mais da história (pelo menos 30 caracteres).' }, 400);
     }
 
-    const apiKey = (process.env.UNIFICALLY_API_KEY || '').trim();
-    if (!apiKey) {
-      return json({ erro: 'A geração de letra ainda está sendo configurada. Volta em breve!' }, 503);
-    }
+    const apiKey = (process.env.UNIFICALLY_API_KEY || '').trim() || 'x'; // 15/12: a Kie não precisa dessa chave
 
     // texto da história limitado por segurança (custo/tokens) — 2000 caracteres
     // já é bem mais espaço do que a Suno aceitava no modo antigo (500).
@@ -392,7 +389,7 @@ export default async (req) => {
     // RÁPIDO: pede ao GPT-5.4. Se em 6 s ele ainda não respondeu, pede também
     // a um modelo rápido e usa o primeiro que entregar uma letra boa.
     // (o reserva só é chamado quando o 5.4 está lento — não gasta à toa)
-    const principal = primeiroOk([...TEXTO_TOP.map((m) => chamar(m, true)), ...TEXTO_KIE.map((m) => chamar(m, true)), chamar('openai/gpt-6.1-sol', true)]);
+    const principal = primeiroOk([...TEXTO_TOP.map((m) => chamar(m, true)), ...TEXTO_KIE.map((m) => chamar(m, true)), ...TEXTO_KIE_RESERVA.map((m) => chamar(m, true)), chamar('openai/gpt-6.1-sol', true)]);
     const reserva = Promise.race([espera(6000), principal]).then((v) => {
       if (v) return null; // o 5.4 já entregou
       console.log('GPT-5.4 lento ou falhou — chamando reserva rápido');

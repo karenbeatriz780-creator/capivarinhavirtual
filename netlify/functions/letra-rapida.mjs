@@ -1,7 +1,7 @@
 import { getStore } from '@netlify/blobs';
 import { nomeNoInicio, montarPrompt, montarPromptAjuste, limparResposta, SYSTEM_PROMPT, AJUSTE_SYSTEM_PROMPT, SYSTEM_PROMPT_EN, AJUSTE_EN } from './gerar-letra.js';
 import { indexarDia } from './_indice.mjs';
-import { iaFetch, RESERVA_OR, TEXTO_KIE, TEXTO_TOP } from './_ia.mjs';
+import { iaFetch, RESERVA_OR, TEXTO_KIE, TEXTO_TOP, TEXTO_KIE_RESERVA } from './_ia.mjs';
 
 // LETRA RÁPIDA (≈3–5 s): pede a letra a modelos rápidos AO MESMO TEMPO e usa a
 // primeira que chegar completa. Responde direto (sem segundo plano, sem streaming).
@@ -9,7 +9,8 @@ import { iaFetch, RESERVA_OR, TEXTO_KIE, TEXTO_TOP } from './_ia.mjs';
 // Se nenhum responder a tempo, o site cai no modo antigo (gerar-letra-background).
 // (nov/2026) a Unifically tirou o GPT-5.4 e o 5.4-mini — por isso a letra parou.
 // (07/12) só Kie: a Unifically ficou sem saldo e a OpenRouter sem chave (só atrasavam e davam erro)
-const MODELOS = [...TEXTO_KIE];
+// 15/12: TODOS ao mesmo tempo (Kie principal + Kie reserva + Haiku); vale o primeiro que entregar a letra completa
+const MODELOS = [...TEXTO_KIE, ...TEXTO_KIE_RESERVA, ...TEXTO_TOP];
 const LIMITE_MS = 24000; // espera a IA mais rápida terminar (antes desistia em 10 s e recomeçava do zero no modo lento)
 
 function erro(msg, status) {
@@ -21,13 +22,12 @@ const str = (b, k, n) => String((b && b[k]) || '').trim().slice(0, n || 3000);
 // e mostra se cada modelo da IA está respondendo (não mostra a chave).
 async function testarModelos() {
   const apiKey = (process.env.UNIFICALLY_API_KEY || '').trim();
-  if (!apiKey) return { chave: 'FALTANDO' };
-  const out = { chave: 'ok' };
+  const out = { kie: process.env.KIE_API_KEY ? 'chave ok' : 'SEM KIE_API_KEY', openrouter: process.env.OPENROUTER_API_KEY ? 'chave ok' : 'sem chave', unifically: apiKey ? 'chave ok' : 'sem chave' };
   await Promise.all(MODELOS.map(async (m) => {
     const t = Date.now();
     try {
       const r = await iaFetch('ia', {
-        method: 'POST', headers: { Authorization: 'Bearer ' + apiKey, 'Content-Type': 'application/json' },
+        method: 'POST', headers: { Authorization: 'Bearer ' + (apiKey || 'x'), 'Content-Type': 'application/json' },
         body: JSON.stringify({ model: m, max_tokens: 400, messages: [{ role: 'user', content: 'Responda só: ok' }] })
       });
       const d = await r.json().catch(() => null);
@@ -53,8 +53,7 @@ export default async (req) => {
   const modoAjuste = letraAtual.length > 20 && instrucao.length >= 3;
   const texto = str(b, 'texto', 2000);
   if (!modoAjuste && (!str(b, 'estilo') || texto.length < 30)) return erro('Dados incompletos.', 400); // o Bonzinho pede 30 letras no mínimo
-  const apiKey = (process.env.UNIFICALLY_API_KEY || '').trim();
-  if (!apiKey) return erro('Servidor sem chave da IA.', 503);
+  const apiKey = (process.env.UNIFICALLY_API_KEY || '').trim() || 'x'; // 15/12: a letra roda na Kie; a chave da Unifically não é obrigatória
 
   const idioma = b.idioma === 'en' ? 'en' : 'pt';
   const prompt = modoAjuste
@@ -91,11 +90,14 @@ export default async (req) => {
     } catch (e) { if (!(e && e.name === 'AbortError')) diag.push({ m, ms: Date.now() - t0, ok: false, erro: String(e && e.message).slice(0, 120) }); return null; }
   }
   // primeiro que entregar uma letra boa ganha; os outros são cancelados
-  const vencedor = await new Promise((resolve) => {
+  const corrida = (lim) => new Promise((resolve) => {
     let faltam = MODELOS.length;
-    const tm = setTimeout(() => resolve(null), LIMITE_MS);
+    const tm = setTimeout(() => resolve(null), lim || LIMITE_MS);
     MODELOS.forEach((m) => chamar(m).then((v) => { if (v) { clearTimeout(tm); resolve(v); } else if (--faltam === 0) { clearTimeout(tm); resolve(null); } }));
   });
+  let vencedor = await corrida();
+  // 15/12: se TODAS falharam rápido (ex.: erro momentâneo da Kie), tenta mais uma vez antes de desistir
+  if (!vencedor && Date.now() - t0 < 14000) { ctrls.forEach((c) => { try { c.abort(); } catch (e) {} }); await new Promise((r) => setTimeout(r, 800)); vencedor = await corrida(Math.max(4000, 22000 - (Date.now() - t0))); }
   ctrls.forEach((c) => { try { c.abort(); } catch (e) {} });
   try { // diagnóstico: as últimas 10 letras, com o tempo de cada IA
     const L = getStore('letras'), h = (await L.get('diag_tempos', { type: 'json' }).catch(() => null)) || [];

@@ -14,6 +14,8 @@ const kieChave = () => (process.env.KIE_API_KEY || '').trim();
 // dois modelos da Kie ao mesmo tempo: usa o que responder primeiro (letra mais rápida; custo < R$ 0,01)
 // (07/12) Unifically sem saldo e OpenRouter sem chave: as letras agora rodam só na Kie, com mais modelos ao mesmo tempo
 export const TEXTO_KIE = ['kie:gemini-3-8-flash-openai', 'kie:gemini-3-6-flash-openai'];
+// 15/12: reservas DA PRÓPRIA KIE (outros nomes de modelo). Se a Kie tirar/renomear um modelo, os outros seguram a letra.
+export const TEXTO_KIE_RESERVA = ['kie:gemini-3-flash', 'kie:gemini-2.5-flash', 'kie:gemini-3-pro', 'kie:gemini-3.1-pro'];
 export const RESERVA_OR = ['or:google/gemini-3.6-flash', 'or:anthropic/claude-haiku-4.5'];
 // LETRAS: Claude Haiku 4.5 (OpenRouter) e Gemini (Kie) começam JUNTOS; vale o primeiro que entregar letra boa
 export const TEXTO_TOP = ['top:anthropic/claude-haiku-4.5'];
