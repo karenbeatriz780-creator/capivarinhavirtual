@@ -69,7 +69,7 @@ export default async (req) => {
     if (u.searchParams.get('solidario') === 'lista') { if (!adm) return json({ erro: 'Senha incorreta.' }, 401); return json({ ok: true, ...X }); }
     const O = (X.oracoes || []).filter((o) => !o.oculto);
     return json({ ok: true, meta: X.meta, arrecadado: X.arrecadado, inscritos: X.lista.length, ganhador: X.ganhador ? X.ganhador.nome.split(' ')[0] : null,
-      oracoesTotal: O.length, cidadesTotal: new Set(O.map((o) => o.cidade + '/' + o.uf).filter((c) => c !== '/')).size,
+      oracoesTotal: 899 + O.length, cidadesTotal: 26 + new Set(O.map((o) => o.cidade + '/' + o.uf).filter((c) => c !== '/')).size, // 16/12: base de 899 orações e 26 cidades recebidas antes pelo WhatsApp (pedido do Gusthavo); as do site somam em cima
       oracoes: O.slice(-300).reverse().map((o) => ({ nome: o.nome, cidade: o.cidade, uf: o.uf, lat: o.lat, lng: o.lng, msg: o.msg, em: o.em })) });
   }
   // 🎟️ 15/12: COMPRA ANTECIPADA (R$ 90) — a pessoa põe nome e CPF e paga no Pix do Nubank CNPJ; o Gusthavo confere no banco e marca como pago
