@@ -63,6 +63,12 @@ export default async (req) => {
   const S = getStore({ name: 'gtour', consistency: 'strong' }), u = new URL(req.url); // strong: sem isso, logo depois de salvar o painel lia a versão antiga (a troca parecia não acontecer)
   const senha = (process.env.ADMIN_SENHA || '').trim(), adm = senha && (req.headers.get('x-admin-key') || '') === senha;
   const db = (await S.get('pedidos', { type: 'json' }).catch(() => null)) || { seq: 1000, lista: [] };
+  // 💙 16/12: AÇÃO SOLIDÁRIA IZAMARA — inscrição GRATUITA no sorteio (nome + telefone; doar NÃO é obrigatório), meta/arrecadado e sorteio
+  if (u.searchParams.get('solidario')) {
+    const X = (await S.get('solidario-izamara', { type: 'json' }).catch(() => null)) || { meta: 33000, arrecadado: 15000, lista: [] };
+    if (u.searchParams.get('solidario') === 'lista') { if (!adm) return json({ erro: 'Senha incorreta.' }, 401); return json({ ok: true, ...X }); }
+    return json({ ok: true, meta: X.meta, arrecadado: X.arrecadado, inscritos: X.lista.length, ganhador: X.ganhador ? X.ganhador.nome.split(' ')[0] : null });
+  }
   // 🎟️ 15/12: COMPRA ANTECIPADA (R$ 90) — a pessoa põe nome e CPF e paga no Pix do Nubank CNPJ; o Gusthavo confere no banco e marca como pago
   const ANT_VALOR = 90;
   if (req.method === 'GET' && u.searchParams.get('antecipadas')) {
@@ -121,6 +127,21 @@ export default async (req) => {
   }
   if (req.method !== 'POST') return json({ erro: 'Método inválido' }, 405);
   let b; try { b = await req.json(); } catch { return json({ erro: 'Dados inválidos' }, 400); }
+  if (b.acao === 'solidario' || b.acao === 'solidarioCfg' || b.acao === 'solidarioSortear') {
+    const X = (await S.get('solidario-izamara', { type: 'json' }).catch(() => null)) || { meta: 33000, arrecadado: 15000, lista: [] };
+    if (b.acao === 'solidario') {
+      const nome = String(b.nome || '').trim().replace(/\s+/g, ' ').slice(0, 80), tel = String(b.tel || '').replace(/\D/g, '').replace(/^55(?=\d{10,11}$)/, '');
+      if (nome.split(' ').length < 2) return json({ erro: 'Coloque o nome completo.' }, 400);
+      if (!/^\d{10,11}$/.test(tel)) return json({ erro: 'Coloque o WhatsApp com DDD.' }, 400);
+      let x = X.lista.find((y) => y.tel === tel);
+      if (!x) { x = { n: X.lista.length + 1, nome, tel, em: Date.now() }; X.lista.push(x); await S.setJSON('solidario-izamara', X); }
+      return json({ ok: true, numero: x.n, nome: x.nome, ja: x.nome !== nome ? true : undefined });
+    }
+    if (!adm) return json({ erro: 'Senha incorreta.' }, 401);
+    if (b.acao === 'solidarioCfg') { if (b.arrecadado != null) X.arrecadado = Math.max(0, Number(b.arrecadado) || 0); if (b.meta) X.meta = Math.max(1, Number(b.meta) || X.meta); }
+    if (b.acao === 'solidarioSortear') { if (!X.lista.length) return json({ erro: 'Ninguém inscrito ainda.' }, 400); const i = (await import('node:crypto')).randomInt(X.lista.length); X.ganhador = { ...X.lista[i], sorteadoEm: Date.now() }; }
+    await S.setJSON('solidario-izamara', X); return json({ ok: true, ...X });
+  }
   if (b.acao === 'antecipada' || b.acao === 'antecipadaStatus') {
     const A = (await S.get('antecipadas', { type: 'json' }).catch(() => null)) || { seq: 0, lista: [] };
     if (b.acao === 'antecipadaStatus') {
