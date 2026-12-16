@@ -67,7 +67,10 @@ export default async (req) => {
   if (u.searchParams.get('solidario')) {
     const X = (await S.get('solidario-izamara', { type: 'json' }).catch(() => null)) || { meta: 33000, arrecadado: 15000, lista: [] };
     if (u.searchParams.get('solidario') === 'lista') { if (!adm) return json({ erro: 'Senha incorreta.' }, 401); return json({ ok: true, ...X }); }
-    return json({ ok: true, meta: X.meta, arrecadado: X.arrecadado, inscritos: X.lista.length, ganhador: X.ganhador ? X.ganhador.nome.split(' ')[0] : null });
+    const O = (X.oracoes || []).filter((o) => !o.oculto);
+    return json({ ok: true, meta: X.meta, arrecadado: X.arrecadado, inscritos: X.lista.length, ganhador: X.ganhador ? X.ganhador.nome.split(' ')[0] : null,
+      oracoesTotal: O.length, cidadesTotal: new Set(O.map((o) => o.cidade + '/' + o.uf).filter((c) => c !== '/')).size,
+      oracoes: O.slice(-300).reverse().map((o) => ({ nome: o.nome, cidade: o.cidade, uf: o.uf, lat: o.lat, lng: o.lng, msg: o.msg, em: o.em })) });
   }
   // 🎟️ 15/12: COMPRA ANTECIPADA (R$ 90) — a pessoa põe nome e CPF e paga no Pix do Nubank CNPJ; o Gusthavo confere no banco e marca como pago
   const ANT_VALOR = 90;
@@ -127,7 +130,7 @@ export default async (req) => {
   }
   if (req.method !== 'POST') return json({ erro: 'Método inválido' }, 405);
   let b; try { b = await req.json(); } catch { return json({ erro: 'Dados inválidos' }, 400); }
-  if (b.acao === 'solidario' || b.acao === 'solidarioCfg' || b.acao === 'solidarioSortear') {
+  if (b.acao === 'solidario' || b.acao === 'solidarioCfg' || b.acao === 'solidarioSortear' || b.acao === 'oracao' || b.acao === 'oracaoOcultar') {
     const X = (await S.get('solidario-izamara', { type: 'json' }).catch(() => null)) || { meta: 33000, arrecadado: 15000, lista: [] };
     if (b.acao === 'solidario') {
       const nome = String(b.nome || '').trim().replace(/\s+/g, ' ').slice(0, 80), tel = String(b.tel || '').replace(/\D/g, '').replace(/^55(?=\d{10,11}$)/, '');
@@ -137,7 +140,20 @@ export default async (req) => {
       if (!x) { x = { n: X.lista.length + 1, nome, tel, em: Date.now() }; X.lista.push(x); await S.setJSON('solidario-izamara', X); }
       return json({ ok: true, numero: x.n, nome: x.nome, ja: x.nome !== nome ? true : undefined });
     }
+    if (b.acao === 'oracao') { // 🙏 16/12: mural "de onde Deus tocou o seu coração" — nome + cidade (opcional) + mensagem curta (opcional)
+      const nome = String(b.nome || '').trim().replace(/\s+/g, ' ').slice(0, 40), cidade = String(b.cidade || '').trim().slice(0, 50), uf = String(b.uf || '').trim().toUpperCase().slice(0, 2);
+      const msg = String(b.msg || '').trim().replace(/\s+/g, ' ').slice(0, 160), lat = Number(b.lat), lng = Number(b.lng);
+      if (nome.length < 2) return json({ erro: 'Coloque o seu nome.' }, 400);
+      if (/https?:|www\./i.test(nome + ' ' + msg)) return json({ erro: 'Não é permitido link na mensagem.' }, 400);
+      X.oracoes = X.oracoes || [];
+      if (X.oracoes.length >= 5000) return json({ erro: 'Mural cheio. Obrigado!' }, 400);
+      const o = { nome, cidade, uf, msg, em: Date.now() };
+      if (isFinite(lat) && isFinite(lng) && lat > -35 && lat < 6 && lng > -75 && lng < -30) { o.lat = Math.round(lat * 1000) / 1000; o.lng = Math.round(lng * 1000) / 1000; }
+      X.oracoes.push(o); await S.setJSON('solidario-izamara', X);
+      return json({ ok: true, total: X.oracoes.filter((y) => !y.oculto).length });
+    }
     if (!adm) return json({ erro: 'Senha incorreta.' }, 401);
+    if (b.acao === 'oracaoOcultar') { const o = (X.oracoes || []).find((y) => y.em === Number(b.em)); if (o) o.oculto = !o.oculto; }
     if (b.acao === 'solidarioCfg') { if (b.arrecadado != null) X.arrecadado = Math.max(0, Number(b.arrecadado) || 0); if (b.meta) X.meta = Math.max(1, Number(b.meta) || X.meta); }
     if (b.acao === 'solidarioSortear') { if (!X.lista.length) return json({ erro: 'Ninguém inscrito ainda.' }, 400); const i = (await import('node:crypto')).randomInt(X.lista.length); X.ganhador = { ...X.lista[i], sorteadoEm: Date.now() }; }
     await S.setJSON('solidario-izamara', X); return json({ ok: true, ...X });
