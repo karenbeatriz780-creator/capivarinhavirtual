@@ -257,12 +257,18 @@ export async function entregarPedidoPagoZap(g) {
   const nome = String(g.meuNome || '').trim().split(/\s+/)[0] || '';
   const aberta = await conversaAberta(num);
   if (aberta) {
-    await enviarTexto(aberta, '🎉 *Pagamento confirmado!*' + (nome ? ' Obrigado, ' + nome + '!' : '') + ' 💗\n\n' +
+    const okA = await enviarTexto(aberta, '🎉 *Pagamento confirmado!*' + (nome ? ' Obrigado, ' + nome + '!' : '') + ' 💗\n\n' +
       'Suas músicas já estão liberadas, sem corte.' + (g.quatro && !g.ofertaM1 ? ' E as *outras 2 músicas* do seu pacote você cria no mesmo link:' : ' Ficam salvas aqui:') + '\n' + linkPedido(g) + '\n\n⚠️ *Baixe suas músicas no celular!* Elas ficam disponíveis no link por *15 dias*. Depois disso, somem do site.\n\n' + textoIndica(g));
-    await registrar('pago_enviado', { para: aberta, pedido: g.id, nome: g.musicaParaNome || nome, via: 'grátis' });
-  } else {
-    await loja.setJSON('pagoaud_' + chaveNum(num), { id: g.id, em: agora });
-    if (await enviarModeloPago(num, g)) await registrar('pago_enviado', { para: num, pedido: g.id, nome: g.musicaParaNome || nome, via: 'utilidade' });
+    if (okA !== false) { await registrar('pago_enviado', { para: aberta, pedido: g.id, nome: g.musicaParaNome || nome, via: 'grátis' }); return true; }
+    await loja.delete('pago_' + g.id).catch(() => {}); // 17/12: deu erro → não marca como enviado (o bot manda quando o cliente escrever)
+    return false;
   }
-  return true;
+  await loja.setJSON('pagoaud_' + chaveNum(num), { id: g.id, em: agora });
+  const st = await statusModeloPago().catch(() => 'erro');
+  if (st === 'APPROVED' && await enviarModeloPago(num, g)) { await registrar('pago_enviado', { para: num, pedido: g.id, nome: g.musicaParaNome || nome, via: 'utilidade' }); return true; }
+  // 17/12: antes isso falhava calado e marcava como enviado → o cliente pagava e não recebia nada.
+  // Agora: desmarca (o bot entrega assim que o cliente mandar qualquer mensagem) e avisa no painel.
+  await loja.delete('pago_' + g.id).catch(() => {});
+  await registrar('falha', { para: num, pedido: g.id, erro: 'Música paga NÃO foi pro WhatsApp do cliente' + (st !== 'APPROVED' ? ' (modelo "música pronta" da Meta: ' + st + ')' : ' (a Meta recusou o envio)') + '. Ele recebe assim que mandar qualquer mensagem pro número do bot.' });
+  return false;
 }

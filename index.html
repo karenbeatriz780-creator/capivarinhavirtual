@@ -7771,8 +7771,18 @@ function htmlComprovante(){ return ''; }
 function jaPagueiManual(id, aoPedir, segundo){
   return fetch('/.netlify/functions/ja-paguei',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:id, segundo:!!segundo})})
     .then(function(r){ return r.json(); })
-    .then(function(d){ if(d&&d.ok){ if(aoPedir) aoPedir(d); return true; } return d&&d.cedo?'cedo':false; })
+    .then(function(d){ if(d&&d.ok){ if(d.pago&&d.zap===false) avisoReceberZap(id); if(aoPedir) aoPedir(d); return true; } return d&&d.cedo?'cedo':false; })
     .catch(function(){ return false; });
+}
+/* 17/12: pagou mas o WhatsApp não saiu sozinho (a Meta só deixa o bot mandar depois que o cliente escreve) → botão fixo pro cliente chamar o bot e receber na hora */
+function avisoReceberZap(id){
+  try{ if(document.getElementById('rzAviso')) return;
+    var d=document.createElement('div'); d.id='rzAviso';
+    d.style.cssText='position:fixed;left:12px;right:12px;bottom:14px;z-index:99999;background:#16A34A;color:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.3);font:600 15px system-ui,sans-serif;text-align:center';
+    d.innerHTML='✅ Pagamento confirmado! Para receber suas músicas no WhatsApp:<a href="https://wa.me/'+ZAP_API+'?text='+encodeURIComponent('Já paguei '+id)+'" target="_blank" rel="noopener" style="display:block;margin-top:8px;background:#fff;color:#15803D;border-radius:12px;padding:12px;font-weight:800;text-decoration:none;font-size:17px">📲 Receber no WhatsApp</a><button type="button" style="margin-top:6px;background:none;border:0;color:#fff;opacity:.85;font-size:13px">fechar</button>';
+    d.querySelector('button').onclick=function(){ d.remove(); };
+    document.body.appendChild(d);
+  }catch(e){}
 }
 /* "Já paguei" do Pix manual: 1º toque → "processando" 5 s → "tente novamente"; 2º toque → libera */
 function jaPagueiDoisToques(id, botao, msg, aoLiberar){
@@ -11327,7 +11337,7 @@ function meusMostrar(d, sess){
     fetch('/.netlify/functions/ja-paguei',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:pid, segundo:true})})
       .then(function(r){ return r.json(); })
       .then(function(d){
-        if(d && d.ok && d.pago){ toast('✅ Pagamento confirmado! Abrindo sua música...'); location.hash='#/p/'+encodeURIComponent(pid)+'/c'; return; }
+        if(d && d.ok && d.pago){ if(d.zap===false) avisoReceberZap(pid); toast('✅ Pagamento confirmado! Abrindo sua música...'); location.hash='#/p/'+encodeURIComponent(pid)+'/c'; return; }
         x.disabled=false; x.textContent=txt;
         toast(d && d.ok ? 'Não achamos um Pix gerado nesse pedido. Toque em "Ouvir prévia e liberar" pra gerar o Pix.' : 'Não consegui agora. Toque de novo.');
       })

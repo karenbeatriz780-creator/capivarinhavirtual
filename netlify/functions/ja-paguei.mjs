@@ -16,8 +16,13 @@ export default async (req, context) => {
     }
     const g = await liberarSemComprovante(id, 'ja-paguei');
     // liberou → manda a música no WhatsApp NA HORA (grátis se a conversa estiver aberta; senão utilidade)
-    if (g && g.pago) { const t = entregarPedidoPagoZap(g).catch((e) => console.error('ja-paguei zap:', e && e.message)); if (context && context.waitUntil) context.waitUntil(t); else await t; }
-    return json({ ok: true, pago: !!(g && g.pago) });
+    let zap = null;
+    if (g && g.pago) { // 17/12: espera o envio (até 9 s) pra saber se foi; se não foi, o site mostra o botão "Receber no WhatsApp"
+      const t = entregarPedidoPagoZap(g).catch((e) => { console.error('ja-paguei zap:', e && e.message); return false; });
+      zap = await Promise.race([t, new Promise((r) => setTimeout(() => r(null), 9000))]);
+      if (zap === null && context && context.waitUntil) context.waitUntil(t);
+    }
+    return json({ ok: true, pago: !!(g && g.pago), zap });
   }
   catch (e) { console.error('ja-paguei:', e && e.message); return json({ erro: 'Tente de novo.' }, 500); }
 };
