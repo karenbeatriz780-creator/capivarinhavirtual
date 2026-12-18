@@ -1,8 +1,8 @@
 // Rastreio ao vivo da excursão Gusthavo Tour.
 //  GET                                  → posição da van (pública)
-//  GET  ?admin=1 (x-admin-key)          → van + passageiros que liberaram a localização (só o Gusthavo vê)
+//  GET                                  → também traz os passageiros que liberaram a localização (todo o grupo vê)
 //  POST {tipo:'van', lat, lng, ...} (x-admin-key) → o Gusthavo (na van) manda a posição
-//  POST {tipo:'pass', id, nome, lat, lng} → o passageiro manda a própria posição (só o Gusthavo vê)
+//  POST {tipo:'pass', id, nome, lat, lng} → o passageiro manda a própria posição (o grupo todo vê)
 //  POST {tipo:'sair', id}               → o passageiro para de compartilhar (apaga a posição)
 //  POST {acao:'limpar'} (x-admin-key)   → apaga todas as posições dos passageiros
 import { getStore } from '@netlify/blobs';
@@ -25,12 +25,11 @@ export default async (req) => {
   if (req.method === 'GET') {
     const van = await S.get('van', { type: 'json' }).catch(() => null);
     const out = { ok: true, van: van && Date.now() - van.em < VALE ? van : null, agora: Date.now() };
-    if (u.searchParams.get('admin')) {
-      if (!adm) return json({ erro: 'Senha incorreta.' }, 401);
-      const { blobs } = await S.list({ prefix: 'p_' });
-      const ps = await Promise.all(blobs.map((b) => S.get(b.key, { type: 'json' }).catch(() => null)));
-      out.passageiros = ps.filter((p) => p && Date.now() - p.em < VALE);
-    }
+    if (u.searchParams.get('admin') && !adm) return json({ erro: 'Senha incorreta.' }, 401);
+    // 18/12: os passageiros que liberaram a localização aparecem pra todo mundo do grupo (e pro motorista)
+    const { blobs } = await S.list({ prefix: 'p_' });
+    const ps = await Promise.all(blobs.map((b) => S.get(b.key, { type: 'json' }).catch(() => null)));
+    out.passageiros = ps.filter((p) => p && Date.now() - p.em < VALE).map((p) => ({ id: p.id, nome: p.nome, lat: p.lat, lng: p.lng, em: p.em }));
     return json(out);
   }
 

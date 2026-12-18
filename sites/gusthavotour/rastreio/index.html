@@ -86,7 +86,7 @@ function mostraPs(){var vivos={};PS.forEach(function(p){vivos[p.id]=1;var pos=[p
   if(!PM[p.id])PM[p.id]=L.marker(pos,{icon:iPs}).addTo(map).bindTooltip(e(p.nome),{permanent:true,direction:'top',className:'nm',offset:[0,-8]});else PM[p.id].setLatLng(pos)});
  Object.keys(PM).forEach(function(id){if(!vivos[id]){map.removeLayer(PM[id]);delete PM[id]}})}
 function atualizar(){fetch(API+(MOT&&K?'?admin=1':''),{headers:MOT&&K?{'x-admin-key':K}:{},cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
-  if(!(MOT&&tx!=null))VAN=j.van;PS=j.passageiros||[];mostraVan();if(MOT)mostraPs();desenha()}).catch(function(){})}
+  if(!(MOT&&tx!=null))VAN=j.van;PS=(j.passageiros||[]).filter(function(p){return MOT||p.id!==meuId});mostraVan();mostraPs();desenha()}).catch(function(){})}
 
 function desenha(){
  if(MOT){
@@ -102,8 +102,9 @@ function desenha(){
   return}
  var st=VAN?('<span class="dot on"></span><div>A van está a caminho<small>Última posição '+ha(Date.now()-VAN.em)+'</small></div>'):'<span class="dot"></span><div>A van ainda não saiu<small>O mapa começa a mostrar quando a van sair.</small></div>';
  pn.innerHTML='<div class="st">'+st+'</div>'+
-  (px!=null?'<button class="bt r" id="pe">Parar de compartilhar minha localização</button><p class="nt">✅ O Gusthavo está vendo você no mapa. Deixe esta tela aberta até embarcar.</p>':
-   '<input class="in" id="nm" placeholder="Seu nome" value="'+e(ls('gt_nome')||'')+'"><button class="bt p" id="cp">📍 Mostrar minha localização para a van</button><p class="nt">Só o Gusthavo vê a sua localização. Ela some do mapa quando você parar ou depois de 3 horas.</p>');
+  (px!=null?'<button class="bt r" id="pe">Parar de compartilhar minha localização</button><p class="nt">✅ A van e o pessoal da excursão estão vendo você no mapa. Deixe esta tela aberta até embarcar.</p>':
+   '<input class="in" id="nm" placeholder="Seu nome" value="'+e(ls('gt_nome')||'')+'"><button class="bt p" id="cp">📍 Mostrar minha localização para a van</button><p class="nt">O motorista e o pessoal da excursão veem a sua localização. Ela some do mapa quando você parar ou depois de 3 horas.</p>')+
+  '<div class="lst">'+(PS.length?PS.map(function(p){return '<div><b>📍 '+e(p.nome)+'</b><span>'+ha(Date.now()-p.em)+'</span></div>'}).join(''):'<div><span>Ninguém do grupo compartilhando a localização agora</span></div>')+'</div>';
  var c=document.getElementById('cp');if(c)c.onclick=compartilhar;var p=document.getElementById('pe');if(p)p.onclick=pararEu}
 
 desenha();atualizar();setInterval(atualizar,10000);
