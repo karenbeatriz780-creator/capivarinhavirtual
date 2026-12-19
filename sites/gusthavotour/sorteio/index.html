@@ -1,0 +1,79 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sorteio · Gusthavo Tour</title><meta name="robots" content="noindex">
+<style>
+*{box-sizing:border-box;margin:0}html,body{height:100%}
+body{font-family:Montserrat,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#fff;background:radial-gradient(120% 80% at 50% 0%,#0F5A9C 0%,#0B3D6B 45%,#061F3A 100%);overflow-x:hidden}
+.w{max-width:1100px;margin:0 auto;padding:18px 16px 40px;text-align:center}
+.logo{height:84px;filter:drop-shadow(0 8px 18px rgba(0,0,0,.45))}
+.tt{font-weight:900;font-size:clamp(28px,6vw,54px);letter-spacing:1px;margin-top:6px;text-shadow:0 6px 20px rgba(0,0,0,.4)}
+.pr{display:inline-block;margin-top:10px;background:linear-gradient(90deg,#FFE08A,#FFC94D);color:#0B3D6B;font-weight:900;font-size:clamp(16px,3.6vw,26px);padding:10px 22px;border-radius:99px;box-shadow:0 10px 26px rgba(0,0,0,.35)}
+.inf{margin-top:12px;color:#cfe6ff;font-weight:700;font-size:16px}
+.palco{position:relative;margin:22px auto 0;max-width:820px;min-height:190px;border-radius:30px;background:rgba(255,255,255,.08);border:3px solid rgba(255,255,255,.22);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:22px;overflow:hidden}
+.palco .nm{font-weight:900;font-size:clamp(30px,7vw,64px);line-height:1.1;min-height:1.2em}
+.palco .vn{margin-top:8px;font-weight:800;color:#FFD23F;font-size:clamp(15px,3vw,22px);min-height:1.3em}
+.palco.roda .nm{filter:blur(.4px);opacity:.92}
+.palco.ganhou{background:linear-gradient(135deg,#FFE08A,#FFC94D);border-color:#fff;color:#0B3D6B;animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
+.palco.ganhou .vn{color:#0B3D6B}
+.palco .tag{font-weight:900;letter-spacing:3px;font-size:14px;opacity:.8;margin-bottom:6px}
+@keyframes pop{0%{transform:scale(.85)}100%{transform:scale(1)}}
+.bt{margin-top:20px;border:0;border-radius:18px;background:#fff;color:#0B3D6B;font-weight:900;font-size:clamp(20px,4.5vw,30px);padding:18px 46px;cursor:pointer;box-shadow:0 12px 30px rgba(0,0,0,.35);animation:pl 2s infinite}
+.bt[disabled]{opacity:.5;animation:none;cursor:default}
+@keyframes pl{0%,100%{box-shadow:0 0 0 0 rgba(255,255,255,.5)}50%{box-shadow:0 0 0 14px rgba(255,255,255,0)}}
+.bt2{margin:12px 6px 0;border:2px solid rgba(255,255,255,.5);background:transparent;color:#fff;font-weight:800;font-size:15px;padding:10px 18px;border-radius:14px;cursor:pointer}
+.vans{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:26px;text-align:left}
+.van{background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.15);border-radius:20px;padding:12px}
+.van h3{font-size:16px;font-weight:900;color:#FFD23F;margin-bottom:8px}
+.ch{display:flex;flex-wrap:wrap;gap:6px}
+.c{background:rgba(255,255,255,.14);border-radius:10px;padding:5px 9px;font-weight:700;font-size:13.5px;transition:background .08s,transform .08s}
+.c.on{background:#FFD23F;color:#0B3D6B;transform:scale(1.12)}
+.c.win{background:#16A34A;color:#fff;transform:scale(1.15);box-shadow:0 0 0 3px #fff}
+.c.out{opacity:.35;text-decoration:line-through}
+.lg{max-width:380px;margin:40px auto;background:#fff;color:#0B3D6B;border-radius:22px;padding:24px;text-align:left}
+.lg input{width:100%;padding:13px;border:2px solid #C9DBEF;border-radius:12px;font-size:17px;margin:10px 0}
+.lg button{width:100%;padding:14px;border:0;border-radius:12px;background:#0B3D6B;color:#fff;font-weight:900;font-size:17px}
+.er{color:#B42318;font-weight:700;margin-top:8px}
+#cf{position:fixed;inset:0;pointer-events:none;z-index:50}
+.hist{margin-top:14px;color:#cfe6ff;font-weight:700;font-size:14px}
+</style></head><body><canvas id="cf"></canvas><div class="w" id="app"></div>
+<script>
+(function(){
+var F='/.netlify/functions/pedidos-gtour',K=sessionStorage.getItem('gk')||'',VANS=['1','2','3','4'],VN={'1':'Van 1','2':'Van 2','3':'Van 3','4':'Van 4 VIP'},P=[],GAN=[],rodando=false,app=document.getElementById('app');
+function e(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function get(q){return fetch(F+'?admin=1'+q,{headers:{'x-admin-key':K},cache:'no-store'}).then(function(r){return r.json().then(function(j){if(!r.ok)throw j;return j})})}
+function login(msg){app.innerHTML='<img class="logo" src="../logo.png" alt="Gusthavo Tour"><form class="lg" id="lf"><b style="font-size:19px">🎁 Sorteio Gusthavo Tour</b><p style="margin-top:6px;color:#4a5b70">Digite a senha do painel de reservas.</p><input id="pw" type="password" autocomplete="current-password" placeholder="Senha"><button>Entrar</button><div class="er">'+e(msg||'')+'</div></form>';
+ document.getElementById('lf').onsubmit=function(ev){ev.preventDefault();K=document.getElementById('pw').value;carrega()}}
+function nomeCompleto(curto,res){if(!res)return curto;var d=res.dados||{},full=String(d.nome||'').trim();if(full&&full.split(/\s+/)[0].toLowerCase()===String(curto).toLowerCase())return full;
+ var pn=String(d.pnomes||'');return curto}
+function carrega(){app.innerHTML='<p class="inf" style="margin-top:60px">Carregando participantes…</p>';
+ Promise.all([get('')].concat(VANS.map(function(v){return get('&mapa=1&van='+v)}))).then(function(r){
+  sessionStorage.setItem('gk',K);var L=r[0],idx={};L.forEach(function(p){idx[p.id]=p});P=[];
+  VANS.forEach(function(v,i){var m=r[i+1],conf=m.conf||{},nm=m.nomes||{};Object.keys(conf).sort(function(a,b){return a-b}).forEach(function(n){var nome=nomeCompleto(nm[n]||'Passageiro',idx[conf[n]]);P.push({nome:nome,van:v,pol:Number(n)})})});
+  tela()}).catch(function(j){sessionStorage.removeItem('gk');login((j&&j.erro)||'Não consegui carregar. Tente de novo.')})}
+function tela(){var vivos=P.filter(function(p){return !p.out});
+ app.innerHTML='<img class="logo" src="../logo.png" alt="Gusthavo Tour"><div class="tt">🎁 SORTEIO DA EXCURSÃO</div><div class="pr">🏆 Prêmio: 1 entrada do Complexo Poço Azul</div>'+
+ '<div class="inf">'+vivos.length+' participantes · Vans 1, 2, 3 e 4 · excursão de 18/12</div>'+
+ '<div class="palco" id="pc"><div class="tag">QUEM SERÁ?</div><div class="nm" id="nm">🍀</div><div class="vn" id="vn">Toque em sortear</div></div>'+
+ '<button class="bt" id="go"'+(vivos.length?'':' disabled')+'>🎲 SORTEAR</button>'+
+ '<div id="pos"></div><div class="hist" id="hist">'+(GAN.length?'Já sorteados: '+GAN.map(function(g){return e(g.nome)}).join(', '):'')+'</div>'+
+ '<div class="vans">'+VANS.map(function(v){var l=P.filter(function(p){return p.van===v});return '<div class="van"><h3>🚐 '+VN[v]+' · '+l.length+'</h3><div class="ch">'+l.map(function(p){return '<span class="c'+(p.out?' out':'')+'" data-i="'+P.indexOf(p)+'">'+e(p.nome.split(' ').slice(0,2).join(' '))+'</span>'}).join('')+'</div></div>'}).join('')+'</div>';
+ document.getElementById('go').onclick=sortear}
+function rnd(n){var a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n}
+function sortear(){if(rodando)return;var vivos=P.map(function(p,i){return i}).filter(function(i){return !P[i].out});if(!vivos.length)return;rodando=true;
+ var go=document.getElementById('go');go.disabled=true;var pc=document.getElementById('pc'),nm=document.getElementById('nm'),vn=document.getElementById('vn');pc.className='palco roda';pc.querySelector('.tag').textContent='SORTEANDO…';
+ var vence=vivos[rnd(vivos.length)],t0=performance.now(),DUR=7000,ult=-1,prox=0,chips=document.querySelectorAll('.c');
+ function mostra(i){var p=P[i];nm.textContent=p.nome;vn.textContent='🚐 '+VN[p.van]+' · poltrona '+p.pol;[].forEach.call(chips,function(c){c.classList.toggle('on',+c.dataset.i===i)})}
+ function passo(t){var k=(t-t0)/DUR;if(k>=1){fim();return}
+  var gap=40+Math.pow(k,3)*520;if(t>=prox){var i;do{i=vivos[rnd(vivos.length)]}while(vivos.length>1&&i===ult);ult=i;mostra(i);prox=t+gap}requestAnimationFrame(passo)}
+ function fim(){mostra(vence);var p=P[vence];setTimeout(function(){pc.className='palco ganhou';pc.querySelector('.tag').textContent='🎉 GANHOU A ENTRADA DO POÇO AZUL!';
+  [].forEach.call(chips,function(c){c.classList.remove('on');if(+c.dataset.i===vence)c.classList.add('win')});confete();rodando=false;GAN.push(p);
+  document.getElementById('hist').textContent='Já sorteados: '+GAN.map(function(g){return g.nome}).join(', ');
+  document.getElementById('pos').innerHTML='<button class="bt2" id="nv">🔁 Sortear outro (tirar quem já ganhou)</button><button class="bt2" id="rs">↩️ Voltar ao início</button>';
+  document.getElementById('nv').onclick=function(){P[vence].out=true;tela()};document.getElementById('rs').onclick=function(){P.forEach(function(x){x.out=false});GAN=[];tela()}},350)}
+ requestAnimationFrame(passo)}
+/* confete */
+var cv=document.getElementById('cf'),cx=cv.getContext('2d'),PC=[];function rs(){cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio}rs();addEventListener('resize',rs);
+function confete(){var C=['#FFD23F','#FFFFFF','#2E8BE0','#16A34A','#FF7A00'];for(var i=0;i<220;i++)PC.push({x:Math.random()*cv.width,y:-Math.random()*cv.height*.5,vx:(Math.random()-.5)*4*devicePixelRatio,vy:(2+Math.random()*4)*devicePixelRatio,r:(4+Math.random()*6)*devicePixelRatio,a:Math.random()*6,va:(Math.random()-.5)*.3,c:C[i%C.length]});if(PC.length<=220)requestAnimationFrame(cf)}
+function cf(){cx.clearRect(0,0,cv.width,cv.height);PC.forEach(function(p){p.x+=p.vx;p.y+=p.vy;p.a+=p.va;cx.save();cx.translate(p.x,p.y);cx.rotate(p.a);cx.fillStyle=p.c;cx.fillRect(-p.r/2,-p.r/3,p.r,p.r*.66);cx.restore()});PC=PC.filter(function(p){return p.y<cv.height+40});if(PC.length)requestAnimationFrame(cf);else cx.clearRect(0,0,cv.width,cv.height)}
+K?carrega():login();
+})();
+</script></body></html>
