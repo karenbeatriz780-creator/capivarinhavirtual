@@ -63,6 +63,12 @@ export default async (req) => {
   const S = getStore({ name: 'gtour', consistency: 'strong' }), u = new URL(req.url); // strong: sem isso, logo depois de salvar o painel lia a versão antiga (a troca parecia não acontecer)
   const senha = (process.env.ADMIN_SENHA || '').trim(), adm = senha && (req.headers.get('x-admin-key') || '') === senha;
   const db = (await S.get('pedidos', { type: 'json' }).catch(() => null)) || { seq: 1000, lista: [] };
+  if (!db.mig1912) { // 19/12 (pedido do Gusthavo): Jamille (GT1018) e João (GT1019) = R$ 550 os dois → R$ 275 cada, metade (R$ 137,50) já paga
+    const ajusta = (id, nome) => { const x = db.lista.find((y) => y.id === id); if (!x || !x.dados || !new RegExp(nome, 'i').test(String(x.dados.nome || ''))) return;
+      (db.migLog = db.migLog || []).push({ id, antes: { total: x.dados.total, pago: x.dados.pago, restante: x.dados.restante, sinal: x.dados.sinal }, em: Date.now() });
+      x.dados.total = 'R$ 275'; x.dados.pago = 'R$ 137,50'; x.dados.restante = 'R$ 137,50'; x.dados.sinal = 'R$ 137,50'; };
+    ajusta('GT1018', 'jamille'); ajusta('GT1019', 'jo[aã]o'); db.mig1912 = 1; await S.setJSON('pedidos', db);
+  }
   // 💙 16/12: AÇÃO SOLIDÁRIA IZAMARA — inscrição GRATUITA no sorteio (nome + telefone; doar NÃO é obrigatório), meta/arrecadado e sorteio
   if (u.searchParams.get('solidario')) {
     const X = (await S.get('solidario-izamara', { type: 'json' }).catch(() => null)) || { meta: 33000, arrecadado: 15000, lista: [] };
