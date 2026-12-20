@@ -61,8 +61,10 @@ export default async (req) => {
     if (q('alb')) {
       const a = await alb(q('alb'));
       if (!a) return json({ erro: 'Álbum não encontrado.' }, 404);
+      const fs = a.fotos.filter((f) => f.ok).slice().sort((x, y) => (x.t || x.em) - (y.t || y.em));
       return json({ ok: true, slug: a.slug, nome: a.nome, data: a.data || '', preco: PRECO, pix: brcode(PRECO, 'FOTOS' + a.slug.replace(/[^a-z0-9]/g, '').slice(0, 15).toUpperCase(), PIX_GT),
-        fotos: a.fotos.filter((f) => f.ok).map((f) => ({ id: f.id, nome: f.nome, w: f.w, h: f.h, tam: f.tam, ext: f.ext, partes: f.partes })) });
+        gap: a.gap || 90, cortes: a.cortes || [], juntar: a.juntar || [],
+        fotos: fs.map((f) => ({ id: f.id, nome: f.nome, w: f.w, h: f.h, tam: f.tam, ext: f.ext, partes: f.partes, t: f.t || f.em, ...(adm ? { hash: f.hash || '' } : {}) })) });
     }
     if (q('admin')) {
       if (!adm) return json({ erro: 'Senha incorreta.' }, 401);
@@ -100,12 +102,24 @@ export default async (req) => {
   }
   if (b.acao === 'foto') { // terminou de enviar uma foto: registra no álbum
     const a = await alb(b.alb); if (!a || !idOk(b.id)) return json({ erro: 'Álbum ou foto inválida.' }, 400);
-    const f = { id: b.id, nome: String(b.nome || 'foto').replace(/[^\w.\- ]/g, '').slice(0, 60), ext: /^(jpe?g|png|heic|webp)$/i.test(b.ext || '') ? b.ext.toLowerCase() : 'jpg',
+    const hash = /^[a-f0-9]{64}$/.test(String(b.hash || '')) ? b.hash : '';
+    if (hash && a.fotos.some((x) => x.hash === hash && x.id !== b.id)) { // 20/12: foto repetida (mesmo arquivo) não entra de novo
+      await S.delete('prev_' + b.id).catch(() => {}); for (let i = 0; i < 40; i++) await S.delete('orig_' + b.id + '_' + i).catch(() => {});
+      return json({ ok: true, dup: true });
+    }
+    const f = { id: b.id, hash, t: Number(b.t) > 1e12 ? Number(b.t) : Date.now(), nome: String(b.nome || 'foto').replace(/[^\w.\- ]/g, '').slice(0, 60), ext: /^(jpe?g|png|heic|webp)$/i.test(b.ext || '') ? b.ext.toLowerCase() : 'jpg',
       w: Number(b.w) || 0, h: Number(b.h) || 0, tam: Number(b.tam) || 0, partes: Math.max(1, Math.min(40, Number(b.partes) || 1)), ok: true, em: Date.now() };
     await S.setJSON('meta_' + f.id, { alb: a.slug, partes: f.partes, nome: f.nome, ext: f.ext, tam: f.tam });
     a.fotos = a.fotos.filter((x) => x.id !== f.id).concat(f);
     await S.setJSON('alb_' + a.slug, a); await salvaIdx(a);
     return json({ ok: true, n: a.fotos.length });
+  }
+  if (b.acao === 'grupos') { // 20/12: separação por pessoa (pela sequência das fotos) — intervalo + ajustes à mão
+    const a = await alb(b.alb); if (!a) return json({ erro: 'Álbum inválido.' }, 400);
+    const ids = new Set(a.fotos.map((f) => f.id)), lim = (L) => (Array.isArray(L) ? L.filter((id) => ids.has(id)).slice(0, 2000) : []);
+    a.gap = Math.max(10, Math.min(3600, Number(b.gap) || a.gap || 90)); a.cortes = lim(b.cortes); a.juntar = lim(b.juntar);
+    await S.setJSON('alb_' + a.slug, a);
+    return json({ ok: true });
   }
   if (b.acao === 'apagarFoto') {
     const a = await alb(b.alb); if (!a) return json({ erro: 'Álbum inválido.' }, 400);

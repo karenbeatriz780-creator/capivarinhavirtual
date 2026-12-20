@@ -21,7 +21,7 @@ label{display:block;font-weight:700;font-size:14px;margin:10px 0 5px}
 .ft{position:relative;border-radius:10px;overflow:hidden;aspect-ratio:2/3;background:#dbe8f5}.ft img{width:100%;height:100%;object-fit:cover;display:block}
 .ft .ck{position:absolute;left:6px;top:6px;width:26px;height:26px;accent-color:#16A34A}
 .ft .rm{position:absolute;right:5px;top:5px;background:rgba(180,35,24,.92);color:#fff;border:0;border-radius:8px;width:30px;height:30px;font-weight:800}
-.ft.sel{outline:4px solid #16A34A;outline-offset:-4px}
+.ft .ct{position:absolute;left:5px;bottom:5px;background:rgba(255,255,255,.95);border:0;border-radius:8px;width:34px;height:34px;font-size:16px}.ft.sel{outline:4px solid #16A34A;outline-offset:-4px}
 .up{border:3px dashed #9DBBDC;border-radius:16px;padding:18px;text-align:center;background:var(--soft)}
 .lg{font-size:13px;color:var(--mut);margin-top:8px;max-height:140px;overflow:auto;text-align:left}
 .pr{height:10px;background:#dfe9f4;border-radius:99px;overflow:hidden;margin-top:10px}.pr i{display:block;height:100%;width:0;background:#16A34A}
@@ -52,19 +52,26 @@ function novo(){$('nv').innerHTML='<label>Nome do álbum</label><input id="an" p
 function abreAlbum(){get('?alb='+encodeURIComponent(SEL)).then(a=>{A=a;desenhaAlbum()}).catch(()=>{A={slug:SEL,nome:(AL.find(x=>x.slug===SEL)||{}).nome||SEL,fotos:[]};desenhaAlbum()})}
 function desenhaAlbum(){const ab=$('ab');if(!ab)return;
  ab.innerHTML='<div class="c"><h2>'+e(A.nome)+' <small class="ms">· '+A.fotos.length+' fotos</small></h2><div class="row"><a class="bt l s" target="_blank" href="'+BASE+'?a='+encodeURIComponent(A.slug)+'">👁️ Ver página pública</a><button class="bt l s" id="cpa">📋 Copiar link público</button></div>'+
- '<div class="up" style="margin-top:12px"><b>Enviar fotos</b><p class="ms">Escolha várias de uma vez. A original vai sem mexer; a prévia ganha a marca d\'água.</p><input type="file" id="fi" accept="image/jpeg,image/png,image/heic,image/webp,.jpg,.jpeg,.png,.heic" multiple style="margin-top:8px"><div class="pr" id="upr" style="display:none"><i></i></div><div class="lg" id="ulg">'+ULOG+'</div></div>'+
+ '<div class="up" style="margin-top:12px"><b>Enviar fotos</b><p class="ms">No iPhone, toque em <b>Escolher arquivos</b> para pegar do app Arquivos (qualidade original). Fotos repetidas são puladas sozinhas.</p><label class="bt g" style="margin-top:10px">📁 Escolher fotos ou arquivos<input type="file" id="fi" multiple style="display:none"></label><div class="pr" id="upr" style="display:none"><i></i></div><div class="lg" id="ulg">'+ULOG+'</div></div>'+
  '<p class="ms" style="margin-top:12px">Marque as fotos de uma pessoa para gerar o link só com elas. Sem marcar nenhuma, o link libera o álbum todo.</p>'+
- '<div class="gr">'+A.fotos.map(f=>'<div class="ft'+(MARC.has(f.id)?' sel':'')+'"><img loading="lazy" src="'+F+'?prev='+f.id+'" alt=""><input type="checkbox" class="ck" data-ck="'+f.id+'"'+(MARC.has(f.id)?' checked':'')+'><button class="rm" data-rm="'+f.id+'" title="Apagar">✕</button></div>').join('')+'</div>'+
- (A.fotos.length?'':'<p class="ms" style="margin-top:8px">Nenhuma foto ainda.'+'<button class="bt r s" id="dela" style="margin-left:8px">Apagar álbum vazio</button></p>')+'</div>'+
+ '<div class="row" style="margin-top:12px"><label style="margin:0">Separar pessoas quando passar mais de</label><select id="gap" style="width:auto">'+[30,60,90,120,180,300].map(v=>'<option value="'+v+'"'+(v===(A.gap||90)?' selected':'')+'>'+(v<60?v+' segundos':String(v/60).replace('.',',')+' min')+'</option>').join('')+'</select><span class="ms">entre uma foto e outra</span></div>'+
+ grupos(A).map((g,n)=>'<div class="gp"><div class="row" style="margin:14px 0 4px"><b style="color:var(--navy)">👤 Pessoa '+(n+1)+'</b><span class="ms">'+g.length+' foto(s)</span><button class="bt l s" data-mg="'+n+'">☑️ Marcar todas</button>'+(n?'<button class="bt l s" data-jt="'+g[0].id+'">🔗 Juntar com a de cima</button>':'')+'</div><div class="gr">'+g.map((f,i)=>'<div class="ft'+(MARC.has(f.id)?' sel':'')+'"><img loading="lazy" src="'+F+'?prev='+f.id+'" alt=""><input type="checkbox" class="ck" data-ck="'+f.id+'"'+(MARC.has(f.id)?' checked':'')+'><button class="rm" data-rm="'+f.id+'" title="Apagar">✕</button>'+(i?'<button class="ct" data-ct="'+f.id+'" title="Nova pessoa a partir desta">✂️</button>':'')+'</div>').join('')+'</div></div>').join('')+(A.fotos.length?'':'<p class="ms" style="margin-top:8px">Nenhuma foto ainda.'+'<button class="bt r s" id="dela" style="margin-left:8px">Apagar álbum vazio</button></p>')+'</div>'+
  '<div class="c"><h2>🎟️ Gerar link de acesso</h2><label>Nome da pessoa (ou do grupo)</label><input id="ln" placeholder="Ex.: Maria Souza · ou · Excursão 19/12"><label>Tipo</label><select id="lt"><option value="gratis">Grátis · foi na excursão</option><option value="pago">Pago · mandou o comprovante (R$ 25)</option></select><label>WhatsApp da pessoa (opcional)</label><input id="lz" inputmode="tel" placeholder="(94) 99999-9999">'+
  '<p class="ms" id="lq" style="margin-top:8px"></p><button class="bt g" id="lg" style="margin-top:10px;width:100%">Gerar link</button><div id="lr"></div></div>';
  qtd();
  $('cpa').onclick=function(){copia(BASE+'?a='+encodeURIComponent(A.slug),this)};
  $('fi').onchange=ev=>envia([...ev.target.files]);
  if($('dela'))$('dela').onclick=()=>api({acao:'apagarAlbum',alb:A.slug}).then(()=>{SEL=null;carrega()}).catch(j=>alert((j&&j.erro)||'Erro'));
+ $('gap').onchange=ev=>{A.gap=+ev.target.value;salvaGrupos()};
+ ab.querySelectorAll('[data-mg]').forEach(b=>b.onclick=()=>{const g=grupos(A)[+b.dataset.mg],todas=g.every(f=>MARC.has(f.id));g.forEach(f=>todas?MARC.delete(f.id):MARC.add(f.id));desenhaAlbum()});
+ ab.querySelectorAll('[data-jt]').forEach(b=>b.onclick=()=>{const id=b.dataset.jt;A.cortes=(A.cortes||[]).filter(x=>x!==id);if(!(A.juntar||[]).includes(id))A.juntar=(A.juntar||[]).concat(id);salvaGrupos()});
+ ab.querySelectorAll('[data-ct]').forEach(b=>b.onclick=()=>{const id=b.dataset.ct;A.juntar=(A.juntar||[]).filter(x=>x!==id);if(!(A.cortes||[]).includes(id))A.cortes=(A.cortes||[]).concat(id);salvaGrupos()});
  ab.querySelectorAll('[data-ck]').forEach(c=>c.onchange=()=>{c.checked?MARC.add(c.dataset.ck):MARC.delete(c.dataset.ck);c.parentNode.classList.toggle('sel',c.checked);qtd()});
  ab.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{if(!confirm('Apagar esta foto do álbum?'))return;api({acao:'apagarFoto',alb:A.slug,id:b.dataset.rm}).then(()=>{MARC.delete(b.dataset.rm);abreAlbum();atualizaAbas()})});
  $('lg').onclick=gera}
+function grupos(a){const G=[],c=new Set(a.cortes||[]),j=new Set(a.juntar||[]),gap=(a.gap||90)*1000;let ant=null;
+ for(const f of a.fotos){const novo=!G.length||(c.has(f.id)||(ant!=null&&f.t-ant>gap))&&!j.has(f.id);if(novo)G.push([f]);else G[G.length-1].push(f);ant=f.t}return G}
+function salvaGrupos(){api({acao:'grupos',alb:A.slug,gap:A.gap||90,cortes:A.cortes||[],juntar:A.juntar||[]}).then(desenhaAlbum).catch(j=>alert((j&&j.erro)||'Erro'))}
 function qtd(){const q=$('lq');if(q)q.textContent=MARC.size?'O link vai liberar só as '+MARC.size+' foto(s) marcadas.':'O link vai liberar o álbum todo ('+A.fotos.length+' fotos).'}
 function atualizaAbas(){get('?albuns=1').then(j=>{AL=j.albuns;document.querySelectorAll('.tabs [data-a]').forEach(b=>{const a=AL.find(x=>x.slug===b.dataset.a);if(a)b.textContent=a.nome+' · '+a.n})})}
 function gera(){const nome=$('ln').value.trim(),tipo=$('lt').value,z=$('lz').value.replace(/\D/g,'');
@@ -84,16 +91,25 @@ async function previa(file){const bm=await createImageBitmap(file,{imageOrientat
  for(let yy=-h*1.2;yy<h*1.2;yy+=fs*3.2)for(let xx=-w*1.2+((yy/(fs*3.2))%2?fs*4:0);xx<w*1.2;xx+=fs*9){x.strokeText('GUSTHAVO TOUR',xx,yy);x.fillText('GUSTHAVO TOUR',xx,yy)}x.restore();
  const L=await logo();if(L){const lw=w*.42,lh=lw*L.height/L.width;x.globalAlpha=.6;x.drawImage(L,(w-lw)/2,(h-lh)/2,lw,lh);x.globalAlpha=1}
  const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.82));return{blob,w:bm.width,h:bm.height}}
+async function sha(f){const b=await f.arrayBuffer(),h=await crypto.subtle.digest('SHA-256',b);return Array.from(new Uint8Array(h),x=>x.toString(16).padStart(2,'0')).join('')}
+async function quando(f){try{const v=new DataView(await f.slice(0,262144).arrayBuffer());if(v.getUint16(0)!==0xFFD8)return f.lastModified;let o=2;
+ while(o<v.byteLength-4){const m=v.getUint16(o),L=v.getUint16(o+2);if(m===0xFFE1&&v.getUint32(o+4)===0x45786966){const t=o+10,le=v.getUint16(t)===0x4949,u16=i=>v.getUint16(t+i,le),u32=i=>v.getUint32(t+i,le);
+   const ler=(ifd,tag)=>{const n=u16(ifd);for(let i=0;i<n;i++){const e=ifd+2+i*12;if(u16(e)===tag)return e}return -1};
+   const ex=ler(u32(4),0x8769);if(ex<0)return f.lastModified;const d=ler(u32(ex+8),0x9003);if(d<0)return f.lastModified;
+   const off=u32(d+8);let s='';for(let i=0;i<19;i++)s+=String.fromCharCode(v.getUint8(t+off+i));const m2=s.match(/(\d{4}):(\d\d):(\d\d) (\d\d):(\d\d):(\d\d)/);
+   return m2?new Date(+m2[1],m2[2]-1,+m2[3],+m2[4],+m2[5],+m2[6]).getTime():f.lastModified}
+  if((m&0xFF00)!==0xFF00)break;o+=2+L}}catch(x){}return f.lastModified}
 const rid=()=>Array.from(crypto.getRandomValues(new Uint8Array(9)),b=>'abcdefghijklmnopqrstuvwxyz0123456789'[b%36]).join('');
 const put=(q,body)=>fetch(F+'?'+q,{method:'PUT',headers:{'x-admin-key':K},body}).then(r=>r.json().then(j=>{if(!r.ok)throw new Error(j.erro||'Falha no envio');return j}));
 async function envia(files){if(!files.length)return;const lg=$('ulg'),pr=$('upr'),bar=pr.firstChild,tot=files.reduce((s,f)=>s+f.size,0);let feito=0,ok=0;pr.style.display='block';$('fi').disabled=true;lg.innerHTML='';
  const log=t=>{ULOG='<div>'+t+'</div>'+ULOG;lg.innerHTML=ULOG};ULOG='';
- for(const f of files){try{const id=rid(),pv=await previa(f),ext=(f.name.split('.').pop()||'jpg').toLowerCase(),partes=Math.max(1,Math.ceil(f.size/CH));
+ const VIS=new Set(A.fotos.map(x=>x.hash).filter(Boolean));let dup=0;
+ for(const f of files){try{const h=await sha(f);if(VIS.has(h)){dup++;feito+=f.size;bar.style.width=Math.round(feito/tot*100)+'%';log('♻️ '+e(f.name)+': repetida, pulei');continue}VIS.add(h);const t=await quando(f),id=rid(),pv=await previa(f),ext=(f.name.split('.').pop()||'jpg').toLowerCase(),partes=Math.max(1,Math.ceil(f.size/CH));
    await put('up=prev&alb='+encodeURIComponent(A.slug)+'&id='+id,pv.blob);
    for(let p=0;p<partes;p++){await put('up=orig&alb='+encodeURIComponent(A.slug)+'&id='+id+'&p='+p,f.slice(p*CH,Math.min(f.size,(p+1)*CH)));feito+=Math.min(CH,f.size-p*CH);bar.style.width=Math.round(feito/tot*100)+'%'}
-   await api({acao:'foto',alb:A.slug,id,nome:f.name,ext,w:pv.w,h:pv.h,tam:f.size,partes});ok++;log('✅ '+e(f.name)+' · '+(f.size/1048576).toFixed(1)+' MB · '+pv.w+'×'+pv.h)}
+   const r=await api({acao:'foto',alb:A.slug,id,hash:h,t,nome:f.name,ext,w:pv.w,h:pv.h,tam:f.size,partes});if(r.dup){dup++;log('♻️ '+e(f.name)+': repetida, pulei');continue}ok++;log('✅ '+e(f.name)+' · '+(f.size/1048576).toFixed(1)+' MB · '+pv.w+'×'+pv.h)}
   catch(x){feito+=f.size;log('❌ '+e(f.name)+': '+e(x.message))}}
- bar.style.width='100%';log('<b>'+ok+' de '+files.length+' fotos enviadas.</b>');$('fi').disabled=false;setTimeout(()=>{abreAlbum();atualizaAbas()},600)}
+ bar.style.width='100%';log('<b>'+ok+' foto(s) enviada(s)'+(dup?' · '+dup+' repetida(s) pulada(s)':'')+'.</b>');$('fi').disabled=false;setTimeout(()=>{abreAlbum();atualizaAbas()},600)}
 K?inicio():login();
 }
 </script></body></html>

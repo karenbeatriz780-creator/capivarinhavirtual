@@ -28,6 +28,7 @@ body{font:400 16px/1.55 "Plus Jakarta Sans",system-ui,sans-serif;color:var(--ink
 .ft img{width:100%;height:100%;object-fit:cover;display:block}
 .ft .dl{position:absolute;right:6px;bottom:6px;background:rgba(255,255,255,.95);color:var(--navy);border:0;border-radius:10px;padding:8px 10px;font-weight:800;font-size:13px;min-height:36px}
 .tt{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:6px 0 12px;flex-wrap:wrap}.tt h2{font-size:22px;font-weight:800;color:var(--navy)}
+.pe{font-size:17px;color:var(--navy);margin:18px 0 8px;font-weight:800}.pe small{color:var(--mut);font-weight:600}
 .lb{position:fixed;inset:0;background:rgba(4,16,30,.96);z-index:50;display:none;flex-direction:column}
 .lb.on{display:flex}.lb .im{flex:1;display:flex;align-items:center;justify-content:center;padding:10px;min-height:0}
 .lb img{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px}
@@ -53,13 +54,18 @@ const libera=id=>T&&(!T.fotos||T.fotos.includes(id));
 function albuns(){get('?albuns=1').then(j=>{if(!j.albuns.length){app.innerHTML='<p class="er" style="color:var(--mut)">Nenhum álbum publicado ainda.</p>';return}
  app.innerHTML='<div class="al">'+j.albuns.map(a=>'<a href="?a='+encodeURIComponent(a.slug)+'">'+(a.capa?'<img loading="lazy" src="'+F+'?prev='+a.capa+'" alt="">':'<img alt="">')+'<div><b>'+e(a.nome)+'</b><small>'+e(a.data)+(a.data?' · ':'')+a.n+' fotos</small></div></a>').join('')+'</div>'}).catch(()=>{app.innerHTML='<p class="er">Não consegui carregar. Tente de novo.</p>'})}
 function album(slug){get('?alb='+encodeURIComponent(slug)).then(a=>{A=a;$('h1').textContent=a.nome;$('hp').textContent=(a.data?a.data+' · ':'')+a.fotos.length+' fotos';document.title=a.nome+' · Fotos Gusthavo Tour';desenha()}).catch(j=>{app.innerHTML='<p class="er">'+e((j&&j.erro)||'Álbum não encontrado.')+'</p>'})}
+function grupos(L){const G=[],c=new Set(A.cortes||[]),j=new Set(A.juntar||[]),gap=(A.gap||90)*1000;let ant=null;
+ for(const f of L){const novo=!G.length||(c.has(f.id)||(ant!=null&&f.t-ant>gap))&&!j.has(f.id);if(novo)G.push([f]);else G[G.length-1].push(f);ant=f.t}return G}
 function desenha(){const fs=A.fotos.filter(f=>!T||!T.fotos||T.fotos.includes(f.id)),ok=!!T;
  let h='';
  if(ok)h+='<div class="bx ok"><h2>✅ Acesso liberado'+(T.nome?' para '+e(T.nome):'')+'</h2><p>Toque em <b>⬇️ Baixar</b> em cada foto, ou baixe '+(T.fotos?'as suas fotos':'todas')+' de uma vez. As fotos saem na qualidade original, sem marca d\'água.</p><div class="row"><button class="bt g" id="all">⬇️ Baixar '+(fs.length===1?'minha foto':(T.fotos?'minhas '+fs.length+' fotos':'todas as '+fs.length+' fotos')+' (zip)')+'</button></div><div class="pr" id="pr"><i></i></div><p class="ms" id="pm"></p></div>';
  else h+='<div class="bx pg"><h2>📸 Quer suas fotos sem marca d\'água, em alta qualidade?</h2><p>Foi na excursão da Gusthavo Tour? Peça o seu link grátis no WhatsApp.<br>Não foi da excursão? <b>R$ '+A.preco+' por pessoa</b>, com todas as suas fotos (casal: R$ '+A.preco+' cada).</p>'+
   '<div class="row"><div class="qr" id="qr"></div><div style="flex:1;min-width:200px"><button class="bt" id="cp">📋 Copiar Pix copia e cola</button><p class="ms">Pix para Gusthavo Tour (Nubank) · R$ '+A.preco+',00</p><a class="bt g" style="margin-top:10px" target="_blank" rel="noopener" href="https://wa.me/'+ZAP+'?text='+encodeURIComponent('Olá! Quero as minhas fotos do álbum "'+A.nome+'" sem marca d\'água. Segue o comprovante do Pix. Meu nome: ')+'">📲 Enviar comprovante no WhatsApp</a></div></div>'+
   '<p class="ms">Depois do comprovante, o Gusthavo te manda um link para baixar as fotos originais.</p></div>';
- h+='<div class="tt"><h2>'+(ok&&T.fotos?'Suas fotos':'Fotos')+'</h2></div><div class="gr">'+fs.map(f=>'<div class="ft" data-i="'+A.fotos.indexOf(f)+'"><img loading="lazy" src="'+F+'?prev='+f.id+'" alt="'+e(f.nome)+'">'+(ok?'<button class="dl" data-d="'+f.id+'">⬇️ Baixar</button>':'')+'</div>').join('')+'</div>';
+ const card=f=>'<div class="ft" data-i="'+A.fotos.indexOf(f)+'"><img loading="lazy" src="'+F+'?prev='+f.id+'" alt="'+e(f.nome)+'">'+(ok?'<button class="dl" data-d="'+f.id+'">⬇️ Baixar</button>':'')+'</div>';
+ const G=grupos(fs);
+ h+='<div class="tt"><h2>'+(ok&&T.fotos?'Suas fotos':'Fotos')+'</h2>'+(G.length>1?'<span class="ms">Separadas por pessoa, na ordem em que foram tiradas. Procure as suas!</span>':'')+'</div>'+
+  G.map((g,n)=>(G.length>1?'<h3 class="pe">👤 Pessoa '+(n+1)+' <small>· '+g.length+' foto'+(g.length>1?'s':'')+'</small></h3>':'')+'<div class="gr">'+g.map(card).join('')+'</div>').join('');
  app.innerHTML=h;
  if(!ok){try{$('qr').innerHTML=QRCodeGen.toSVG(A.pix,{ec:'M',quiet:2})}catch(x){}$('cp').onclick=function(){const b=this,d=()=>{b.textContent='✅ Copiado!';setTimeout(()=>b.textContent='📋 Copiar Pix copia e cola',2000)};(navigator.clipboard?navigator.clipboard.writeText(A.pix):Promise.reject()).then(d,()=>{const t=document.createElement('textarea');t.value=A.pix;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove();d()})}}
  else $('all').onclick=()=>fs.length===1?uma(fs[0].id,$('all')):todas(fs)}
