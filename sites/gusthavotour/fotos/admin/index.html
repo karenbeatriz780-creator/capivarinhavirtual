@@ -1,0 +1,99 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Painel de fotos · Gusthavo Tour</title><meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0B3D6B;--ink:#0A2A45;--org:#FF8A00;--soft:#EEF4FB;--mut:#5C7078}
+*{box-sizing:border-box;margin:0;min-width:0}
+body{font:400 16px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;color:var(--ink);background:#F4F7FB}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.hd{background:var(--navy);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:12px}.hd img{height:44px}.hd b{font-size:19px}
+.w{max-width:980px;margin:0 auto;padding:14px}
+.c{background:#fff;border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 4px 14px rgba(11,61,107,.08)}
+.c h2{font-size:18px;font-weight:800;color:var(--navy);margin-bottom:10px}
+input,select{width:100%;padding:12px;border:2px solid #C9DBEF;border-radius:12px;font:16px "Plus Jakarta Sans",sans-serif}
+label{display:block;font-weight:700;font-size:14px;margin:10px 0 5px}
+.bt{display:inline-block;border:0;border-radius:12px;padding:12px 16px;font:800 15px "Plus Jakarta Sans",sans-serif;cursor:pointer;background:var(--navy);color:#fff;min-height:44px;text-decoration:none;text-align:center}
+.bt.g{background:#16A34A}.bt.o{background:var(--org)}.bt.l{background:#fff;color:var(--navy);border:2px solid var(--navy)}.bt.r{background:#B42318}.bt.s{padding:8px 11px;font-size:13px;min-height:36px}
+.bt[disabled]{opacity:.55}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}.tabs button{flex:none;border:2px solid #C9DBEF;background:#fff;border-radius:99px;padding:9px 14px;font:700 14px "Plus Jakarta Sans",sans-serif;color:var(--navy)}.tabs button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.gr{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-top:10px}
+.ft{position:relative;border-radius:10px;overflow:hidden;aspect-ratio:2/3;background:#dbe8f5}.ft img{width:100%;height:100%;object-fit:cover;display:block}
+.ft .ck{position:absolute;left:6px;top:6px;width:26px;height:26px;accent-color:#16A34A}
+.ft .rm{position:absolute;right:5px;top:5px;background:rgba(180,35,24,.92);color:#fff;border:0;border-radius:8px;width:30px;height:30px;font-weight:800}
+.ft.sel{outline:4px solid #16A34A;outline-offset:-4px}
+.up{border:3px dashed #9DBBDC;border-radius:16px;padding:18px;text-align:center;background:var(--soft)}
+.lg{font-size:13px;color:var(--mut);margin-top:8px;max-height:140px;overflow:auto;text-align:left}
+.pr{height:10px;background:#dfe9f4;border-radius:99px;overflow:hidden;margin-top:10px}.pr i{display:block;height:100%;width:0;background:#16A34A}
+.lk{border-top:1px solid #e3ebf4;padding:10px 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.lk div{flex:1;min-width:180px}.lk small{color:var(--mut)}
+.res{background:#E8F7EE;border:2px solid #16A34A;border-radius:14px;padding:12px;margin-top:12px;word-break:break-all}
+.ms{color:var(--mut);font-size:14px}.er{color:#B42318;font-weight:700;margin-top:6px}
+</style></head><body>
+<header class="hd"><img src="../../logo.png" alt=""><b>📸 Painel de fotos</b></header>
+<main class="w" id="app"></main>
+<script>
+{
+const F='/.netlify/functions/fotos-gtour',CH=4*1024*1024,BASE=location.origin+'/sites/gusthavotour/fotos/',$=i=>document.getElementById(i),app=$('app');
+let ULOG='',K=sessionStorage.getItem('gk')||'',AL=[],SEL=null,A=null,MARC=new Set(),LOGO=null;
+const e=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const H=()=>({'x-admin-key':K,'Content-Type':'application/json'});
+const api=o=>fetch(F,{method:'POST',headers:H(),body:JSON.stringify(o)}).then(r=>r.json().then(j=>{if(!r.ok)throw j;return j}));
+const get=q=>fetch(F+q,{headers:{'x-admin-key':K},cache:'no-store'}).then(r=>r.json().then(j=>{if(!r.ok)throw j;return j}));
+function login(m){app.innerHTML='<form class="c" id="lf" style="max-width:380px;margin:40px auto"><h2>Entrar</h2><p class="ms">Mesma senha do painel de reservas.</p><input id="pw" type="password" autocomplete="current-password" placeholder="Senha"><button class="bt" style="width:100%;margin-top:10px">Entrar</button><p class="er">'+e(m||'')+'</p></form>';
+ $('lf').onsubmit=ev=>{ev.preventDefault();K=$('pw').value;inicio()}}
+function inicio(){get('?admin=1').then(()=>{sessionStorage.setItem('gk',K);return carrega()}).catch(j=>{sessionStorage.removeItem('gk');login(K?((j&&j.erro)||'Erro'):'')})}
+function carrega(){return get('?albuns=1').then(j=>{AL=j.albuns;if(!SEL&&AL.length)SEL=AL[0].slug;tela()})}
+function tela(){
+ app.innerHTML='<div class="c"><h2>Álbuns</h2><div class="tabs">'+AL.map(a=>'<button data-a="'+e(a.slug)+'" class="'+(a.slug===SEL?'on':'')+'">'+e(a.nome)+' · '+a.n+'</button>').join('')+'<button data-a="">➕ Novo álbum</button></div><div id="nv"></div></div><div id="ab"></div><div class="c"><h2>🔗 Links gerados</h2><div id="lks"><p class="ms">Carregando…</p></div></div>';
+ app.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{if(!b.dataset.a){novo();return}SEL=b.dataset.a;MARC.clear();tela()});
+ if(SEL)abreAlbum();else novo();links()}
+function novo(){$('nv').innerHTML='<label>Nome do álbum</label><input id="an" placeholder="Ex.: Poço Azul · 19/12"><label>Data</label><input id="ad" placeholder="19/12/2026"><button class="bt g" id="ac" style="margin-top:10px">Criar álbum</button><p class="er" id="ae"></p>';
+ $('ac').onclick=()=>api({acao:'album',nome:$('an').value,data:$('ad').value}).then(j=>{SEL=j.album.slug;return carrega()}).catch(j=>$('ae').textContent=(j&&j.erro)||'Erro')}
+function abreAlbum(){get('?alb='+encodeURIComponent(SEL)).then(a=>{A=a;desenhaAlbum()}).catch(()=>{A={slug:SEL,nome:(AL.find(x=>x.slug===SEL)||{}).nome||SEL,fotos:[]};desenhaAlbum()})}
+function desenhaAlbum(){const ab=$('ab');if(!ab)return;
+ ab.innerHTML='<div class="c"><h2>'+e(A.nome)+' <small class="ms">· '+A.fotos.length+' fotos</small></h2><div class="row"><a class="bt l s" target="_blank" href="'+BASE+'?a='+encodeURIComponent(A.slug)+'">👁️ Ver página pública</a><button class="bt l s" id="cpa">📋 Copiar link público</button></div>'+
+ '<div class="up" style="margin-top:12px"><b>Enviar fotos</b><p class="ms">Escolha várias de uma vez. A original vai sem mexer; a prévia ganha a marca d\'água.</p><input type="file" id="fi" accept="image/jpeg,image/png,image/heic,image/webp,.jpg,.jpeg,.png,.heic" multiple style="margin-top:8px"><div class="pr" id="upr" style="display:none"><i></i></div><div class="lg" id="ulg">'+ULOG+'</div></div>'+
+ '<p class="ms" style="margin-top:12px">Marque as fotos de uma pessoa para gerar o link só com elas. Sem marcar nenhuma, o link libera o álbum todo.</p>'+
+ '<div class="gr">'+A.fotos.map(f=>'<div class="ft'+(MARC.has(f.id)?' sel':'')+'"><img loading="lazy" src="'+F+'?prev='+f.id+'" alt=""><input type="checkbox" class="ck" data-ck="'+f.id+'"'+(MARC.has(f.id)?' checked':'')+'><button class="rm" data-rm="'+f.id+'" title="Apagar">✕</button></div>').join('')+'</div>'+
+ (A.fotos.length?'':'<p class="ms" style="margin-top:8px">Nenhuma foto ainda.'+'<button class="bt r s" id="dela" style="margin-left:8px">Apagar álbum vazio</button></p>')+'</div>'+
+ '<div class="c"><h2>🎟️ Gerar link de acesso</h2><label>Nome da pessoa (ou do grupo)</label><input id="ln" placeholder="Ex.: Maria Souza · ou · Excursão 19/12"><label>Tipo</label><select id="lt"><option value="gratis">Grátis · foi na excursão</option><option value="pago">Pago · mandou o comprovante (R$ 25)</option></select><label>WhatsApp da pessoa (opcional)</label><input id="lz" inputmode="tel" placeholder="(94) 99999-9999">'+
+ '<p class="ms" id="lq" style="margin-top:8px"></p><button class="bt g" id="lg" style="margin-top:10px;width:100%">Gerar link</button><div id="lr"></div></div>';
+ qtd();
+ $('cpa').onclick=function(){copia(BASE+'?a='+encodeURIComponent(A.slug),this)};
+ $('fi').onchange=ev=>envia([...ev.target.files]);
+ if($('dela'))$('dela').onclick=()=>api({acao:'apagarAlbum',alb:A.slug}).then(()=>{SEL=null;carrega()}).catch(j=>alert((j&&j.erro)||'Erro'));
+ ab.querySelectorAll('[data-ck]').forEach(c=>c.onchange=()=>{c.checked?MARC.add(c.dataset.ck):MARC.delete(c.dataset.ck);c.parentNode.classList.toggle('sel',c.checked);qtd()});
+ ab.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{if(!confirm('Apagar esta foto do álbum?'))return;api({acao:'apagarFoto',alb:A.slug,id:b.dataset.rm}).then(()=>{MARC.delete(b.dataset.rm);abreAlbum();atualizaAbas()})});
+ $('lg').onclick=gera}
+function qtd(){const q=$('lq');if(q)q.textContent=MARC.size?'O link vai liberar só as '+MARC.size+' foto(s) marcadas.':'O link vai liberar o álbum todo ('+A.fotos.length+' fotos).'}
+function atualizaAbas(){get('?albuns=1').then(j=>{AL=j.albuns;document.querySelectorAll('.tabs [data-a]').forEach(b=>{const a=AL.find(x=>x.slug===b.dataset.a);if(a)b.textContent=a.nome+' · '+a.n})})}
+function gera(){const nome=$('ln').value.trim(),tipo=$('lt').value,z=$('lz').value.replace(/\D/g,'');
+ api({acao:'link',alb:A.slug,nome,tipo,fotos:[...MARC]}).then(j=>{const url=BASE+'?k='+j.k,msg='Olá'+(nome?', '+nome.split(' ')[0]:'')+'! 📸 Suas fotos da Gusthavo Tour estão liberadas, em alta qualidade e sem marca d\'água. É só abrir e baixar:\n'+url;
+  $('lr').innerHTML='<div class="res"><b>✅ Link gerado</b><br>'+e(url)+'<div class="row" style="margin-top:10px"><button class="bt s" id="lc">📋 Copiar link</button><a class="bt g s" target="_blank" rel="noopener" href="https://wa.me/'+(z?(z.length<=11?'55'+z:z):'')+'?text='+encodeURIComponent(msg)+'">📲 Enviar no WhatsApp</a></div></div>';
+  $('lc').onclick=function(){copia(url,this)};links()}).catch(j=>alert((j&&j.erro)||'Erro'))}
+function links(){get('?admin=1').then(j=>{const L=j.links||[],el=$('lks');if(!el)return;
+ el.innerHTML=L.length?L.map(l=>'<div class="lk"><div><b>'+e(l.nome||'(sem nome)')+'</b> <small>· '+(l.tipo==='pago'?'💰 pago':'🎁 grátis')+' · '+e(l.albNome)+' · '+(l.n?l.n+' fotos':'álbum todo')+'</small></div><button class="bt l s" data-cl="'+l.k+'">📋 Copiar</button><button class="bt r s" data-dl="'+l.k+'">Cancelar</button></div>').join(''):'<p class="ms">Nenhum link ainda.</p>';
+ el.querySelectorAll('[data-cl]').forEach(b=>b.onclick=()=>copia(BASE+'?k='+b.dataset.cl,b));
+ el.querySelectorAll('[data-dl]').forEach(b=>b.onclick=()=>{if(confirm('Cancelar este link? A pessoa não vai mais conseguir baixar.'))api({acao:'apagarLink',k:b.dataset.dl}).then(links)})})}
+function copia(t,b){const o=b.textContent,d=()=>{b.textContent='✅ Copiado';setTimeout(()=>b.textContent=o,1800)};(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(d,()=>{const x=document.createElement('textarea');x.value=t;document.body.appendChild(x);x.select();document.execCommand('copy');x.remove();d()})}
+/* marca d'água: prévia de até 1600 px com "GUSTHAVO TOUR" na diagonal e a logo no meio */
+function logo(){if(LOGO)return Promise.resolve(LOGO);return new Promise(r=>{const i=new Image();i.onload=()=>{LOGO=i;r(i)};i.onerror=()=>r(null);i.src='../../logo.png'})}
+async function previa(file){const bm=await createImageBitmap(file,{imageOrientation:'from-image'}).catch(()=>null);if(!bm)throw new Error('não consegui abrir (se for HEIC, mande em JPG)');
+ const s=Math.min(1,1600/Math.max(bm.width,bm.height)),w=Math.round(bm.width*s),h=Math.round(bm.height*s),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(bm,0,0,w,h);
+ x.save();x.translate(w/2,h/2);x.rotate(-Math.PI/6);const fs=Math.round(Math.max(w,h)/22);x.font='800 '+fs+'px "Plus Jakarta Sans",Arial,sans-serif';x.fillStyle='rgba(255,255,255,.30)';x.strokeStyle='rgba(0,0,0,.18)';x.lineWidth=Math.max(1,fs/24);x.textAlign='center';
+ for(let yy=-h*1.2;yy<h*1.2;yy+=fs*3.2)for(let xx=-w*1.2+((yy/(fs*3.2))%2?fs*4:0);xx<w*1.2;xx+=fs*9){x.strokeText('GUSTHAVO TOUR',xx,yy);x.fillText('GUSTHAVO TOUR',xx,yy)}x.restore();
+ const L=await logo();if(L){const lw=w*.42,lh=lw*L.height/L.width;x.globalAlpha=.6;x.drawImage(L,(w-lw)/2,(h-lh)/2,lw,lh);x.globalAlpha=1}
+ const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.82));return{blob,w:bm.width,h:bm.height}}
+const rid=()=>Array.from(crypto.getRandomValues(new Uint8Array(9)),b=>'abcdefghijklmnopqrstuvwxyz0123456789'[b%36]).join('');
+const put=(q,body)=>fetch(F+'?'+q,{method:'PUT',headers:{'x-admin-key':K},body}).then(r=>r.json().then(j=>{if(!r.ok)throw new Error(j.erro||'Falha no envio');return j}));
+async function envia(files){if(!files.length)return;const lg=$('ulg'),pr=$('upr'),bar=pr.firstChild,tot=files.reduce((s,f)=>s+f.size,0);let feito=0,ok=0;pr.style.display='block';$('fi').disabled=true;lg.innerHTML='';
+ const log=t=>{ULOG='<div>'+t+'</div>'+ULOG;lg.innerHTML=ULOG};ULOG='';
+ for(const f of files){try{const id=rid(),pv=await previa(f),ext=(f.name.split('.').pop()||'jpg').toLowerCase(),partes=Math.max(1,Math.ceil(f.size/CH));
+   await put('up=prev&alb='+encodeURIComponent(A.slug)+'&id='+id,pv.blob);
+   for(let p=0;p<partes;p++){await put('up=orig&alb='+encodeURIComponent(A.slug)+'&id='+id+'&p='+p,f.slice(p*CH,Math.min(f.size,(p+1)*CH)));feito+=Math.min(CH,f.size-p*CH);bar.style.width=Math.round(feito/tot*100)+'%'}
+   await api({acao:'foto',alb:A.slug,id,nome:f.name,ext,w:pv.w,h:pv.h,tam:f.size,partes});ok++;log('✅ '+e(f.name)+' · '+(f.size/1048576).toFixed(1)+' MB · '+pv.w+'×'+pv.h)}
+  catch(x){feito+=f.size;log('❌ '+e(f.name)+': '+e(x.message))}}
+ bar.style.width='100%';log('<b>'+ok+' de '+files.length+' fotos enviadas.</b>');$('fi').disabled=false;setTimeout(()=>{abreAlbum();atualizaAbas()},600)}
+K?inicio():login();
+}
+</script></body></html>
