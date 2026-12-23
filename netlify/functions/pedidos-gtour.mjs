@@ -18,7 +18,7 @@ const json = (o, s) => new Response(JSON.stringify(o), { status: s || 200, heade
 const TIPOS = ['res'];
 const VANS = { '1': { total: 15, fixos: [1, 2], nome: 'Van 1 · 15 lugares', data: '18/12' }, '2': { total: 20, fixos: [1, 2], nome: 'Van 2 · 20 lugares', inicio: [13], data: '18/12' }, '3': { total: 20, fixos: [], nome: 'Van 3 · 20 lugares', data: '18/12' }, '4': { total: 18, fixos: [], nome: 'Van 4 VIP · 18 lugares', vip: 339, data: '18/12' },
   // 2ª saída: 26/12 → 27/12 (confirmada em 12/12)
-  '5': { total: 15, fixos: [1, 2], nome: 'Van 1 · 15 lugares · 26/12', data: '26/12' }, '6': { total: 20, fixos: [], nome: 'Van 2 · 20 lugares · 26/12', data: '26/12' }, '7': { total: 18, fixos: [], nome: 'Van VIP · 18 lugares · 26/12', vip: 339, data: '26/12' } };
+  '5': { total: 15, fixos: [1, 2], nome: 'Van 1 · 15 lugares · 26/12', data: '26/12' }, '6': { total: 20, fixos: [], nome: 'Van 2 · 20 lugares · 26/12', data: '26/12' }, '7': { total: 20, fixos: [], nome: 'Van 3 · 20 lugares · 26/12', data: '26/12' } }; // 23/12: a VIP de 18 não vai mais; no lugar dela vai uma van convencional de 20 (mesmo layout da van 2)
 const vanDe = (v) => (VANS[String(v || '1')] ? String(v || '1') : '1');
 const limpa = (v, n) => String(v == null ? '' : v).replace(/[<>]/g, '').trim().slice(0, n || 200);
 const nums = (s, van) => String(s || '').split(/[^0-9]+/).map(Number).filter((n) => n >= 1 && n <= VANS[van].total);
@@ -63,6 +63,17 @@ export default async (req) => {
   const S = getStore({ name: 'gtour', consistency: 'strong' }), u = new URL(req.url); // strong: sem isso, logo depois de salvar o painel lia a versão antiga (a troca parecia não acontecer)
   const senha = (process.env.ADMIN_SENHA || '').trim(), adm = senha && (req.headers.get('x-admin-key') || '') === senha;
   const db = (await S.get('pedidos', { type: 'json' }).catch(() => null)) || { seq: 1000, lista: [] };
+  if (!db.mig2312) { // 23/12: van 7 (VIP de 18) virou van de 20 → cada passageiro vai para a poltrona no mesmo lugar físico do layout novo
+    const M = { 1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6, 7: 7, 8: 14, 9: 8, 10: 9, 11: 10, 12: 11, 13: 12, 14: 13, 15: 17, 16: 18, 17: 19, 18: 20 };
+    const mapa = (L) => (Array.isArray(L) ? L.map((n) => M[n] || n) : L);
+    db.lista.forEach((p) => { if (!daVan(p, '7')) return; const d = p.dados || {}, m = pn(p, '7'), m2 = {};
+      if (!Object.keys(m).length) return; Object.keys(m).forEach((k) => { m2[M[Number(k)] || Number(k)] = m[k]; });
+      (db.migLog = db.migLog || []).push({ id: p.id, van7: { antes: d.assentos, pnomes: d.pnomes || '' }, em: Date.now() });
+      d.assentos = Object.keys(m2).map(Number).sort((a2, c) => a2 - c).join(', '); d.pnomes = pnStr(m2); p.veiculo = VANS['7'].nome; });
+    if (db.bloqs && Array.isArray(db.bloqs['7'])) db.bloqs['7'] = mapa(db.bloqs['7']);
+    if (db.fixos && Array.isArray(db.fixos['7'])) db.fixos['7'] = mapa(db.fixos['7']);
+    db.mig2312 = 1; await S.setJSON('pedidos', db);
+  }
   if (!db.mig1912) { // 19/12 (pedido do Gusthavo): Jamille (GT1018) e João (GT1019) = R$ 550 os dois → R$ 275 cada, metade (R$ 137,50) já paga
     const ajusta = (id, nome) => { const x = db.lista.find((y) => y.id === id); if (!x || !x.dados || !new RegExp(nome, 'i').test(String(x.dados.nome || ''))) return;
       (db.migLog = db.migLog || []).push({ id, antes: { total: x.dados.total, pago: x.dados.pago, restante: x.dados.restante, sinal: x.dados.sinal }, em: Date.now() });
