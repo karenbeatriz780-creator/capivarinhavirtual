@@ -65,6 +65,17 @@ export default async (req) => {
   const S = getStore({ name: 'gtour', consistency: 'strong' }), u = new URL(req.url); // strong: sem isso, logo depois de salvar o painel lia a versão antiga (a troca parecia não acontecer)
   const senha = (process.env.ADMIN_SENHA || '').trim(), adm = senha && (req.headers.get('x-admin-key') || '') === senha;
   const db = (await S.get('pedidos', { type: 'json' }).catch(() => null)) || { seq: 1000, lista: [] };
+  if (!db.mig2412b) { // 24/12 (pedido do Gusthavo): van 5 virou de 20 → cada grupo na mesma posição física; o trio da 2ª fileira vai para a 1ª fileira de 3 e o casal da 1ª vai para trás
+    const M = { 1: 1, 2: 2, 3: 6, 4: 7, 5: 10, 6: 3, 7: 4, 8: 5, 9: 8, 10: 9, 11: 12, 12: 17, 13: 18, 14: 19, 15: 20 };
+    const mapa = (L) => (Array.isArray(L) ? L.map((n) => M[n] || n) : L);
+    db.lista.forEach((p) => { if (!daVan(p, '5')) return; const d = p.dados || {}, m = pn(p, '5'), m2 = {};
+      if (!Object.keys(m).length) return; Object.keys(m).forEach((k) => { m2[M[Number(k)] || Number(k)] = m[k]; });
+      (db.migLog = db.migLog || []).push({ id: p.id, van5: { antes: d.assentos, pnomes: d.pnomes || '' }, em: Date.now() });
+      d.assentos = Object.keys(m2).map(Number).sort((a2, c) => a2 - c).join(', '); d.pnomes = pnStr(m2); p.veiculo = VANS['5'].nome; });
+    if (db.bloqs && Array.isArray(db.bloqs['5'])) db.bloqs['5'] = mapa(db.bloqs['5']);
+    if (db.fixos && Array.isArray(db.fixos['5'])) db.fixos['5'] = mapa(db.fixos['5']);
+    db.mig2412b = 1; await S.setJSON('pedidos', db);
+  }
   if (!db.mig2412) { // 24/12: van 5 (dia 26) passou de 15 para 20 lugares; cada passageiro continua na MESMA poltrona (só atualiza o nome do veículo)
     db.lista.forEach((p) => { if (daVan(p, '5')) p.veiculo = VANS['5'].nome; });
     db.mig2412 = 1; await S.setJSON('pedidos', db);
