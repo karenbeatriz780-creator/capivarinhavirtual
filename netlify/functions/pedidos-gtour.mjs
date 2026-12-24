@@ -18,7 +18,7 @@ const json = (o, s) => new Response(JSON.stringify(o), { status: s || 200, heade
 const TIPOS = ['res'];
 const VANS = { '1': { total: 15, fixos: [1, 2], nome: 'Van 1 · 15 lugares', data: '18/12' }, '2': { total: 20, fixos: [1, 2], nome: 'Van 2 · 20 lugares', inicio: [13], data: '18/12' }, '3': { total: 20, fixos: [], nome: 'Van 3 · 20 lugares', data: '18/12' }, '4': { total: 18, fixos: [], nome: 'Van 4 VIP · 18 lugares', vip: 339, data: '18/12' },
   // 2ª saída: 26/12 → 27/12 (confirmada em 12/12)
-  '5': { total: 15, fixos: [1, 2], nome: 'Van 1 · 15 lugares · 26/12', data: '26/12' }, '6': { total: 20, fixos: [], nome: 'Van 2 · 20 lugares · 26/12', data: '26/12' }, '7': { total: 20, fixos: [], nome: 'Van 3 · 20 lugares · 26/12', data: '26/12' },
+  '5': { total: 20, fixos: [1, 2], nome: 'Van 1 · 20 lugares · 26/12', data: '26/12' } /* 24/12: era de 15, virou de 20 com a mesma numeração */, '6': { total: 20, fixos: [], nome: 'Van 2 · 20 lugares · 26/12', data: '26/12' }, '7': { total: 20, fixos: [], nome: 'Van 3 · 20 lugares · 26/12', data: '26/12' },
   // Lagoa do Japonês · Semana Santa: 25/03 → 28/03 (4 vans de 20; organização: 1 e 2 da Van 1 e 1 da Van 2)
   '8': { total: 20, fixos: [1, 2], nome: 'Lagoa · Van 1 · 20 lugares · 25/03', data: '25/03' }, '9': { total: 20, fixos: [1], nome: 'Lagoa · Van 2 · 20 lugares · 25/03', data: '25/03' }, '10': { total: 20, fixos: [], nome: 'Lagoa · Van 3 · 20 lugares · 25/03', data: '25/03' }, '11': { total: 20, fixos: [], nome: 'Lagoa · Van 4 · 20 lugares · 25/03', data: '25/03' } }; // 23/12: a VIP de 18 não vai mais; no lugar dela vai uma van convencional de 20 (mesmo layout da van 2)
 const vanDe = (v) => (VANS[String(v || '1')] ? String(v || '1') : '1');
@@ -65,6 +65,10 @@ export default async (req) => {
   const S = getStore({ name: 'gtour', consistency: 'strong' }), u = new URL(req.url); // strong: sem isso, logo depois de salvar o painel lia a versão antiga (a troca parecia não acontecer)
   const senha = (process.env.ADMIN_SENHA || '').trim(), adm = senha && (req.headers.get('x-admin-key') || '') === senha;
   const db = (await S.get('pedidos', { type: 'json' }).catch(() => null)) || { seq: 1000, lista: [] };
+  if (!db.mig2412) { // 24/12: van 5 (dia 26) passou de 15 para 20 lugares; cada passageiro continua na MESMA poltrona (só atualiza o nome do veículo)
+    db.lista.forEach((p) => { if (daVan(p, '5')) p.veiculo = VANS['5'].nome; });
+    db.mig2412 = 1; await S.setJSON('pedidos', db);
+  }
   if (!db.mig2312) { // 23/12: van 7 (VIP de 18) virou van de 20 → cada passageiro vai para a poltrona no mesmo lugar físico do layout novo
     const M = { 1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6, 7: 7, 8: 14, 9: 8, 10: 9, 11: 10, 12: 11, 13: 12, 14: 13, 15: 17, 16: 18, 17: 19, 18: 20 };
     const mapa = (L) => (Array.isArray(L) ? L.map((n) => M[n] || n) : L);
