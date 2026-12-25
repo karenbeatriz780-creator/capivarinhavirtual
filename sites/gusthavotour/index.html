@@ -342,6 +342,13 @@ button.tr{cursor:pointer}
 .hlg{display:inline-block;margin:14px 0 4px;padding:10px 16px;border-radius:999px;background:rgba(255,255,255,.16);border:1.5px solid rgba(255,255,255,.55);color:#fff;font-size:14px;text-decoration:none;backdrop-filter:blur(6px)}.hlg b{color:#FFD23F}
 .hlg{font-size:24px!important;padding:14px 24px!important;margin-top:22px!important}
 .lgi a{color:#0B6BCB;font-weight:700}
+.seat.oc[data-i]{cursor:pointer}
+.pax{position:fixed;inset:0;z-index:999;background:rgba(5,25,45,.55);display:flex;align-items:center;justify-content:center;padding:20px}.pax[hidden]{display:none}
+.px-c{position:relative;background:#fff;border-radius:20px;padding:22px 22px 18px;width:100%;max-width:340px;box-shadow:0 20px 50px rgba(0,0,0,.35);border-top:6px solid #F7941D}
+.px-x{position:absolute;right:10px;top:8px;border:0;background:none;font-size:28px;line-height:1;color:#567;cursor:pointer}
+.px-n{display:inline-block;background:#0B3D6B;color:#fff;font-weight:800;font-size:13px;border-radius:99px;padding:4px 12px}
+.px-nm{display:block;margin:10px 0 8px;font-size:22px;color:#0B3D6B}
+.px-c p{margin:8px 0 0;font-size:15px;color:#23405F}.px-c p small{display:block;font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#F7941D}
 </style></head>
 <body>
 <header class="hd" id="hd"><div class="wrap hdw"><a href="#topo" class="lg"><img src="logo.png" alt="Gusthavo Tour" width="480" height="325"></a>
@@ -812,14 +819,14 @@ function pix(v,ref){var s=campo('00','01')+campo('26',campo('00','br.gov.bcb.pix
 var DT='26/12',DV={'1':'18/12','2':'18/12','3':'18/12','4':'18/12','5':'26/12','6':'26/12','7':'26/12','8':'25/03','9':'25/03','10':'25/03','11':'25/03'},VIPV={'4':1},L1={'1':1} /* 24/12: Van 1 do dia 26 virou van de 20 */,R4V={'4':1};
 function base(){if(DV[VAN]==='25/03')return 639; /* Lagoa: R$ 639 de qualquer cidade */if(VIPV[VAN])return 339; /* Van 4 VIP: R$ 339 de qualquer cidade */var o=$('[name=emb]').selectedOptions[0];return +o.dataset.v}
 var UP=0,OC=[1,2],NM={},SEL=[],VAN='5',TOT={'1':15,'2':20,'3':20,'4':18,'5':20,'6':20,'7':20,'8':20,'9':20,'10':20,'11':20},R4=[0,'x',1,2,'-',3,4,5,'D',6,7,8,9,10,'x',11,12,13,'x',14,15,16,17,18],R1=[[0,1,2],[3,4,5,null],[6,7,8,null],[9,10,11,null],[12,13,14,15]],R2=[0,'x',1,2,'-',3,4,5,'D',6,7,'x',8,9,'x',10,11,12,'x',13,14,15,'x',16,17,18,19,20];
-function sb(n){var c=OC.indexOf(n)>=0?'oc':(SEL.indexOf(n)>=0?'se':'lv');return '<button type="button" class="seat '+c+(c==='oc'&&NM[n]?' hn':'')+'" data-n="'+n+'"'+(c==='oc'?' disabled':'')+' aria-label="Poltrona '+n+'">'+n+(c==='oc'&&NM[n]?'<small class="nm">'+(NM[n]==='Organização'?'Org.':String(NM[n]).replace(/[<>&"]/g,''))+'</small>':'')+'</button>'}
+function sb(n){var c=OC.indexOf(n)>=0?'oc':(SEL.indexOf(n)>=0?'se':'lv');return '<button type="button" class="seat '+c+(c==='oc'&&NM[n]?' hn':'')+'" data-n="'+n+'"'+(c==='oc'?(NI[n]?' data-i="1"':' disabled'):'')+' aria-label="Poltrona '+n+'">'+n+(c==='oc'&&NM[n]?'<small class="nm">'+(NM[n]==='Organização'?'Org.':String(NM[n]).replace(/[<>&"]/g,''))+'</small>':'')+'</button>'}
 function draw(){var dv='<span class="drv" title="Motorista">'+'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2"/><path d="M12 3v7M4 15l6-2M20 15l-6-2"/></svg></span>';
  if(!L1[VAN]){var g='<div class="g4">'+(R4V[VAN]?R4:R2).map(function(t){if(t===0)return dv;if(t==='x')return '<span></span>';if(t==='-')return '<span class="sp"></span>';if(t==='D')return '<span class="dr">Porta</span>';return sb(t)}).join('')+'</div>';$('#bus').innerHTML=g;$('#bus').classList.add('b2');bind();return}
  $('#bus').classList.remove('b2');var h='<div class="bfr"><span class="drv" title="Motorista">'+'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2"/><path d="M12 3v7M4 15l6-2M20 15l-6-2"/></svg></span>';
  R1.forEach(function(r,ri){if(ri>0)h+='<div class="brw'+(r.length===4&&r[3]!==null?' last':'')+'">';r.forEach(function(n){if(n===0)return;if(n===null){h+='<span class="ais"></span>';return}h+=sb(n)});h+='</div>'});
  $('#bus').innerHTML=h+'<span class="bdoor">Porta</span>';
  bind()}
-function bind(){$$('.seat.lv,.seat.se').forEach(function(b){b.onclick=function(){var n=+b.dataset.n,i=SEL.indexOf(n);if(i>=0)SEL.splice(i,1);else SEL.push(n);SEL.sort(function(a,b){return a-b});draw();upd()}})}
+function bind(){$$('.seat.oc[data-i]').forEach(function(b){b.onclick=function(){pax(+b.dataset.n)}});$$('.seat.lv,.seat.se').forEach(function(b){b.onclick=function(){var n=+b.dataset.n,i=SEL.indexOf(n);if(i>=0)SEL.splice(i,1);else SEL.push(n);SEL.sort(function(a,b){return a-b});draw();upd()}})}
 var PG='50';function total(){if(DV[VAN]==='25/03')return SEL.length*639-Math.floor(SEL.length/2)*59; /* Lagoa: casal R$ 1.219 */return SEL.length*base()} /* sem desconto (10/12): o desconto o Gusthavo combina no WhatsApp */
 function upd(){var t=total();$('#qtd').textContent=SEL.length?SEL.length+' · nº '+SEL.join(', '):'—';$('#tot').textContent=brl(t);$('#sin').textContent=brl(PG==='total'?t:t/2);$('#sinl').textContent=PG==='total'?'Pix (valor total) · pagar agora':'1ª parcela (50%) · pagar agora';var r2=$('#rs2');if(r2){r2.hidden=PG==='total'||!t;$('#sin2').textContent=brl(t/2)}$('#ssel').textContent=SEL.length?'Escolhidas: '+SEL.join(', '):'toque nas poltronas livres';
  var T=TOT[VAN],liv=T-OC.length;if(window.VLT!=null){T=VTT;liv=VLT}$('#vagasTxt').textContent=liv>1?'Só '+liv+' poltronas livres':liv===1?'Só 1 poltrona livre':'Esgotado';$('#vagasBar').style.width=Math.round(100*(T-liv)/T)+'%'}
@@ -829,7 +836,9 @@ $$('.dt').forEach(function(b){b.onclick=function(){if(DT===b.dataset.dt)return;D
  var e=$('[name=emb]'),LG=DT==='25/03';[].forEach.call(e.options,function(o){var c=o.dataset.c,so=c==='Curionópolis'||c==='Eldorado dos Carajás';o.hidden=LG&&so;o.disabled=LG&&so;o.textContent=LG?(c==='Parauapebas'?'Parauapebas · Quinta, 18h00 · Em frente à Marcovel':c==='Marabá'?'Marabá · Quinta à noite · No posto do KM 6':o.dataset.o):o.dataset.o});if(LG&&e.selectedOptions[0]&&e.selectedOptions[0].disabled)e.selectedIndex=0;
  var vp=$('#vpl');if(vp)vp.innerHTML=LG?'Lagoa do Japonês: <b>R$ 639 por pessoa</b> · <b>R$ 1.219 o casal</b> (2 poltronas), saindo de Parauapebas ou Marabá.':'Valor por pessoa: <b>R$ 295 saindo de Parauapebas</b> · <b>R$ 275 saindo de Marabá</b>.';
  var first=$$('.vc').filter(function(x){return !x.hidden&&!x.classList.contains('vip')})[0];UP=0;if(first){VAN='';first.click();UP=0}}});
-function carrega(){vans();fetch('/.netlify/functions/pedidos-gtour?assentos=1&van='+VAN,{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.ocupados){OC=j.ocupados;NM=j.nomes||{};SEL=SEL.filter(function(n){return OC.indexOf(n)<0});draw();upd()}}).catch(function(){})}
+var NI={};function pax(n){var i=NI[n];if(!i)return;var e=function(x){return String(x||'').replace(/[<>&"]/g,'')},m=$('#pax');if(!m){m=document.createElement('div');m.id='pax';m.className='pax';m.onclick=function(ev){if(ev.target===m||ev.target.closest('.px-x'))m.hidden=true};document.body.appendChild(m)}
+ m.innerHTML='<div class="px-c" role="dialog" aria-label="Passageiro da poltrona '+n+'"><button type="button" class="px-x" aria-label="Fechar">×</button><span class="px-n">Poltrona '+n+'</span><b class="px-nm">'+e(i.nome)+'</b>'+(i.tel?'<p><small>WhatsApp</small>'+e(i.tel)+'</p>':'')+(i.emb?'<p><small>Embarque</small>'+e(i.emb)+'</p>':'')+'</div>';m.hidden=false}
+function carrega(){vans();fetch('/.netlify/functions/pedidos-gtour?assentos=1&van='+VAN,{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.ocupados){OC=j.ocupados;NM=j.nomes||{};NI=j.info||{};SEL=SEL.filter(function(n){return OC.indexOf(n)<0});draw();upd()}}).catch(function(){})}
 $$('.pg').forEach(function(b){b.onclick=function(){PG=b.dataset.pg;$$('.pg').forEach(function(x){x.classList.toggle('on',x===b)});upd()}});
 $('[name=emb]').addEventListener('change',function(){upd();ir('#passo3')});draw();upd();carrega();
 function ir(q){var el=$(q);if(el)setTimeout(function(){el.scrollIntoView({behavior:'smooth',block:'start'})},120)}

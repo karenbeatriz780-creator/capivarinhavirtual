@@ -118,8 +118,13 @@ export default async (req) => {
     if (u.searchParams.get('vans')) return json({ ok: true, vans: Object.keys(VANS).map((k) => ({ van: k, data: VANS[k].data, nome: VANS[k].nome, total: VANS[k].total, livres: VANS[k].total - ocupados(db, k).length })) });
     if (u.searchParams.get('assentos')) { // + primeiro nome de quem já tem a poltrona confirmada (o Gusthavo pediu para aparecer no mapa)
       const nomes = {}; fixosDe(db, van).concat(bloqDe(db, van)).forEach((n) => { nomes[n] = 'Organização'; });
-      db.lista.forEach((p) => { if (OK.includes(p.status) && daVan(p, van)) { const m = pn(p, van); Object.keys(m).forEach((n) => { nomes[n] = String(m[n]).split(/\s+/)[0].slice(0, 12); }); } });
-      return json({ ok: true, van, total: VANS[van].total, ocupados: ocupados(db, van), nomes });
+      const info = {}; // 25/12: ao tocar na poltrona o site mostra primeiro + último nome, telefone mascarado (só 2 últimos dígitos) e o ponto de embarque
+      const pu = (s) => { const w = String(s || '').trim().split(/\s+/).filter(Boolean); return (w.length > 1 ? w[0] + ' ' + w[w.length - 1] : w[0] || '').slice(0, 40); };
+      const tm = (s) => { const g = String(s || '').replace(/\D/g, '').replace(/^55(?=\d{10,11}$)/, ''); if (g.length < 4) return ''; return (g.length >= 10 ? '(' + g.slice(0, 2) + ') ' : '') + '9 ****-**' + g.slice(-2); };
+      const eb = (s) => { const e = String(s || ''); if (/marab/i.test(e)) return 'Marabá · no posto do KM 6, próximo à rotatória'; if (/parauapebas/i.test(e)) return 'Parauapebas · em frente à loja Marcovel'; return e.split('·').map((x) => x.trim()).filter(Boolean).slice(0, 1).concat(e.split('·').slice(2).map((x) => x.trim())).join(' · ').slice(0, 80); };
+      db.lista.forEach((p) => { if (OK.includes(p.status) && daVan(p, van)) { const m = pn(p, van), d = p.dados || {}; const cheios = [String(d.nome || '').trim()].concat(String(d.acomp || '').split(/\s*[,;+\/]\s*|\s+e\s+/i).map((x) => x.trim())).filter(Boolean); const cheio = (v) => { const v1 = String(v).trim(); if (/\s/.test(v1)) return v1; return cheios.find((c) => c.split(/\s+/)[0].toLowerCase() === v1.toLowerCase()) || v1; };
+        Object.keys(m).forEach((n) => { nomes[n] = String(m[n]).split(/\s+/)[0].slice(0, 12); info[n] = { nome: pu(cheio(m[n])), tel: tm(d.tel), emb: eb(d.emb) }; }); } });
+      return json({ ok: true, van, total: VANS[van].total, ocupados: ocupados(db, van), nomes, info });
     }
     if (u.searchParams.get('protocolo')) {
       const pr = limpa(u.searchParams.get('protocolo'), 20).toUpperCase().replace(/\s/g, '');
