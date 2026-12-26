@@ -36,11 +36,17 @@ label.f{display:block;margin:10px 0 0;font-weight:700;font-size:14px}label.f inp
 .b2{display:block;width:100%;margin-top:8px;border:2px solid #0B3D6B;background:#fff;color:#0B3D6B;border-radius:12px;padding:12px;font-weight:800;font-size:16px;cursor:pointer;text-decoration:none;text-align:center}
 .zap{background:#25D366;border-color:#25D366;color:#fff}
 .tot{font-size:28px;font-weight:900;color:#0B3D6B;margin:6px 0}
+.exb{display:block;width:100%;margin:4px 0 0;border:0;border-radius:16px;padding:16px;background:linear-gradient(135deg,#F7941D,#FFB547);color:#fff;font-size:18px;font-weight:900;cursor:pointer;box-shadow:0 6px 16px rgba(247,148,29,.35)}
+.exg{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.exg button{border:0;padding:0;border-radius:12px;overflow:hidden;aspect-ratio:2/3;background:#dde7f1;cursor:pointer}.exg img{width:100%;height:100%;object-fit:cover;display:block}
+.lb{position:fixed;inset:0;z-index:50;background:rgba(3,15,30,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px}.lb[hidden]{display:none}.lb img{max-width:100%;max-height:78vh;border-radius:10px}.lb .b2{max-width:420px}.lbx{position:absolute;top:8px;right:14px;border:0;background:none;color:#fff;font-size:40px;cursor:pointer}
 .ft{text-align:center;color:#5B7590;font-size:13px;margin:18px 0 30px}
 </style></head><body>
 <div class="hd"><img src="../logo.png" alt="Gusthavo Tour" onerror="this.style.display='none'"><h1>📸 Garanta as suas fotos do passeio!</h1><p>Fotos profissionais em todas as cachoeiras e imagens de drone</p></div>
 <div class="w">
 
+<button type="button" class="exb" id="exb">🖼️ Ver exemplos das nossas fotos</button>
+<div class="cd" id="exw" hidden><h2>🖼️ Exemplos das nossas fotos</h2><p style="margin:0 0 10px;color:#3C5A78;font-size:14px">Fotos reais tiradas pela nossa equipe no passeio. Toque numa foto para ver grande e baixar em alta qualidade.</p><div class="exg" id="exg"><p style="grid-column:1/-1;color:#5B7590">Carregando…</p></div></div>
+<div class="lb" id="lb" hidden><button type="button" class="lbx" aria-label="Fechar">×</button><img id="lbi" alt="Exemplo"><button type="button" class="b2 zap" id="lbd">⬇️ Baixar em alta qualidade</button></div>
 <div class="cd"><h2><i>1</i>Escolha o seu pacote</h2>
 <div class="pk" id="pk">
 <label class="pc"><input type="radio" name="pac" value="solo"><span class="ic">📸</span><b>Fotos profissionais</b><span class="v">R$ 15</span><small><b style="display:inline;font-size:13.5px">Por pessoa.</b> Várias fotos, sem limite, em todas as cachoeiras e locais do passeio.</small></label>
@@ -105,6 +111,14 @@ $('#go').onclick=function(){var pac=(document.querySelector('input[name=pac]:che
   $('#cpy').onclick=function(){var b=this;(navigator.clipboard?navigator.clipboard.writeText(j.pix):Promise.reject()).then(function(){b.textContent='✅ Copiado!'},function(){var t=px.querySelector('textarea');t.select();document.execCommand('copy');b.textContent='✅ Copiado!'})};
   px.scrollIntoView({behavior:'smooth'});
  }).catch(function(){bt.disabled=false;bt.textContent='💳 Gerar o Pix';er.textContent='Sem conexão. Tente de novo.';er.style.display='block'})};
+var FAPI='/.netlify/functions/fotos-gtour',EX=null,EXC=null;
+$('#exb').onclick=function(){var w=$('#exw');w.hidden=!w.hidden;this.textContent=w.hidden?'🖼️ Ver exemplos das nossas fotos':'🔼 Esconder exemplos';if(w.hidden||EX)return;
+ fetch(FAPI+'?alb=exemplos').then(function(r){return r.json()}).then(function(j){EX=(j&&j.fotos)||[];$('#exg').innerHTML=EX.length?EX.map(function(f,i){return '<button type="button" data-i="'+i+'"><img loading="lazy" src="'+FAPI+'?prev='+f.id+'" alt="Exemplo '+(i+1)+'"></button>'}).join(''):'<p style="grid-column:1/-1;color:#5B7590">Em breve os exemplos aparecem aqui.</p>';
+  [].forEach.call(document.querySelectorAll('#exg button'),function(b){b.onclick=function(){EXC=EX[+b.dataset.i];$('#lbi').src=FAPI+'?prev='+EXC.id;$('#lbd').textContent='⬇️ Baixar em alta qualidade';$('#lb').hidden=false}})}).catch(function(){$('#exg').innerHTML='<p style="grid-column:1/-1;color:#B91C1C">Não consegui carregar os exemplos.</p>'})};
+$('#lb').onclick=function(e){if(e.target.id==='lb'||e.target.classList.contains('lbx'))$('#lb').hidden=true};
+$('#lbd').onclick=function(){var f=EXC,b=this;if(!f)return;b.disabled=true;b.textContent='Baixando…';var ps=[],i=0;
+ (function nx(){if(i>=f.partes){var bl=new Blob(ps,{type:'image/jpeg'}),u=URL.createObjectURL(bl),a=document.createElement('a');a.href=u;a.download='Gusthavo-Tour-exemplo-'+(f.nome||f.id)+(/\.\w+$/.test(f.nome||'')?'':'.'+(f.ext||'jpg'));document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);b.disabled=false;b.textContent='✅ Baixada!';return}
+  fetch(FAPI+'?orig='+f.id+'&p='+i).then(function(r){if(!r.ok)throw 0;return r.arrayBuffer()}).then(function(x){ps.push(x);i++;nx()}).catch(function(){b.disabled=false;b.textContent='Não deu para baixar. Tente de novo.'})})()};
 })();
 </script>
 </body></html>

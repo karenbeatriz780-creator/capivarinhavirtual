@@ -33,7 +33,7 @@ export default async (req) => {
   if (req.method === 'GET') {
     if (q('albuns')) {
       const L = await idx();
-      return json({ ok: true, albuns: L.filter((a) => a.n > 0 || adm) });
+      return json({ ok: true, albuns: L.filter((a) => (a.n > 0 && !/^exemplos/.test(a.slug)) || adm) }); // 26/12: álbum "Exemplos" não aparece na galeria paga (é só da página de fotos do passeio)
     }
     if (q('prev')) {
       if (!idOk(q('prev'))) return new Response('', { status: 404 });
@@ -46,7 +46,7 @@ export default async (req) => {
       if (!idOk(id)) return json({ erro: 'Foto não encontrada.' }, 404);
       const m = await S.get('meta_' + id, { type: 'json' }).catch(() => null);
       if (!m) return json({ erro: 'Foto não encontrada.' }, 404);
-      if (!adm && !pode(t, m.alb, id)) return json({ erro: 'Este link não libera esta foto.' }, 403);
+      if (!adm && !pode(t, m.alb, id) && !/^exemplos/.test(m.alb)) return json({ erro: 'Este link não libera esta foto.' }, 403); // 26/12: fotos do álbum "Exemplos" baixam em alta qualidade sem link
       if (p >= m.partes) return json({ erro: 'Parte inválida.' }, 400);
       const b = await S.get('orig_' + id + '_' + p, { type: 'arrayBuffer' }).catch(() => null);
       if (!b) return json({ erro: 'Foto incompleta.' }, 404);
