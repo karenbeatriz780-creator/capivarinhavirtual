@@ -31,7 +31,7 @@ input{width:100%;padding:14px;border:2px solid #C9DBEF;border-radius:12px;font-s
 (function(){
 var $=function(i){return document.getElementById(i)},F='/.netlify/functions/pedidos-gtour',ZAP='5594991156831';
 /* 15/12: ?d=27 → entrada do dia 27/12 (2ª saída) */
-var DIA=/(^|[?&])d=27\b/.test(location.search)?'27/12':'19/12',SEM=DIA==='27/12'?'domingo':'sábado';
+var DIA=/(^|[?&])d=27\b/.test(location.search)?'27/12':/(^|[?&])d=09\b/.test(location.search)?'09/01':'19/12',SEM=DIA==='27/12'?'domingo':'sábado'; // 26/12: ?d=09 → entrada do dia 09/01
 [].forEach.call(document.querySelectorAll('[data-dia]'),function(el){el.textContent=DIA});[].forEach.call(document.querySelectorAll('[data-sem]'),function(el){el.textContent=SEM});document.title='Entrada do Poço Azul · '+DIA+' · Gusthavo Tour';
 function e(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 $('cpf').addEventListener('input',function(){var d=this.value.replace(/\D/g,'').slice(0,11);this.value=d.replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2')});
