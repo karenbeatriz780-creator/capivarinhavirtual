@@ -846,6 +846,7 @@ $$('.pg').forEach(function(b){b.onclick=function(){PG=b.dataset.pg;$$('.pg').for
 $('[name=emb]').addEventListener('change',function(){upd();ir('#passo3')});draw();upd();carrega();
 function ir(q){var el=$(q);if(el)setTimeout(function(){el.scrollIntoView({behavior:'smooth',block:'start'})},120)}
 $$('.tr:not(.soon)').forEach(function(b){b.addEventListener('click',function(){$$('.tr:not(.soon)').forEach(function(x){x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b?'true':'false')});var d=$('.dt[data-dt="'+b.dataset.dt+'"]');if(d)d.click();ir('#passo2')})});
+/* 26/12: link direto para as poltronas de uma van (?van=5) */(function(){var q=(location.search.match(/[?&]van=([0-9]+)/)||[])[1];if(!q||!DV[q])return;var t=$('.tr[data-dt="'+DV[q]+'"]');if(t&&!t.classList.contains('on'))t.click();else{var d=$('.dt[data-dt="'+DV[q]+'"]');if(d)d.click()}var c=$('.vc[data-van="'+q+'"]');if(c)c.click();setTimeout(function(){var bu=$('#bus');if(bu)bu.scrollIntoView({behavior:'smooth',block:'start'})},700)})();
 var gl=$('#goLagoa');if(gl)gl.addEventListener('click',function(){var t=$('.tr[data-dt="25/03"]');if(t)t.click()});
 var M='pix';$$('#fr button[data-m]').forEach(function(b){b.addEventListener('click',function(){M=b.dataset.m})});
 $('#fr').addEventListener('submit',function(e){e.preventDefault();var f=e.target,d={};[].forEach.call(f.querySelectorAll('input,select'),function(i){d[i.name]=i.value.trim()});
