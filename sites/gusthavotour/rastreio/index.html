@@ -23,7 +23,8 @@ body{font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#0B
 .leaflet-tooltip.nm{background:#0B2A47;color:#fff;border:0;font-weight:700;padding:3px 8px;border-radius:8px}
 .leaflet-tooltip.nm:before{display:none}
 .lst{margin-top:10px;max-height:120px;overflow:auto;font-size:13.5px}.lst div{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #EEF2F6}
-.rl{display:inline-block;white-space:nowrap;transform:translate(-50%,-140%);background:#1E6FFF;color:#fff;font:800 12px system-ui,sans-serif;padding:4px 9px;border-radius:999px;box-shadow:0 3px 10px rgba(0,0,0,.3)}</style></head><body>
+.rl{display:inline-block;white-space:nowrap;transform:translate(-50%,-140%);background:#1E6FFF;color:#fff;font:800 12px system-ui,sans-serif;padding:4px 9px;border-radius:999px;box-shadow:0 3px 10px rgba(0,0,0,.3)}.eta{background:linear-gradient(135deg,#0B3D6B,#1E6FFF);color:#fff;border-radius:14px;padding:10px 14px;margin:0 0 10px}.eta p{margin:0 0 4px;font:800 13px system-ui,sans-serif;opacity:.9}.eta>b{font:800 16px system-ui,sans-serif}.eta div{display:grid;grid-template-columns:1fr auto;column-gap:10px;padding:4px 0;border-top:1px solid rgba(255,255,255,.18)}.eta div span{font:700 14px system-ui,sans-serif}.eta div b{font:900 18px system-ui,sans-serif;text-align:right}.eta div small{grid-column:2;text-align:right;font-size:12px;opacity:.85}.eta em{display:block;margin-top:4px;font-size:11px;opacity:.8;font-style:normal}
+</style></head><body>
 <div class="hd"><img src="../logo.png" alt="Gusthavo Tour"><div><b id="tt">Onde está a van?</b><small id="sb">Acompanhe a van da Gusthavo Tour ao vivo</small></div></div>
 <div id="mapa"></div>
 <div class="pn" id="pn"></div>
@@ -56,7 +57,7 @@ var pn=document.getElementById('pn');
 var tx=null,wl=null,ultEnvio=0;
 function envVan(p){var c=p.coords,n=Date.now();if(n-ultEnvio<8000)return;ultEnvio=n;
  fetch(API,{method:'POST',headers:{'Content-Type':'application/json','x-admin-key':K},body:JSON.stringify({tipo:'van',lat:c.latitude,lng:c.longitude,acc:c.accuracy,vel:c.speed,dir:c.heading})}).then(function(r){if(r.status===401){K='';sessionStorage.removeItem('gk');parar();desenha();alert('Senha incorreta.')}}).catch(function(){});
- VAN={lat:c.latitude,lng:c.longitude,em:n};mostraVan()}
+ VAN={lat:c.latitude,lng:c.longitude,em:n};mostraVan();calcEta()}
 function iniciar(){if(!navigator.geolocation){alert('Este celular não liberou a localização.');return}
  tx=navigator.geolocation.watchPosition(envVan,function(er){alert('Não consegui a localização: '+er.message+'. Libere a localização para o navegador nas configurações.')},{enableHighAccuracy:true,maximumAge:5000,timeout:20000});
  if(navigator.wakeLock)navigator.wakeLock.request('screen').then(function(w){wl=w}).catch(function(){});
@@ -86,14 +87,32 @@ function mostraPs(){var vivos={};PS.forEach(function(p){vivos[p.id]=1;var pos=[p
   if(!PM[p.id])PM[p.id]=L.marker(pos,{icon:iPs}).addTo(map).bindTooltip(e(p.nome),{permanent:true,direction:'top',className:'nm',offset:[0,-8]});else PM[p.id].setLatLng(pos)});
  Object.keys(PM).forEach(function(id){if(!vivos[id]){map.removeLayer(PM[id]);delete PM[id]}})}
 function atualizar(){fetch(API+(MOT&&K?'?admin=1':''),{headers:MOT&&K?{'x-admin-key':K}:{},cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
-  if(!(MOT&&tx!=null))VAN=j.van;PS=(j.passageiros||[]).filter(function(p){return MOT||p.id!==meuId});mostraVan();mostraPs();desenha()}).catch(function(){})}
+  if(!(MOT&&tx!=null))VAN=j.van;PS=(j.passageiros||[]).filter(function(p){return MOT||p.id!==meuId});mostraVan();mostraPs();desenha();calcEta()}).catch(function(){})}
 
+// ---------- 26/12: estimativa de chegada (Marabá e Poço Azul na ida; Marabá e Parauapebas na volta) ----------
+var PA=[-7.22457,-46.45367],MB=ROTA[2],PB=ROTA[0],ETAH='',eUlt=0,ePos=null,eHist=[],SENT='';
+function km(a,b){return L.latLng(a).distanceTo(b)/1000}
+function hm(ms){var d=new Date(ms);return ('0'+d.getHours()).slice(-2)+'h'+('0'+d.getMinutes()).slice(-2)}
+function falta(min){min=Math.max(0,Math.round(min));var h=Math.floor(min/60),m=min%60;return h?(h+'h'+(m?(' '+m+'min'):'')):(m+' min')}
+function sentido(p){eHist.push({d:km(p,PA),t:Date.now()});eHist=eHist.filter(function(x){return Date.now()-x.t<20*60000});var a=eHist[0],b=eHist[eHist.length-1];
+ if(a&&b&&Math.abs(a.d-b.d)>0.6)SENT=b.d<a.d?'ida':'volta';else if(!SENT){var h=new Date().getHours();SENT=(h>=17||h<12)&&ls('gt_sent')!=='volta'?'ida':(ls('gt_sent')||'ida')}ls('gt_sent',SENT);return SENT}
+function calcEta(){if(!VAN||Date.now()-VAN.em>20*60000){if(ETAH){ETAH='';desenha()}return}var p=[VAN.lat,VAN.lng],sd=sentido(p);
+ if(km(p,PA)<4){ETAH='<div class="eta"><b>🏞️ A van chegou no Poço Azul!</b></div>';desenha();return}
+ if(sd==='volta'&&km(p,PB)<3){ETAH='<div class="eta"><b>🏁 A van chegou em Parauapebas!</b></div>';desenha();return}
+ if(ePos&&km(ePos,p)<1.5&&Date.now()-eUlt<180000)return;ePos=p;eUlt=Date.now();
+ var seg1=km(p,PB)+km(p,MB)<km(PB,MB)*1.3||km(p,MB)<6,pasMB=sd==='ida'?!seg1:seg1; // trecho Parauapebas–Marabá ou depois de Marabá
+ var alvos=sd==='ida'?(pasMB?[PA]:[MB,PA]):(pasMB?[PB]:[MB,PB]),nm=sd==='ida'?(pasMB?['Poço Azul · Riachão']:['Marabá · posto do KM 6','Poço Azul · Riachão']):(pasMB?['Parauapebas']:['Marabá','Parauapebas']);
+ fetch('https://router.project-osrm.org/route/v1/driving/'+[p].concat(alvos).map(function(x){return x[1]+','+x[0]}).join(';')+'?overview=false').then(function(r){return r.json()}).then(function(j){var lg=j&&j.routes&&j.routes[0]&&j.routes[0].legs;if(!lg)return;
+  var t=Date.now(),out=[];lg.forEach(function(l,i){var min=l.duration/60*1.12,trecho=alvos[i]===PA||(sd==='volta'&&alvos[i]===MB);
+   if(trecho){var tot=km(MB,PA),rest=Math.min(1,km(i?alvos[i-1]:p,sd==='ida'?PA:MB)/tot);min+=100*(sd==='ida'?rest:rest)}
+   if(i>0&&alvos[i-1]===MB)min+=15;t+=min*60000;out.push('<div><span>'+(i===lg.length-1?'🏁 ':'📍 ')+nm[i]+'</span><b>~'+hm(t)+'</b><small>em '+falta((t-Date.now())/60000)+'</small></div>')});
+  ETAH='<div class="eta"><p>⏱️ Previsão de chegada '+(sd==='ida'?'(ida)':'(volta)')+'</p>'+out.join('')+'<em>Estimativa pela posição da van, já contando as paradas. Pode mudar no caminho.</em></div>';desenha()}).catch(function(){})}
 function desenha(){
  if(MOT){
   document.getElementById('tt').textContent='Painel da van';document.getElementById('sb').textContent='Só você vê esta tela';
   if(!K){pn.innerHTML='<div class="st">🔒 Entre com a senha do painel</div><input class="in" id="ky" type="password" placeholder="Senha"><button class="bt p" id="ent">Entrar</button>';
    document.getElementById('ent').onclick=function(){K=document.getElementById('ky').value.trim();sessionStorage.setItem('gk',K);atualizar();desenha()};return}
-  pn.innerHTML='<div class="st"><span class="dot'+(tx!=null?' on':'')+'"></span><div>'+(tx!=null?'Transmitindo a localização da van':'Van parada (não está transmitindo)')+'<small>'+(tx!=null?'Deixe esta tela aberta e o celular na tomada.':'Toque em começar quando sair.')+'</small></div></div>'+
+  pn.innerHTML=ETAH+'<div class="st"><span class="dot'+(tx!=null?' on':'')+'"></span><div>'+(tx!=null?'Transmitindo a localização da van':'Van parada (não está transmitindo)')+'<small>'+(tx!=null?'Deixe esta tela aberta e o celular na tomada.':'Toque em começar quando sair.')+'</small></div></div>'+
    (tx!=null?'<button class="bt r" id="pa">Parar de transmitir</button>':'<button class="bt z" id="ini">🚐 Começar a transmitir a van</button>')+
    '<div class="lst">'+(PS.length?PS.map(function(p){return '<div><b>'+e(p.nome)+'</b><span>'+ha(Date.now()-p.em)+'</span></div>'}).join(''):'<div><span>Nenhum passageiro compartilhando agora</span></div>')+'</div>'+
    (PS.length?'<button class="bt g" id="lp">Apagar localizações dos passageiros</button>':'');
@@ -101,7 +120,7 @@ function desenha(){
   var b3=document.getElementById('lp');if(b3)b3.onclick=function(){if(!confirm('Apagar todas as localizações dos passageiros?'))return;fetch(API,{method:'POST',headers:{'Content-Type':'application/json','x-admin-key':K},body:JSON.stringify({acao:'limpar'})}).then(atualizar)};
   return}
  var st=VAN?('<span class="dot on"></span><div>A van está a caminho<small>Última posição '+ha(Date.now()-VAN.em)+'</small></div>'):'<span class="dot"></span><div>A van ainda não saiu<small>O mapa começa a mostrar quando a van sair.</small></div>';
- pn.innerHTML='<div class="st">'+st+'</div>'+
+ pn.innerHTML=ETAH+'<div class="st">'+st+'</div>'+
   (px!=null?'<button class="bt r" id="pe">Parar de compartilhar minha localização</button><p class="nt">✅ A van e o pessoal da excursão estão vendo você no mapa. Deixe esta tela aberta até embarcar.</p>':
    '<input class="in" id="nm" placeholder="Seu nome" value="'+e(ls('gt_nome')||'')+'"><button class="bt p" id="cp">📍 Mostrar minha localização para a van</button><p class="nt">O motorista e o pessoal da excursão veem a sua localização. Ela some do mapa quando você parar ou depois de 3 horas.</p>')+
   '<div class="lst">'+(PS.length?PS.map(function(p){return '<div><b>📍 '+e(p.nome)+'</b><span>'+ha(Date.now()-p.em)+'</span></div>'}).join(''):'<div><span>Ninguém do grupo compartilhando a localização agora</span></div>')+'</div>';
