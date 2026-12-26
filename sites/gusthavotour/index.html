@@ -349,6 +349,8 @@ button.tr{cursor:pointer}
 .px-n{display:inline-block;background:#0B3D6B;color:#fff;font-weight:800;font-size:13px;border-radius:99px;padding:4px 12px}
 .px-nm{display:block;margin:10px 0 8px;font-size:22px;color:#0B3D6B}
 .px-c p{margin:8px 0 0;font-size:15px;color:#23405F}.px-c p small{display:block;font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#F7941D}
+
+.px-pg{margin-top:14px;padding-top:12px;border-top:1px dashed #cfdbe8;text-align:center}.px-pg span{display:block;color:#B45309;font-weight:800;font-size:14px;margin-bottom:8px}.px-pg .bt{display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;padding:12px 16px;line-height:1.2;text-align:center;margin-top:0;box-shadow:0 6px 14px -6px rgba(255,138,0,.6)}
 </style></head>
 <body>
 <header class="hd" id="hd"><div class="wrap hdw"><a href="#topo" class="lg"><img src="logo.png" alt="Gusthavo Tour" width="480" height="325"></a>
@@ -838,7 +840,7 @@ $$('.dt').forEach(function(b){b.onclick=function(){if(DT===b.dataset.dt)return;D
  var vp=$('#vpl');if(vp)vp.innerHTML=LG?'Lagoa do Japonês: <b>R$ 639 por pessoa</b> · <b>R$ 1.219 o casal</b> (2 poltronas), saindo de Parauapebas ou Marabá.':'Valor por pessoa: <b>R$ 295 saindo de Parauapebas</b> · <b>R$ 275 saindo de Marabá</b>.';
  var first=$$('.vc').filter(function(x){return !x.hidden&&!x.classList.contains('vip')})[0];UP=0;if(first){VAN='';first.click();UP=0}}});
 var NI={};function pax(n){var i=NI[n];if(!i)return;var e=function(x){return String(x||'').replace(/[<>&"]/g,'')},m=$('#pax');if(!m){m=document.createElement('div');m.id='pax';m.className='pax';m.onclick=function(ev){if(ev.target===m||ev.target.closest('.px-x'))m.hidden=true};document.body.appendChild(m)}
- m.innerHTML='<div class="px-c" role="dialog" aria-label="Passageiro da poltrona '+n+'"><button type="button" class="px-x" aria-label="Fechar">×</button><span class="px-n">Poltrona '+n+'</span><b class="px-nm">'+e(i.nome)+'</b>'+(i.tel?'<p><small>WhatsApp</small>'+e(i.tel)+'</p>':'')+(i.emb?'<p><small>Embarque</small>'+e(i.emb)+'</p>':'')+'</div>';m.hidden=false}
+ m.innerHTML='<div class="px-c" role="dialog" aria-label="Passageiro da poltrona '+n+'"><button type="button" class="px-x" aria-label="Fechar">×</button><span class="px-n">Poltrona '+n+'</span><b class="px-nm">'+e(i.nome)+'</b>'+(i.tel?'<p><small>WhatsApp</small>'+e(i.tel)+'</p>':'')+(i.emb?'<p><small>Embarque</small>'+e(i.emb)+'</p>':'')+(i.pg?'<div class="px-pg"><span>⏳ Pagamento pendente</span><a class="bt bt-p" href="pagar/?k='+encodeURIComponent(i.pg)+'">💳 Pagamento · Pix</a></div>':'')+'</div>';m.hidden=false}
 function carrega(){vans();fetch('/.netlify/functions/pedidos-gtour?assentos=1&van='+VAN,{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.ocupados){OC=j.ocupados;NM=j.nomes||{};NI=j.info||{};SEL=SEL.filter(function(n){return OC.indexOf(n)<0});draw();upd()}}).catch(function(){})}
 $$('.pg').forEach(function(b){b.onclick=function(){PG=b.dataset.pg;$$('.pg').forEach(function(x){x.classList.toggle('on',x===b)});upd()}});
 $('[name=emb]').addEventListener('change',function(){upd();ir('#passo3')});draw();upd();carrega();

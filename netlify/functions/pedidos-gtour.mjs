@@ -139,7 +139,10 @@ export default async (req) => {
       const tm = (s) => { const g = String(s || '').replace(/\D/g, '').replace(/^55(?=\d{10,11}$)/, ''); if (g.length < 4) return ''; return (g.length >= 10 ? '(' + g.slice(0, 2) + ') ' : '') + '9 ****-**' + g.slice(-2); };
       const eb = (s) => { const e = String(s || ''); if (/marab/i.test(e)) return 'Marabá · no posto do KM 6, próximo à rotatória'; if (/parauapebas/i.test(e)) return 'Parauapebas · em frente à loja Marcovel'; return e.split('·').map((x) => x.trim()).filter(Boolean).slice(0, 1).concat(e.split('·').slice(2).map((x) => x.trim())).join(' · ').slice(0, 80); };
       db.lista.forEach((p) => { if (OK.includes(p.status) && daVan(p, van)) { const m = pn(p, van), d = p.dados || {}; const cheios = [String(d.nome || '').trim()].concat(String(d.acomp || '').split(/\s*[,;+\/]\s*|\s+e\s+/i).map((x) => x.trim())).filter(Boolean); const cheio = (v) => { const v1 = String(v).trim(); if (/\s/.test(v1)) return v1; return cheios.find((c) => c.split(/\s+/)[0].toLowerCase() === v1.toLowerCase()) || v1; };
-        Object.keys(m).forEach((n) => { nomes[n] = String(m[n]).split(/\s+/)[0].slice(0, 12); info[n] = { nome: pu(cheio(m[n])), tel: tm(d.tel), emb: eb(d.emb) }; }); } });
+        // 26/12: quem não quitou ganha o botão "Pagamento" no site (abre a página /pagar com o link gerado no painel; sem link, o Pix do que falta)
+        const tD = numBR(d.total), rD = numBR(d.pago) || (numBR(String(d.sinal || '').replace(/\(.*\)/, '')) || tD / 2), fD = p.status === 'concluido' ? 0 : Math.round(Math.max(0, tD - rD) * 100) / 100;
+        const lk = (p.links || []).slice(-1)[0], pg = fD >= 1 ? (lk && lk.k && numBR(lk.valor) <= fD + 0.5 ? lk.k : 'R' + p.id) : '';
+        Object.keys(m).forEach((n) => { nomes[n] = String(m[n]).split(/\s+/)[0].slice(0, 12); info[n] = { nome: pu(cheio(m[n])), tel: tm(d.tel), emb: eb(d.emb), ...(pg ? { pg } : {}) }; }); } });
       return json({ ok: true, van, total: VANS[van].total, ocupados: ocupados(db, van), nomes, info });
     }
     if (u.searchParams.get('protocolo')) {
@@ -172,6 +175,11 @@ export default async (req) => {
     if (u.searchParams.get('pix')) { // página de pagamento do cliente (link mandado no WhatsApp)
       const k = String(u.searchParams.get('pix')).slice(0, 30); let achou = null, dono = null;
       db.lista.forEach((p) => (p.links || []).forEach((l) => { if (l.k === k) { achou = l; dono = p; } }));
+      if (!achou && /^RGT\d+$/i.test(k)) { // 26/12: botão "Pagamento" da poltrona sem link gerado no painel → Pix do que falta
+        const p = db.lista.find((x) => x.id === k.slice(1).toUpperCase() && OK.includes(x.status)), dx = (p && p.dados) || {};
+        const tD = numBR(dx.total), rD = numBR(dx.pago) || (numBR(String(dx.sinal || '').replace(/\(.*\)/, '')) || tD / 2), fD = !p || p.status === 'concluido' ? 0 : Math.round(Math.max(0, tD - rD) * 100) / 100;
+        if (fD >= 1) { achou = { valor: fD, pix: brcode(fD, p.id + 'R', PIX_GT), cartao: '' }; dono = p; }
+      }
       if (!achou) return json({ erro: 'Link não encontrado.' }, 404);
       const d = dono.dados || {};
       return json({ ok: true, id: dono.id, data: VANS[vanDe(d.van)].data || '18/12', nome: String(d.nome || '').split(' ')[0], valor: achou.valor, pix: achou.pix, cartao: achou.cartao || '', assentos: d.assentos || '', recebedor: 'Gusthavo Tour (Nubank)' });
