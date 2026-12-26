@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fotos do passeio · Gusthavo Tour</title>
+<meta name="description" content="Garanta suas fotos profissionais e imagens de drone no passeio da Gusthavo Tour.">
+<link rel="icon" href="../logo.png">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#EEF5FC;color:#0E2A47}
+.hd{background:linear-gradient(160deg,#0B3D6B,#0B6BCB);color:#fff;padding:22px 18px 26px;text-align:center;border-bottom:5px solid #F7941D}
+.hd img{height:64px}.hd h1{margin:8px 0 4px;font-size:26px;line-height:1.15}.hd p{margin:0;opacity:.92;font-size:15px}
+.w{max-width:560px;margin:0 auto;padding:16px}
+.cd{background:#fff;border-radius:18px;padding:16px;margin:14px 0;box-shadow:0 4px 14px rgba(11,61,107,.08)}
+h2{font-size:18px;margin:0 0 10px;color:#0B3D6B;display:flex;gap:8px;align-items:center}h2 i{font-style:normal;background:#F7941D;color:#fff;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:15px}
+.pk{display:grid;gap:10px}
+.pc{position:relative;display:block;border:2px solid #D6E4F2;border-radius:16px;padding:14px 14px 12px 54px;cursor:pointer;background:#fff}
+.pc input{position:absolute;opacity:0}.pc .ic{position:absolute;left:12px;top:14px;font-size:28px}
+.pc b{display:block;font-size:16px}.pc .v{position:absolute;right:14px;top:12px;font-weight:900;color:#0B6BCB;font-size:20px}
+.pc small{display:block;margin-top:4px;color:#3C5A78;font-size:13.5px;line-height:1.4;padding-right:64px}
+.pc:has(input:checked){border-color:#0B6BCB;background:#F0F7FF;box-shadow:0 0 0 3px rgba(11,107,203,.15)}
+.pc.off{opacity:.5;pointer-events:none}
+.tag{display:inline-block;margin-top:6px;background:#FFF4E5;color:#B45309;font-weight:800;font-size:12px;border-radius:99px;padding:3px 10px}
+.srch{width:100%;padding:13px 14px;border:2px solid #0B3D6B;border-radius:12px;font-size:16px}
+.res{margin-top:8px;display:grid;gap:6px}.res button{display:flex;justify-content:space-between;width:100%;text-align:left;border:1.5px solid #D6E4F2;background:#F7FAFD;border-radius:10px;padding:10px 12px;font-size:15px;cursor:pointer}
+.vt{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 8px}.vt button{flex:1;min-width:90px;border:2px solid #0B3D6B;background:#fff;color:#0B3D6B;border-radius:10px;padding:9px 6px;font-weight:800;cursor:pointer}.vt button.on{background:#0B3D6B;color:#fff}
+.gr{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.st{border:0;border-radius:12px;padding:8px 2px;background:#E9EEF4;color:#7A8CA0;font-weight:800;font-size:16px;min-height:58px;cursor:pointer;line-height:1.1}
+.st small{display:block;font-size:10.5px;font-weight:700;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.st.oc{background:#7C3AED;color:#fff}.st.sel{background:#F7941D;color:#fff;box-shadow:0 0 0 3px #FFD9A8}
+.st:disabled{cursor:default}
+.sel-box{margin-top:12px;background:#FFF4E5;border-radius:12px;padding:10px 12px;font-weight:700;color:#8A4A06;display:none}
+label.f{display:block;margin:10px 0 0;font-weight:700;font-size:14px}label.f input{display:block;width:100%;margin-top:5px;padding:12px;border:1.5px solid #B8CBE0;border-radius:10px;font-size:16px}
+.bt{display:block;width:100%;margin-top:14px;border:0;border-radius:14px;padding:16px;background:#16A34A;color:#fff;font-size:18px;font-weight:900;cursor:pointer;box-shadow:0 5px 0 #0E7A35}
+.bt:disabled{opacity:.6}
+.err{color:#B91C1C;font-weight:700;margin-top:10px;display:none}
+.pix{text-align:center}.pix svg{width:220px;height:220px}.cp{width:100%;font-size:12px;padding:10px;border-radius:10px;border:1px solid #ccd;margin-top:8px;resize:none}
+.b2{display:block;width:100%;margin-top:8px;border:2px solid #0B3D6B;background:#fff;color:#0B3D6B;border-radius:12px;padding:12px;font-weight:800;font-size:16px;cursor:pointer;text-decoration:none;text-align:center}
+.zap{background:#25D366;border-color:#25D366;color:#fff}
+.tot{font-size:28px;font-weight:900;color:#0B3D6B;margin:6px 0}
+.ft{text-align:center;color:#5B7590;font-size:13px;margin:18px 0 30px}
+</style></head><body>
+<div class="hd"><img src="../logo.png" alt="Gusthavo Tour" onerror="this.style.display='none'"><h1>📸 Garanta as suas fotos do passeio!</h1><p>Fotos profissionais em todas as cachoeiras e imagens de drone</p></div>
+<div class="w">
+
+<div class="cd"><h2><i>1</i>Escolha o seu pacote</h2>
+<div class="pk" id="pk">
+<label class="pc"><input type="radio" name="pac" value="solo"><span class="ic">📸</span><b>Fotos profissionais</b><span class="v">R$ 15</span><small><b style="display:inline;font-size:13.5px">Por pessoa.</b> Várias fotos, sem limite, em todas as cachoeiras e locais do passeio.</small></label>
+<label class="pc"><input type="radio" name="pac" value="casal"><span class="ic">💑</span><b>Combo casal</b><span class="v">R$ 30</span><small>Fotos do casal <b style="display:inline;font-size:13.5px">juntos e individuais</b> de cada um, em todas as cachoeiras e locais.</small></label>
+<label class="pc" id="pcd"><input type="radio" name="pac" value="drone"><span class="ic">🚁</span><b>Imagens de drone</b><span class="v">R$ 50</span><small><b style="display:inline;font-size:13.5px">8 fotos aéreas</b> na Cachoeira Santa Bárbara + <b style="display:inline;font-size:13.5px">vídeo de até 50 segundos</b>.</small><span class="tag" id="dv">⚠️ Vagas limitadas</span></label>
+</div></div>
+
+<div class="cd"><h2><i>2</i>Qual é a sua poltrona?</h2>
+<input class="srch" id="q" type="search" placeholder="🔎 Pesquise o seu nome" autocomplete="off">
+<div class="res" id="res"></div>
+<div class="vt" id="vt"></div>
+<div class="gr" id="gr"><p style="grid-column:1/-1;color:#5B7590">Carregando as poltronas…</p></div>
+<div class="sel-box" id="sb"></div>
+</div>
+
+<div class="cd"><h2><i>3</i>Os seus dados</h2>
+<label class="f">Seu nome<input id="nm" autocomplete="name" placeholder="Nome completo"></label>
+<label class="f">Seu WhatsApp<input id="tel" inputmode="tel" autocomplete="tel" placeholder="(94) 9 9999-9999"></label>
+<p class="err" id="err"></p>
+<button class="bt" id="go">💳 Gerar o Pix</button>
+</div>
+
+<div class="cd pix" id="px" hidden></div>
+<p class="ft">Gusthavo Tour · dúvidas no WhatsApp (94) 99115-6831</p>
+</div>
+<script src="../pagar/qr.js"></script>
+<script>
+(function(){
+var API='/.netlify/functions/pedidos-gtour',Q=new URLSearchParams(location.search),DT=Q.get('dt')||'26/12',ZAP='5594991156831';
+var $=function(s){return document.querySelector(s)},VANS=[],INFO={},OCC={},VAN=Q.get('van')||'',SEL=Q.get('n')?+Q.get('n'):0;
+if(Q.get('pac'))(document.querySelector('input[name=pac][value="'+Q.get('pac')+'"]')||{}).checked=true;
+var esc=function(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+var nz=function(t){return String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')};
+function vanNome(v){var x=VANS.find(function(y){return y.van===v});return x?x.nome.replace(/ · \d\d\/\d\d$/,''):'Van'}
+fetch(API+'?fotosPasseio=1&dt='+encodeURIComponent(DT)).then(function(r){return r.json()}).then(function(j){
+ if(!j.ok)throw 0;VANS=j.vans||[];var d=j.drone||{},rest=Math.max(0,(d.vagas||0)-(d.usadas||0));
+ $('#dv').textContent=rest?'⚠️ Vagas limitadas · restam '+rest+' de '+d.vagas:'❌ Vagas do drone esgotadas';if(!rest){$('#pcd').classList.add('off');var di=$('#pcd input');if(di.checked)di.checked=false}
+ if(!VAN&&Q.get('vn')){var vm=VANS.find(function(y){return y.nome===Q.get('vn')});if(vm)VAN=vm.van}if(!VAN&&VANS[0])VAN=VANS[0].van;if(SEL&&!VANS.find(function(y){return y.van===VAN}))SEL=0;
+ $('#vt').innerHTML=VANS.map(function(v){return '<button type="button" data-v="'+v.van+'">'+esc(v.nome.replace(/ · \d\d\/\d\d$/,'').replace(' lugares',''))+'</button>'}).join('');
+ return Promise.all(VANS.map(function(v){return fetch(API+'?assentos=1&van='+v.van).then(function(r){return r.json()}).then(function(a){INFO[v.van]=a.info||{};OCC[v.van]=a.ocupados||[]}).catch(function(){INFO[v.van]={};OCC[v.van]=[]})}));
+}).then(draw).catch(function(){$('#gr').innerHTML='<p style="grid-column:1/-1;color:#B91C1C">Não consegui carregar as poltronas. Atualize a página.</p>'});
+function draw(){
+ [].forEach.call(document.querySelectorAll('#vt button'),function(b){b.classList.toggle('on',b.dataset.v===VAN);b.onclick=function(){VAN=b.dataset.v;draw()}});
+ var v=VANS.find(function(y){return y.van===VAN});if(!v)return;var I=INFO[VAN]||{},h='';
+ for(var n=1;n<=v.total;n++){var i=I[n],nm=i?i.nome.split(' ')[0]:'';h+='<button type="button" class="st'+(i?' oc':'')+(SEL===n&&v.van===VAN?' sel':'')+'" data-n="'+n+'"'+(i?'':' disabled')+'>'+n+(nm?'<small>'+esc(nm)+'</small>':'')+'</button>'}
+ $('#gr').innerHTML=h;[].forEach.call(document.querySelectorAll('.st:not([disabled])'),function(b){b.onclick=function(){pick(VAN,+b.dataset.n)}});
+ if(SEL&&I[SEL]&&!$('#nm').value)$('#nm').value=I[SEL].nome;var sb=$('#sb');if(SEL&&I[SEL]){sb.style.display='block';sb.innerHTML='✅ '+esc(vanNome(VAN))+' · poltrona '+SEL+' · '+esc(I[SEL].nome)}else sb.style.display='none';
+}
+function pick(v,n){VAN=v;SEL=n;var i=(INFO[v]||{})[n];if(i&&!$('#nm').value)$('#nm').value=i.nome;$('#res').innerHTML='';$('#q').value='';draw();$('#sb').scrollIntoView({behavior:'smooth',block:'center'})}
+$('#q').addEventListener('input',function(){var t=nz(this.value.trim()),o=[];if(t.length<2){$('#res').innerHTML='';return}
+ VANS.forEach(function(v){var I=INFO[v.van]||{};Object.keys(I).forEach(function(n){if(nz(I[n].nome).indexOf(t)>=0)o.push({v:v.van,n:+n,nome:I[n].nome})})});
+ $('#res').innerHTML=o.length?o.slice(0,8).map(function(x){return '<button type="button" data-v="'+x.v+'" data-n="'+x.n+'"><span><b>'+esc(x.nome)+'</b></span><span>'+esc(vanNome(x.v))+' · '+x.n+'</span></button>'}).join(''):'<p style="margin:4px 0;color:#5B7590">Não achei esse nome. Escolha a sua poltrona abaixo.</p>';
+ [].forEach.call(document.querySelectorAll('#res button'),function(b){b.onclick=function(){pick(b.dataset.v,+b.dataset.n)}})});
+$('#go').onclick=function(){var pac=(document.querySelector('input[name=pac]:checked')||{}).value,er=$('#err'),bt=this;er.style.display='none';
+ var msg=!pac?'Escolha o seu pacote de fotos (passo 1).':!SEL?'Escolha a sua poltrona (passo 2).':$('#nm').value.trim().length<2?'Coloque o seu nome.':$('#tel').value.replace(/\D/g,'').length<10?'Coloque o seu WhatsApp com DDD.':'';
+ if(msg){er.textContent=msg;er.style.display='block';return}
+ bt.disabled=true;bt.textContent='Gerando o Pix…';
+ fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({acao:'fotoPedido',van:VAN,n:SEL,pacote:pac,nome:$('#nm').value,tel:$('#tel').value})}).then(function(r){return r.json()}).then(function(j){
+  bt.disabled=false;bt.textContent='💳 Gerar o Pix';if(!j.ok){er.textContent=j.erro||'Não deu certo. Tente de novo.';er.style.display='block';return}
+  var val='R$ '+Number(j.valor).toFixed(2).replace('.',','),txt='Olá, Gusthavo Tour! Paguei as fotos do passeio 📸\n\n'+j.item+'\n💰 '+val+'\n🚐 '+vanNome(VAN)+' · poltrona '+SEL+'\n👤 '+$('#nm').value.trim()+'\n🧾 Pedido '+j.id+'\n\nSegue o comprovante:';
+  var px=$('#px');px.hidden=false;px.innerHTML='<h2 style="justify-content:center">💳 Pague no Pix</h2><div>'+esc(j.item)+'</div><div class="tot">'+val+'</div>'+QRCodeGen.toSVG(j.pix,{ec:'M',quiet:2})+'<textarea class="cp" rows="3" readonly>'+esc(j.pix)+'</textarea><button class="b2" id="cpy">📋 Copiar Pix copia e cola</button><a class="b2 zap" target="_blank" rel="noopener" href="https://wa.me/'+ZAP+'?text='+encodeURIComponent(txt)+'">📲 Enviar comprovante no WhatsApp</a><p style="font-size:13px;color:#5B7590;margin-top:10px">Pedido '+esc(j.id)+' · depois de pagar, mande o comprovante para confirmar.</p>';
+  $('#cpy').onclick=function(){var b=this;(navigator.clipboard?navigator.clipboard.writeText(j.pix):Promise.reject()).then(function(){b.textContent='✅ Copiado!'},function(){var t=px.querySelector('textarea');t.select();document.execCommand('copy');b.textContent='✅ Copiado!'})};
+  px.scrollIntoView({behavior:'smooth'});
+ }).catch(function(){bt.disabled=false;bt.textContent='💳 Gerar o Pix';er.textContent='Sem conexão. Tente de novo.';er.style.display='block'})};
+})();
+</script>
+</body></html>

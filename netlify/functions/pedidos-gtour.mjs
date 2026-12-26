@@ -110,6 +110,20 @@ export default async (req) => {
   }
   // 🎟️ 15/12: COMPRA ANTECIPADA (R$ 90) — a pessoa põe nome e CPF e paga no Pix do Nubank CNPJ; o Gusthavo confere no banco e marca como pago
   const ANT_VALOR = 90;
+  // 📸 26/12: FOTOS DO PASSEIO — fotos profissionais R$ 15 por pessoa · casal R$ 30 (juntos e individuais) · drone R$ 50 (8 fotos aéreas na Cachoeira Santa Bárbara + vídeo de até 50 s, vagas limitadas)
+  const FT_PAC = { solo: { nome: 'Fotos profissionais (1 pessoa)', valor: 15 }, casal: { nome: 'Combo casal (fotos juntos e individuais)', valor: 30 }, drone: { nome: 'Drone: 8 fotos aéreas + vídeo de até 50 s', valor: 50 } };
+  const FT_DRONE_VAGAS = 10;
+  const ftLoad = async () => (await S.get('fotos-passeio', { type: 'json' }).catch(() => null)) || { seq: 0, lista: [] };
+  const ftDrone = (F, dt) => F.lista.filter((y) => y.pacote === 'drone' && y.dt === dt && y.status !== 'cancelado').length;
+  if (req.method === 'GET' && u.searchParams.get('fotosPasseio')) {
+    const dt = String(u.searchParams.get('dt') || '26/12'); const F = await ftLoad();
+    const vans = Object.keys(VANS).filter((v) => VANS[v].data === dt).map((v) => ({ van: v, nome: VANS[v].nome, total: VANS[v].total }));
+    return json({ ok: true, dt, pacotes: FT_PAC, drone: { vagas: FT_DRONE_VAGAS, usadas: ftDrone(F, dt) }, vans });
+  }
+  if (req.method === 'GET' && u.searchParams.get('fotosPed')) {
+    if (!adm) return json({ erro: 'Senha incorreta.' }, 401);
+    const F = await ftLoad(); return json({ ok: true, lista: F.lista, droneVagas: FT_DRONE_VAGAS });
+  }
   if (req.method === 'GET' && u.searchParams.get('antecipadas')) {
     if (!adm) return json({ erro: 'Senha incorreta.' }, 401);
     const A = (await S.get('antecipadas', { type: 'json' }).catch(() => null)) || { seq: 0, lista: [] };
@@ -217,6 +231,29 @@ export default async (req) => {
     let x = A.lista.find((y) => y.cpf === cpf && (y.dia || '19/12') === dia && y.status !== 'cancelado');
     if (!x) { A.seq = (A.seq || 0) + 1; x = { id: 'AC' + String(A.seq).padStart(3, '0'), nome, cpf, valor: ANT_VALOR, item: 'Entrada Complexo Poço Azul', dia, status: 'pendente', criado: Date.now() }; A.lista.push(x); await S.setJSON('antecipadas', A); }
     return json({ ok: true, id: x.id, nome: x.nome, valor: x.valor, dia: x.dia || '19/12', status: x.status, pix: brcode(x.valor, x.id, PIX_GT) });
+  }
+  if (b.acao === 'fotoPedido' || b.acao === 'fotoStatus') {
+    const F = await ftLoad();
+    if (b.acao === 'fotoStatus') {
+      if (!adm) return json({ erro: 'Senha incorreta.' }, 401);
+      const x = F.lista.find((y) => y.id === b.id); if (!x) return json({ erro: 'Não achei esse pedido.' }, 404);
+      if (['pago', 'pendente', 'cancelado'].includes(b.status)) x.status = b.status; x.alterado = Date.now();
+      await S.setJSON('fotos-passeio', F); return json({ ok: true, lista: F.lista });
+    }
+    const van = String(b.van || ''), n = Number(b.n), pac = FT_PAC[b.pacote] ? b.pacote : '';
+    const nome = String(b.nome || '').trim().replace(/\s+/g, ' ').slice(0, 80), tel = String(b.tel || '').replace(/\D/g, '').slice(-11);
+    if (!VANS[van] || !(n >= 1 && n <= VANS[van].total)) return json({ erro: 'Escolha a sua van e a sua poltrona.' }, 400);
+    if (!pac) return json({ erro: 'Escolha o pacote de fotos.' }, 400);
+    if (nome.length < 2) return json({ erro: 'Coloque o seu nome.' }, 400);
+    if (tel.length < 10) return json({ erro: 'Coloque o seu WhatsApp com DDD.' }, 400);
+    const dt = VANS[van].data;
+    let x = F.lista.find((y) => y.van === van && y.n === n && y.pacote === pac && y.status !== 'cancelado');
+    if (!x) {
+      if (pac === 'drone' && ftDrone(F, dt) >= FT_DRONE_VAGAS) return json({ erro: 'As vagas do drone esgotaram. Escolha outro pacote.' }, 409);
+      F.seq = (F.seq || 0) + 1; x = { id: 'FT' + String(F.seq).padStart(3, '0'), van, n, dt, nome, tel, pacote: pac, item: FT_PAC[pac].nome, valor: FT_PAC[pac].valor, status: 'pendente', criado: Date.now() };
+      F.lista.push(x); await S.setJSON('fotos-passeio', F);
+    }
+    return json({ ok: true, id: x.id, item: x.item, valor: x.valor, status: x.status, pix: brcode(x.valor, x.id, PIX_GT), drone: { vagas: FT_DRONE_VAGAS, usadas: ftDrone(F, dt) } });
   }
   if (b.acao === 'assentos') {
     if (!adm) return json({ erro: 'Senha incorreta.' }, 401);
