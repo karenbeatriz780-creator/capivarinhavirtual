@@ -283,10 +283,13 @@ document.addEventListener('click',function(ev){var t=ev.target.closest&&ev.targe
  api(o).then(function(j){ANT=j.lista;antDraw()}).catch(function(e){alert((e&&e.erro)||'Não salvou.')})});
 function lucHtml(){var c=cus(),DT=DTo(PV),K=LC_K[DT]||LC_K['18/12'],daData=function(p){return K.vans.indexOf(String((p.dados||{}).van||'1'))>=0};
  var gast=0;K.v.forEach(function(v){gast+=Number(c[v[0]])||0});K.x.forEach(function(k){gast+=Number(c[k])||0});
- var DD=donos(),cf=L.filter(function(p){return (p.status==='confirmado'||p.status==='concluido')&&visivel(p,DD)&&daData(p)}),nv=L.filter(function(p){return p.status==='novo'&&daData(p)});
+ var DD=donos(),cf=L.filter(function(p){return (p.status==='confirmado'||p.status==='concluido')&&visivel(p,DD)&&daData(p)}),nvAll=L.filter(function(p){return p.status==='novo'&&daData(p)});
+ /* 26/12: pedido "novo" só conta como pendente se as poltronas dele ainda estiverem livres no mapa (pedido antigo cujas poltronas já foram para reservas confirmadas não conta) */
+ var asN=function(p){return String((p.dados||{}).assentos||'').split(/[^0-9]+/).filter(Boolean).map(Number)},cOc={};cf.concat(L.filter(function(p){return p.status==='concluido'||p.status==='confirmado'})).forEach(function(p){var v=String((p.dados||{}).van||'1');asN(p).forEach(function(n){cOc[v+':'+n]=1})});
+ var nv=nvAll.filter(function(p){var v=String((p.dados||{}).van||'1'),a=asN(p);return a.length&&a.every(function(n){return !cOc[v+':'+n]})});
  var rec=0,pg=0,pes=0,recN=0,pesN=0;cf.forEach(function(p){rec+=num((p.dados||{}).total);pg+=pgDe(p);pes+=nPes(p)});nv.forEach(function(p){recN+=num((p.dados||{}).total);pesN+=nPes(p)});
  /* poltronas ainda livres em cada van dessa data → quanto entra se vender tudo */
- var livN=0,livV=0;K.vans.forEach(function(v){var oc={};L.forEach(function(p){var d=p.dados||{};if(p.status==='cancelado'||String(d.van||'1')!==v)return;String(d.assentos||'').split(/[^0-9]+/).filter(Boolean).forEach(function(n){if(+n>=1&&+n<=CAP[v])oc[+n]=1})});var f=Object.keys(oc).length+(LC_FIX[v]||0);if(LC_FIX[v]){if(oc[1])f--;if(oc[2])f--}var l=Math.max(0,CAP[v]-f);if(v==='4')livV+=l;else livN+=l});
+ var livN=0,livV=0;K.vans.forEach(function(v){var oc={};L.forEach(function(p){var d=p.dados||{};if(p.status==='cancelado'||String(d.van||'1')!==v||(p.status==='novo'&&nv.indexOf(p)<0))return;String(d.assentos||'').split(/[^0-9]+/).filter(Boolean).forEach(function(n){if(+n>=1&&+n<=CAP[v])oc[+n]=1})});var f=Object.keys(oc).length+(LC_FIX[v]||0);if(LC_FIX[v]){if(oc[1])f--;if(oc[2])f--}var l=Math.max(0,CAP[v]-f);if(v==='4')livV+=l;else livN+=l});
  var MED=DT==='25/03'?639:LC_MED,recL=livN*MED+livV*339,luc=rec-gast,lucN=luc+recN,lucT=lucN+recL;
  var inp=function(k,t){return '<label class="lc-i"><span>'+t+'</span><input type="number" inputmode="decimal" data-cu="'+k+'" value="'+(Number(c[k])||0)+'"></label>'};
  return '<div class="mp lc"><h3>💰 Lucro da excursão · '+DT+'</h3>'+
