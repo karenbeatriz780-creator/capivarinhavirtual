@@ -114,10 +114,13 @@ $('#go').onclick=function(){var pac=(document.querySelector('input[name=pac]:che
  }).catch(function(){bt.disabled=false;bt.textContent='💳 Gerar o Pix';er.textContent='Sem conexão. Tente de novo.';er.style.display='block'})};
 var FAPI='/.netlify/functions/fotos-gtour',EX=null,EXC=null;
 $('#exb').onclick=function(){var w=$('#exw');w.hidden=!w.hidden;this.textContent=w.hidden?'🖼️ Ver exemplos das nossas fotos':'🔼 Esconder exemplos';if(w.hidden||EX)return;
+ EX=[1,2,3,4,5,6,7,8].map(function(n){return {st:'exemplos/exemplo-'+n+'.jpg',mi:'exemplos/mini-'+n+'.jpg',nome:'exemplo-'+n+'.jpg'}});
+ $('#exg').innerHTML=EX.map(function(f,i){return '<button type="button" data-i="'+i+'"><img loading="lazy" src="'+f.mi+'" alt="Exemplo '+(i+1)+'"></button>'}).join('');
+ [].forEach.call(document.querySelectorAll('#exg button'),function(b){b.onclick=function(){EXC=EX[+b.dataset.i];$('#lbi').src=EXC.st;$('#lbd').textContent='⬇️ Baixar em alta qualidade';$('#lb').hidden=false}});return;
  fetch(FAPI+'?alb=exemplos').then(function(r){return r.json()}).then(function(j){EX=(j&&j.fotos)||[];$('#exg').innerHTML=EX.length?EX.map(function(f,i){return '<button type="button" data-i="'+i+'"><img loading="lazy" src="'+FAPI+'?prev='+f.id+'" alt="Exemplo '+(i+1)+'"></button>'}).join(''):'<p style="grid-column:1/-1;color:#5B7590">Em breve os exemplos aparecem aqui.</p>';
   [].forEach.call(document.querySelectorAll('#exg button'),function(b){b.onclick=function(){EXC=EX[+b.dataset.i];$('#lbi').src=FAPI+'?prev='+EXC.id;$('#lbd').textContent='⬇️ Baixar em alta qualidade';$('#lb').hidden=false}})}).catch(function(){$('#exg').innerHTML='<p style="grid-column:1/-1;color:#B91C1C">Não consegui carregar os exemplos.</p>'})};
 $('#lb').onclick=function(e){if(e.target.id==='lb'||e.target.classList.contains('lbx'))$('#lb').hidden=true};
-$('#lbd').onclick=function(){var f=EXC,b=this;if(!f)return;b.disabled=true;b.textContent='Baixando…';var ps=[],i=0;
+$('#lbd').onclick=function(){var f=EXC,b=this;if(!f)return;if(f.st){var a=document.createElement('a');a.href=f.st;a.download='Gusthavo-Tour-'+f.nome;document.body.appendChild(a);a.click();a.remove();b.textContent='✅ Baixada!';return}b.disabled=true;b.textContent='Baixando…';var ps=[],i=0;
  (function nx(){if(i>=f.partes){var bl=new Blob(ps,{type:'image/jpeg'}),u=URL.createObjectURL(bl),a=document.createElement('a');a.href=u;a.download='Gusthavo-Tour-exemplo-'+(f.nome||f.id)+(/\.\w+$/.test(f.nome||'')?'':'.'+(f.ext||'jpg'));document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);b.disabled=false;b.textContent='✅ Baixada!';return}
   fetch(FAPI+'?orig='+f.id+'&p='+i).then(function(r){if(!r.ok)throw 0;return r.arrayBuffer()}).then(function(x){ps.push(x);i++;nx()}).catch(function(){b.disabled=false;b.textContent='Não deu para baixar. Tente de novo.'})})()};
 })();
