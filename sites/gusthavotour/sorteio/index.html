@@ -37,7 +37,8 @@ body{font-family:Montserrat,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;c
 </style></head><body><canvas id="cf"></canvas><div class="w" id="app"></div>
 <script>
 (function(){
-var F='/.netlify/functions/pedidos-gtour',K=sessionStorage.getItem('gk')||'',VANS=['1','2','3','4'],VN={'1':'Van 1','2':'Van 2','3':'Van 3','4':'Van 4 VIP'},P=[],GAN=[],rodando=false,app=document.getElementById('app');
+var F='/.netlify/functions/pedidos-gtour',K=sessionStorage.getItem('gk')||'',DTS={'18/12':{v:['1','2','3','4'],n:{'1':'Van 1','2':'Van 2','3':'Van 3','4':'Van 4 VIP'}},'26/12':{v:['5','6','7'],n:{'5':'Van 1','6':'Van 2','7':'Van 3'}},'08/01':{v:['12','13','14','15'],n:{'12':'Van 1','13':'Van 2','14':'Van 3','15':'Van 4'}}}, /* 27/12: escolhe a viagem pelo link (?dt=26/12); sem nada, abre a de 26/12 */
+ DT=(function(){var q=new URLSearchParams(location.search).get('dt')||'26/12';return DTS[q]?q:'26/12'})(),VANS=DTS[DT].v,VN=DTS[DT].n,P=[],GAN=[],rodando=false,app=document.getElementById('app');
 function e(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function get(q){return fetch(F+'?admin=1'+q,{headers:{'x-admin-key':K},cache:'no-store'}).then(function(r){return r.json().then(function(j){if(!r.ok)throw j;return j})})}
 function login(msg){app.innerHTML='<img class="logo" src="../logo.png" alt="Gusthavo Tour"><form class="lg" id="lf"><b style="font-size:19px">🎁 Sorteio Gusthavo Tour</b><p style="margin-top:6px;color:#4a5b70">Digite a senha do painel de reservas.</p><input id="pw" type="password" autocomplete="current-password" placeholder="Senha"><button>Entrar</button><div class="er">'+e(msg||'')+'</div></form>';
@@ -51,7 +52,7 @@ function carrega(){app.innerHTML='<p class="inf" style="margin-top:60px">Carrega
   tela()}).catch(function(j){sessionStorage.removeItem('gk');login((j&&j.erro)||'Não consegui carregar. Tente de novo.')})}
 function tela(){var vivos=P.filter(function(p){return !p.out});
  app.innerHTML='<img class="logo" src="../logo.png" alt="Gusthavo Tour"><div class="tt">🎁 SORTEIO DA EXCURSÃO</div><div class="pr">🏆 Prêmio: 1 entrada do Complexo Poço Azul</div>'+
- '<div class="inf">'+vivos.length+' participantes · Vans 1, 2, 3 e 4 · excursão de 18/12</div>'+
+ '<div class="inf">'+vivos.length+' participantes · '+VANS.map(function(v){return VN[v]}).join(', ')+' · excursão de '+DT+'</div>'+
  '<div class="palco" id="pc"><div class="tag">QUEM SERÁ?</div><div class="nm" id="nm">🍀</div><div class="vn" id="vn">Toque em sortear</div></div>'+
  '<button class="bt" id="go"'+(vivos.length?'':' disabled')+'>🎲 SORTEAR</button>'+
  '<div id="pos"></div><div class="hist" id="hist">'+(GAN.length?'Já sorteados: '+GAN.map(function(g){return e(g.nome)}).join(', '):'')+'</div>'+
