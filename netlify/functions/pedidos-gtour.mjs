@@ -434,5 +434,8 @@ export default async (req) => {
   db.lista.unshift({ id, tipo: b.tipo, veiculo: VANS[van].nome + (b.veiculo ? ' · ' + limpa(b.veiculo, 40) : ''), dados, status: 'novo', em: new Date().toISOString() });
   db.lista = db.lista.slice(0, 2000);
   await S.setJSON('pedidos', db);
-  return json({ ok: true, protocolo: id, ocupados: ocupados(db, van) });
+  // 27/12: o site já mostra o Pix da reserva (valor da 1ª parcela ou do total que o cliente escolheu)
+  const vPix = Math.round(numBR(String(dados.sinal || '').replace(/\(.*\)/, '')) * 100) / 100;
+  const extra = vPix >= 1 && vPix <= 20000 ? { valor: vPix, pix: brcode(vPix, id, PIX_GT) } : {};
+  return json({ ok: true, protocolo: id, ocupados: ocupados(db, van), ...extra });
 };
