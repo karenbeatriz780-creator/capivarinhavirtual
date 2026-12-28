@@ -140,7 +140,7 @@ export default async (req) => {
       const eb = (s) => { const e = String(s || ''); if (/marab/i.test(e)) return 'Marabá · no posto do KM 6, próximo à rotatória'; if (/parauapebas/i.test(e)) return 'Parauapebas · em frente à loja Marcovel'; return e.split('·').map((x) => x.trim()).filter(Boolean).slice(0, 1).concat(e.split('·').slice(2).map((x) => x.trim())).join(' · ').slice(0, 80); };
       db.lista.forEach((p) => { if (OK.includes(p.status) && daVan(p, van)) { const m = pn(p, van), d = p.dados || {}; const cheios = [String(d.nome || '').trim()].concat(String(d.acomp || '').split(/\s*[,;+\/]\s*|\s+e\s+/i).map((x) => x.trim())).filter(Boolean); const cheio = (v) => { const v1 = String(v).trim(); if (/\s/.test(v1)) return v1; return cheios.find((c) => c.split(/\s+/)[0].toLowerCase() === v1.toLowerCase()) || v1; };
         // 26/12: quem não quitou ganha o botão "Pagamento" no site (abre a página /pagar com o link gerado no painel; sem link, o Pix do que falta)
-        const tD = numBR(d.total), rD = numBR(d.pago) || (numBR(String(d.sinal || '').replace(/\(.*\)/, '')) || tD / 2), fD = p.status === 'concluido' ? 0 : Math.round(Math.max(0, tD - rD) * 100) / 100;
+        const tD = numBR(d.total), rD = (String(d.pago || '').trim() ? numBR(d.pago) : (numBR(String(d.sinal || '').replace(/\(.*\)/, '')) || tD / 2)), fD = p.status === 'concluido' ? 0 : Math.round(Math.max(0, tD - rD) * 100) / 100;
         const lk = (p.links || []).slice(-1)[0], pg = fD >= 1 ? (lk && lk.k && numBR(lk.valor) <= fD + 0.5 ? lk.k : 'R' + p.id) : '';
         Object.keys(m).forEach((n) => { nomes[n] = String(m[n]).split(/\s+/)[0].slice(0, 12); info[n] = { nome: pu(cheio(m[n])), tel: tm(d.tel), emb: eb(d.emb), ...(pg ? { pg } : {}) }; }); } });
       return json({ ok: true, van, total: VANS[van].total, ocupados: ocupados(db, van), nomes, info });
@@ -150,7 +150,7 @@ export default async (req) => {
       if (tq.length < 10) return json({ erro: 'Digite o WhatsApp completo, com DDD.' }, 400);
       const fim = (s) => String(s || '').replace(/\D/g, '').replace(/^55(?=\d{10,11}$)/, '');
       const bate = (s) => { const x = fim(s); return x.length >= 10 && (x === tq || x.slice(-8) === tq.slice(-8) && x.slice(0, 2) === tq.slice(0, 2)); };
-      const faltaDe = (x) => { const dx = x.dados || {}, tt = numBR(dx.total), r = numBR(dx.pago) || (OK.includes(x.status) ? (numBR(String(dx.sinal || '').replace(/\(.*\)/, '')) || tt / 2) : 0); return x.status === 'concluido' ? 0 : Math.round(Math.max(0, tt - r) * 100) / 100; };
+      const faltaDe = (x) => { const dx = x.dados || {}, tt = numBR(dx.total), r = (String(dx.pago || '').trim() ? numBR(dx.pago) : (OK.includes(x.status) ? (numBR(String(dx.sinal || '').replace(/\(.*\)/, '')) || tt / 2) : 0)); return x.status === 'concluido' ? 0 : Math.round(Math.max(0, tt - r) * 100) / 100; };
       const L = db.lista.filter((x) => x.status !== 'cancelado' && x.status !== 'recusado' && (bate(x.dados && x.dados.tel) || String((x.dados && x.dados.telAcomp) || '').split(',').some(bate))).slice(0, 20);
       return json({ ok: true, reservas: L.map((x) => { const d = x.dados || {}, v = vanDe(d.van); return { id: x.id, status: x.status, viagem: d.viagem || '', data: VANS[v].data || '', van: String(VANS[v].nome || '').split('·')[0].trim(), assentos: d.assentos || '', total: d.total || '', falta: faltaDe(x), titular: bate(d.tel), tel4: String(d.tel || '').replace(/\D/g, '').slice(-4) }; }) });
     }
@@ -160,7 +160,7 @@ export default async (req) => {
       const p = db.lista.find((x) => x.id === pr);
       if (!p || !fim || String((p.dados && p.dados.tel) || '').replace(/\D/g, '').slice(-4) !== fim) return json({ erro: 'Reserva não encontrada. Confira o protocolo e o WhatsApp.' }, 404);
       const d = p.dados || {};
-      const faltaDe = (x) => { const dx = x.dados || {}, t = numBR(dx.total), r = numBR(dx.pago) || (OK.includes(x.status) ? (numBR(String(dx.sinal || '').replace(/\(.*\)/, '')) || t / 2) : 0); return x.status === 'concluido' ? 0 : Math.round(Math.max(0, t - r) * 100) / 100; };
+      const faltaDe = (x) => { const dx = x.dados || {}, t = numBR(dx.total), r = (String(dx.pago || '').trim() ? numBR(dx.pago) : (OK.includes(x.status) ? (numBR(String(dx.sinal || '').replace(/\(.*\)/, '')) || t / 2) : 0)); return x.status === 'concluido' ? 0 : Math.round(Math.max(0, t - r) * 100) / 100; };
       // 13/12: deixa claro as 2 parcelas — 1ª (50%) é na hora da reserva, 2ª (50%) até o dia da viagem
       const tP = numBR(d.total), pgX = numBR(d.pago), p1v = Math.round(tP / 2 * 100) / 100, p2v = Math.round((tP - p1v) * 100) / 100;
       const nadaPago = !pgX && String(d.restante || '').trim() !== '' && numBR(d.restante) >= tP - 0.5;
@@ -186,14 +186,14 @@ export default async (req) => {
       db.lista.forEach((p) => (p.links || []).forEach((l) => { if (l.k === k) { achou = l; dono = p; } }));
       if (!achou && /^RGT\d+$/i.test(k)) { // 26/12: botão "Pagamento" da poltrona sem link gerado no painel → Pix do que falta
         const p = db.lista.find((x) => x.id === k.slice(1).toUpperCase() && OK.includes(x.status)), dx = (p && p.dados) || {};
-        const tD = numBR(dx.total), rD = numBR(dx.pago) || (numBR(String(dx.sinal || '').replace(/\(.*\)/, '')) || tD / 2), fD = !p || p.status === 'concluido' ? 0 : Math.round(Math.max(0, tD - rD) * 100) / 100;
+        const tD = numBR(dx.total), rD = (String(dx.pago || '').trim() ? numBR(dx.pago) : (numBR(String(dx.sinal || '').replace(/\(.*\)/, '')) || tD / 2)), fD = !p || p.status === 'concluido' ? 0 : Math.round(Math.max(0, tD - rD) * 100) / 100;
         if (fD >= 1) { achou = { valor: fD, pix: brcode(fD, p.id + 'R', PIX_GT), cartao: '' }; dono = p; }
       }
       if (!achou && /^GGT\d+$/i.test(k)) { // 28/12: cobrança do grupo (mesmo WhatsApp / vinculadas) → 1 Pix com tudo que falta das reservas da mesma viagem
         const p0 = db.lista.find((x) => x.id === k.slice(1).toUpperCase() && OK.includes(x.status));
         if (p0) {
           const tk = (d) => String((d && (d.telFin || d.tel)) || '').replace(/\D/g, '').slice(-8), k0 = tk(p0.dados), dt0 = VANS[vanDe(p0.dados && p0.dados.van)].data;
-          const fl = (x) => { const d = x.dados || {}, t = numBR(d.total), r = numBR(d.pago) || (numBR(String(d.sinal || '').replace(/\(.*\)/, '')) || t / 2); return x.status === 'concluido' ? 0 : Math.max(0, t - r); };
+          const fl = (x) => { const d = x.dados || {}, t = numBR(d.total), r = (String(d.pago || '').trim() ? numBR(d.pago) : (numBR(String(d.sinal || '').replace(/\(.*\)/, '')) || t / 2)); return x.status === 'concluido' ? 0 : Math.max(0, t - r); };
           const g = k0.length >= 8 ? db.lista.filter((x) => OK.includes(x.status) && tk(x.dados) === k0 && VANS[vanDe(x.dados && x.dados.van)].data === dt0 && fl(x) >= 1) : [];
           const tot = Math.round(g.reduce((a2, x) => a2 + fl(x), 0) * 100) / 100;
           if (tot >= 1) {
@@ -206,7 +206,7 @@ export default async (req) => {
       }
       if (!achou) return json({ erro: 'Link não encontrado.' }, 404);
       const d = dono.dados || {};
-      return json({ ok: true, id: dono.id, data: VANS[vanDe(d.van)].data || '18/12', viagem: d.viagem || '', nome: String(d.nome || '').split(' ')[0], valor: achou.valor, pix: achou.pix, cartao: achou.cartao || '', assentos: achou.grupo ? (achou.assentos || d.assentos || '') : (d.assentos || ''), qtd: achou.qtd || 0, bruto: achou.bruto || 0, desc: achou.desc || 0, bonus: achou.bonus || '', grupo: achou.grupo ? achou.grupo.length : 0, recebedor: 'Gusthavo Tour (Nubank)' });
+      return json({ ok: true, id: dono.id, data: VANS[vanDe(d.van)].data || '18/12', viagem: d.viagem || '', nome: String(d.nome || '').split(' ')[0], valor: achou.valor, pix: achou.pix, cartao: achou.cartao || '', assentos: achou.grupo ? (achou.assentos || d.assentos || '') : (d.assentos || ''), qtd: achou.qtd || 0, bruto: achou.bruto || 0, desc: achou.desc || 0, bonus: achou.bonus || '', rot: achou.rot || '', totG: achou.totG || 0, pagoG: achou.pagoG || 0, grupo: achou.grupo ? achou.grupo.length : 0, recebedor: 'Gusthavo Tour (Nubank)' });
     }
     if (!u.searchParams.get('admin')) return json({ ok: true });
     if (!adm) return json({ erro: 'Senha incorreta.' }, 401);
@@ -426,17 +426,17 @@ export default async (req) => {
     const ps = [...new Set(Array.isArray(b.ids) ? b.ids : [])].map((id) => db.lista.find((x) => x.id === id)).filter(Boolean);
     if (ps.length < 1) return json({ erro: 'Reservas não encontradas' }, 404);
     const pf = ps.find((x) => x.id === b.fin) || ps[0], df = pf.dados || {};
-    const valor = Math.round(numBR(b.valor) * 100) / 100, bruto = Math.round(numBR(b.bruto) * 100) / 100, desc = Math.max(0, Math.round((bruto - valor) * 100) / 100);
+    const valor = Math.round(numBR(b.valor) * 100) / 100, bruto = Math.round(numBR(b.bruto) * 100) / 100, desc = b.fixo ? Math.max(0, Math.round(numBR(b.desc) * 100) / 100) : Math.max(0, Math.round((bruto - valor) * 100) / 100);
     if (!(valor >= 1)) return json({ erro: 'Coloque o valor do link.' }, 400);
-    const fal = ps.map((p) => { const d = p.dados || {}, t = numBR(d.total), r = numBR(d.pago) || (OK.includes(p.status) ? (numBR(String(d.sinal || '').replace(/\(.*\)/, '')) || t / 2) : 0); return Math.max(0, t - r); }), F = fal.reduce((a2, c) => a2 + c, 0);
+    const fal = ps.map((p) => { const d = p.dados || {}, t = numBR(d.total), r = (String(d.pago || '').trim() ? numBR(d.pago) : (OK.includes(p.status) ? (numBR(String(d.sinal || '').replace(/\(.*\)/, '')) || t / 2) : 0)); return Math.max(0, t - r); }), F = fal.reduce((a2, c) => a2 + c, 0);
     let resto = Math.round(desc * 100);
     ps.forEach((p, i) => { const d = p.dados = p.dados || {}; d.finId = pf.id; d.telFin = df.tel || ''; d.nomeFin = df.nome || '';
-      if (desc > 0 && F > 0) { const c = i === ps.length - 1 ? resto : Math.round(desc * 100 * fal[i] / F); resto -= c; if (!d.totalOrig) d.totalOrig = d.total || ''; d.descVinc = brl(numBR(d.descVinc) + c / 100); d.total = brl(Math.max(0, numBR(d.total) - c / 100)); const rr = Math.max(0, numBR(d.total) - (numBR(d.pago) || 0)); if (d.restante) d.restante = rr > 0 ? brl(rr) : ''; } });
+      if (!b.fixo && desc > 0 && F > 0) { const c = i === ps.length - 1 ? resto : Math.round(desc * 100 * fal[i] / F); resto -= c; if (!d.totalOrig) d.totalOrig = d.total || ''; d.descVinc = brl(numBR(d.descVinc) + c / 100); d.total = brl(Math.max(0, numBR(d.total) - c / 100)); const rr = Math.max(0, numBR(d.total) - (numBR(d.pago) || 0)); if (d.restante) d.restante = rr > 0 ? brl(rr) : ''; } });
     const k = Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-4);
     const pix = brcode(valor, pf.id + 'G' + ((pf.links || []).length + 2), PIX_GT);
     const qtd = ps.reduce((a2, p) => a2 + Math.max(1, nums(p.dados && p.dados.assentos, vanDe(p.dados && p.dados.van)).length || Number(p.dados && p.dados.pessoas) || 1), 0);
     const assentos = String(b.assentos || '').replace(/[<>"]/g, '').slice(0, 200);
-    pf.links = (pf.links || []).concat([{ k, valor, pix, cartao: '', em: new Date().toISOString(), grupo: ps.map((p) => p.id), qtd: Number(b.qtd) || qtd, assentos, bruto: bruto || valor, desc, bonus: String(b.bonus || '').replace(/[<>]/g, '').trim().slice(0, 80) }]).slice(-10);
+    pf.links = (pf.links || []).concat([{ k, valor, pix, cartao: '', em: new Date().toISOString(), grupo: ps.map((p) => p.id), qtd: Number(b.qtd) || qtd, assentos, bruto: bruto || valor, desc, bonus: String(b.bonus || '').replace(/[<>]/g, '').trim().slice(0, 80), rot: String(b.rot || '').replace(/[<>]/g, '').slice(0, 60), totG: Math.round(numBR(b.totG) * 100) / 100 || 0, pagoG: Math.round(numBR(b.pagoG) * 100) / 100 || 0 }]).slice(-10);
     await S.setJSON('pedidos', db);
     return json({ ok: true, id: pf.id, url: 'https://capivarinhalove.com.br/sites/gusthavotour/pagar/?k=' + k, k, pix, valor, bruto: bruto || valor, desc, qtd: Number(b.qtd) || qtd, lista: ps.map((p) => ({ id: p.id, dados: p.dados, links: p.links })) });
   }
@@ -447,7 +447,7 @@ export default async (req) => {
     const pes = ps.map((p) => Math.max(1, Number(p.dados && p.dados.pessoas) || nums(p.dados && p.dados.assentos, vanDe(p.dados && p.dados.van)).length || 1)), P = pes.reduce((a2, c) => a2 + c, 0);
     const reparte = (v) => { let resto = Math.round(v * 100); return ps.map((p, i) => { if (i === ps.length - 1) return resto / 100; const c = Math.round(v * 100 * pes[i] / P); resto -= c; return c / 100; }); };
     const T = String(b.total == null ? '' : b.total).trim() !== '' ? reparte(numBR(b.total)) : null, G = reparte(numBR(b.pago));
-    ps.forEach((p, i) => { const d = p.dados = p.dados || {}; if (T) d.total = brl(T[i]); d.pago = G[i] ? brl(G[i]) : ''; const t = numBR(d.total); d.restante = t - G[i] > 0 ? brl(t - G[i]) : ''; });
+    ps.forEach((p, i) => { const d = p.dados = p.dados || {}; if (T) d.total = brl(T[i]); d.pago = G[i] || b.pagoFixo ? brl(G[i]) : ''; const t = numBR(d.total); d.restante = t - G[i] > 0 ? brl(t - G[i]) : ''; });
     await S.setJSON('pedidos', db);
     return json({ ok: true, lista: ps.map((p) => ({ id: p.id, dados: p.dados })) });
   }
