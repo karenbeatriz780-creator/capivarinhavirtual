@@ -145,6 +145,15 @@ export default async (req) => {
         Object.keys(m).forEach((n) => { nomes[n] = String(m[n]).split(/\s+/)[0].slice(0, 12); info[n] = { nome: pu(cheio(m[n])), tel: tm(d.tel), emb: eb(d.emb), ...(pg ? { pg } : {}) }; }); } });
       return json({ ok: true, van, total: VANS[van].total, ocupados: ocupados(db, van), nomes, info });
     }
+    if (u.searchParams.get('minhas')) { // 28/12: consultar as reservas pelo WhatsApp (o número completo do titular ou de um passageiro)
+      const tq = String(u.searchParams.get('tel') || '').replace(/\D/g, '').replace(/^55(?=\d{10,11}$)/, '');
+      if (tq.length < 10) return json({ erro: 'Digite o WhatsApp completo, com DDD.' }, 400);
+      const fim = (s) => String(s || '').replace(/\D/g, '').replace(/^55(?=\d{10,11}$)/, '');
+      const bate = (s) => { const x = fim(s); return x.length >= 10 && (x === tq || x.slice(-8) === tq.slice(-8) && x.slice(0, 2) === tq.slice(0, 2)); };
+      const faltaDe = (x) => { const dx = x.dados || {}, tt = numBR(dx.total), r = numBR(dx.pago) || (OK.includes(x.status) ? (numBR(String(dx.sinal || '').replace(/\(.*\)/, '')) || tt / 2) : 0); return x.status === 'concluido' ? 0 : Math.round(Math.max(0, tt - r) * 100) / 100; };
+      const L = db.lista.filter((x) => x.status !== 'cancelado' && x.status !== 'recusado' && (bate(x.dados && x.dados.tel) || String((x.dados && x.dados.telAcomp) || '').split(',').some(bate))).slice(0, 20);
+      return json({ ok: true, reservas: L.map((x) => { const d = x.dados || {}, v = vanDe(d.van); return { id: x.id, status: x.status, viagem: d.viagem || '', data: VANS[v].data || '', van: String(VANS[v].nome || '').split('·')[0].trim(), assentos: d.assentos || '', total: d.total || '', falta: faltaDe(x), titular: bate(d.tel), tel4: String(d.tel || '').replace(/\D/g, '').slice(-4) }; }) });
+    }
     if (u.searchParams.get('protocolo')) {
       const pr = limpa(u.searchParams.get('protocolo'), 20).toUpperCase().replace(/\s/g, '');
       const fim = String(u.searchParams.get('tel') || '').replace(/\D/g, '').slice(-4);

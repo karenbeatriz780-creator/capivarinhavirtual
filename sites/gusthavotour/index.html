@@ -357,6 +357,11 @@ button.tr{cursor:pointer}
 
 .pxs{display:grid;gap:12px}.pxv{margin:0;padding:12px 14px;border-radius:14px;background:#F1F6FB;color:#4a6481;font-size:14px}.pxc{padding:12px 14px;border:1.5px solid #dbe5ef;border-radius:16px;background:#fff}.pxc>p{margin:0 0 8px;color:#0B3D6B;font-size:14.5px}.pxc em{color:#F7941D;font-style:normal;font-weight:800;font-family:inherit}
 .mst{text-align:left;margin:12px 0 6px;padding-left:22px;color:#0B3D6B;font-size:14px;line-height:1.6}#mpago{display:flex;justify-content:center;width:100%;margin-top:8px}.mok{margin:10px 0 0;color:#15803D;font-size:14px;font-weight:600}#mzap[hidden],#mpago[hidden]{display:none!important}
+
+.cth{padding:12px 14px;border-radius:14px;background:#0B3D6B;color:#fff;font-size:15px}.cth b{color:#FFB547}.pxc{position:relative}.pxx{position:absolute;top:8px;right:10px;border:0;background:#F1F5F9;color:#64748B;width:30px;height:30px;border-radius:50%;font-size:20px;line-height:1;cursor:pointer}
+.cmr{margin-top:14px;border:2px solid #cfdbe8;background:#fff;color:#0B3D6B;border-radius:999px;padding:10px 18px;font:700 14px "Plus Jakarta Sans",sans-serif;cursor:pointer}.cmw{margin-top:10px;text-align:left}.cmw[hidden]{display:none}
+.cmf{display:flex;gap:8px}.cmf input{flex:1;min-width:0;padding:12px 14px;border-radius:12px;border:2px solid #cfdbe8;font:600 16px "Plus Jakarta Sans",sans-serif}.cmf button{border:0;border-radius:12px;padding:0 16px;background:#F7941D;color:#fff;font:800 15px "Plus Jakarta Sans",sans-serif;cursor:pointer}
+.cmi{display:block;margin-top:8px;padding:12px 14px;border:1.5px solid #dbe5ef;border-radius:14px;background:#fff;text-decoration:none;color:#0B3D6B;font-family:"Plus Jakarta Sans",sans-serif}.cmi b{display:block;font-size:15px}.cmi span{display:block;font-size:13px;color:#4a6481;margin-top:2px}.cmi .cms{color:#0B3D6B;font-weight:700}.cmi em{display:block;margin-top:6px;font-style:normal;color:#F7941D;font-weight:800;font-size:13px}.cme,.cmm{margin:8px 2px 0;font-size:14px;color:#4a6481}.cme{color:#B91C1C}
 </style></head>
 <body>
 <header class="hd" id="hd"><div class="wrap hdw"><a href="#topo" class="lg"><img src="logo.png" alt="Gusthavo Tour" width="480" height="325"></a>
@@ -477,7 +482,7 @@ button.tr{cursor:pointer}
 
 <section class="sec" id="reservar"><div class="wrap">
 <div class="rv" data-r>
-<div class="rvh"><p class="ey">Reserva</p><h2>Quero fazer minha reserva</h2><p>Escolha o roteiro, a cidade de embarque e a sua poltrona e envie pelo <b>WhatsApp</b>. A gente confirma a sua poltrona e te passa o Pix: <b>50% para reservar</b> ou o valor total.</p></div>
+<div class="rvh"><p class="ey">Reserva</p><h2>Quero fazer minha reserva</h2><p>Escolha o roteiro, o embarque e as poltronas, preencha o carrinho e gere o <b>Pix na hora</b>: <b>50% para reservar</b> ou o valor total.</p><button type="button" class="cmr" id="cmrb">🔎 Já reservou? Consulte pelo seu WhatsApp</button><div class="cmw" id="cmw" hidden><div class="cmf"><input id="cmt" inputmode="tel" placeholder="(94) 9 0000-0000" autocomplete="tel"><button type="button" id="cmgo">Consultar</button></div><div id="cmr"></div></div></div>
 <form id="fr" novalidate>
 <p class="st"><i>1</i>Escolha o roteiro</p>
 <div class="trs">
@@ -498,11 +503,9 @@ button.tr{cursor:pointer}
 <p id="vpl">Valor por pessoa: <b>R$ 295</b>, saindo de Parauapebas ou Marabá.</p>
 <p class="snt">As poltronas 1 e 2, ao lado do motorista, são da organização.</p></div>
 </div>
-<p class="st"><i>4</i>Seus dados</p>
-<div class="g2">
+<p class="st"><i>4</i>🛒 Seu carrinho <small>nome e WhatsApp de cada poltrona</small></p>
 <input type="hidden" name="nome"><input type="hidden" name="tel"><input type="hidden" name="acomp">
-<div id="pxs" class="pxs"><p class="pxv">Escolha a(s) poltrona(s) acima. Aqui aparece um campo de nome e WhatsApp para cada pessoa.</p></div>
-</div>
+<div id="pxs" class="pxs"><p class="pxv">Seu carrinho está vazio. Toque nas poltronas livres acima para adicionar.</p></div>
 <p class="st"><i>5</i>Como quer pagar?</p>
 <div class="pgs"><button type="button" class="pg on" data-pg="50"><b>Reservar com 50%</b><small>1ª parcela agora, na hora da reserva · 2ª parcela antes da viagem</small></button><button type="button" class="pg" data-pg="total"><b>Pagar o valor total</b><small>Quita tudo no Pix e fica tranquilo</small></button></div>
 <div class="rs"><div><small>Poltronas</small><b id="qtd">—</b></div><div><small>Total da viagem</small><b id="tot">R$ 0</b></div><div class="rs50"><small id="sinl">1ª parcela (50%) · pagar agora</small><b id="sin">R$ 0</b></div><div id="rs2" hidden><small>2ª parcela (50%) · antes da viagem</small><b id="sin2">R$ 0</b></div></div>
@@ -842,9 +845,18 @@ function bind(){$$('.seat.oc[data-i]').forEach(function(b){b.onclick=function(){
 /* 27/12: nome e WhatsApp de cada poltrona */
 var PXV={},PXK='';function pxSync(){[].forEach.call(document.querySelectorAll('#pxs [data-pn]'),function(i){var n=i.dataset.pn;PXV[n]=PXV[n]||{};PXV[n][i.dataset.k]=i.value})}
 function rpx(){var w=$('#pxs');if(!w)return;var k=VAN+':'+SEL.join(',');if(k===PXK)return;pxSync();PXK=k;var es=function(x){return String(x||'').replace(/[<>&"]/g,'')};
- if(!SEL.length){w.innerHTML='<p class="pxv">Escolha a(s) poltrona(s) acima. Aqui aparece um campo de nome e WhatsApp para cada pessoa.</p>';return}
+ if(!SEL.length){w.innerHTML='<p class="pxv">Seu carrinho está vazio. Toque nas poltronas livres acima para adicionar.</p>';return}
  var vn=(($('.vc[data-van="'+VAN+'"] b')||{}).textContent||'Van').split('·')[0].trim();
- w.innerHTML=SEL.map(function(n,i){var v=PXV[n]||{};return '<div class="pxc"><p><b>Poltrona '+n+'</b> · '+es(vn)+(i===0?' · <em>responsável pela reserva</em>':'')+'</p><div class="g2"><label><span>Nome completo</span><input data-pn="'+n+'" data-k="nome" autocomplete="'+(i?'off':'name')+'" value="'+es(v.nome)+'" placeholder="Nome da pessoa"></label><label><span>WhatsApp</span><input data-pn="'+n+'" data-k="tel" inputmode="tel" autocomplete="'+(i?'off':'tel')+'" value="'+es(v.tel)+'" placeholder="(94) 9 0000-0000"></label></div></div>'}).join('')}
+ w.innerHTML='<div class="cth">🛒 <b>'+SEL.length+' poltrona'+(SEL.length>1?'s':'')+'</b> no carrinho · '+es(vn)+'</div>'+SEL.map(function(n,i){var v=PXV[n]||{};return '<div class="pxc"><button type="button" class="pxx" data-rm="'+n+'" aria-label="Remover poltrona '+n+'">×</button><p><b>'+(i+1)+'. Poltrona '+n+'</b>'+(i===0?' · <em>responsável pela reserva</em>':'')+'</p><div class="g2"><label><span>Nome completo</span><input data-pn="'+n+'" data-k="nome" autocomplete="'+(i?'off':'name')+'" value="'+es(v.nome)+'" placeholder="Nome da pessoa"></label><label><span>WhatsApp</span><input data-pn="'+n+'" data-k="tel" inputmode="tel" autocomplete="'+(i?'off':'tel')+'" value="'+es(v.tel)+'" placeholder="(94) 9 0000-0000"></label></div></div>'}).join('')}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-rm]');if(!b)return;pxSync();var n=+b.dataset.rm;SEL=SEL.filter(function(x){return x!==n});draw();upd()});
+/* 28/12: consultar reserva pelo WhatsApp */
+(function(){var b=$('#cmrb');if(!b)return;var es=function(x){return String(x||'').replace(/[<>&"]/g,'')},brl2=function(v){return 'R$ '+Number(v||0).toLocaleString('pt-BR',{minimumFractionDigits:v%1?2:0,maximumFractionDigits:2})};
+ b.onclick=function(){var w=$('#cmw');w.hidden=!w.hidden;if(!w.hidden)$('#cmt').focus()};
+ var go=function(){var t=$('#cmt').value.replace(/[^0-9]/g,''),r=$('#cmr');if(t.length<10){r.innerHTML='<p class="cme">Digite o WhatsApp completo, com DDD.</p>';return}r.innerHTML='<p class="cmm">Procurando…</p>';
+  fetch('/.netlify/functions/pedidos-gtour?minhas=1&tel='+t,{cache:'no-store'}).then(function(x){return x.json()}).then(function(j){var L=(j&&j.reservas)||[];if(!L.length){r.innerHTML='<p class="cme">Nenhuma reserva com esse WhatsApp. Confira o número.</p>';return}
+   var ST={novo:'⏳ Aguardando confirmação do Pix',confirmado:'✅ Confirmada',concluido:'✅ Quitada'};
+   r.innerHTML=L.map(function(x){return '<a class="cmi" href="comprovante/?p='+encodeURIComponent(x.id)+'&t='+x.tel4+'"><b>'+es(x.viagem||'Excursão')+(x.data&&String(x.viagem).indexOf(x.data)<0?' · '+es(x.data):'')+'</b><span>'+es(x.van)+' · poltrona(s) '+es(x.assentos)+' · protocolo '+es(x.id)+'</span><span class="cms">'+(ST[x.status]||es(x.status))+(x.falta>=1&&x.status!=='novo'?' · falta '+brl2(x.falta):'')+'</span><em>Ver comprovante e pagamento →</em></a>'}).join('')}).catch(function(){r.innerHTML='<p class="cme">Não consegui consultar agora. Tente de novo.</p>'})};
+ $('#cmgo').onclick=go;$('#cmt').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();go()}})})();
 var PG='50';function total(){if(DV[VAN]==='25/03')return SEL.length*639-Math.floor(SEL.length/2)*59; /* Lagoa: casal R$ 1.219 */return SEL.length*base()} /* sem desconto (10/12): o desconto o Gusthavo combina no WhatsApp */
 function upd(){rpx();var t=total();$('#qtd').textContent=SEL.length?SEL.length+' · nº '+SEL.join(', '):'—';$('#tot').textContent=brl(t);$('#sin').textContent=brl(PG==='total'?t:t/2);$('#sinl').textContent=PG==='total'?'Pix (valor total) · pagar agora':'1ª parcela (50%) · pagar agora';var r2=$('#rs2');if(r2){r2.hidden=PG==='total'||!t;$('#sin2').textContent=brl(t/2)}$('#ssel').textContent=SEL.length?'Escolhidas: '+SEL.join(', '):'toque nas poltronas livres';
  var T=TOT[VAN],liv=T-OC.length;if(window.VLT!=null){T=VTT;liv=VLT}$('#vagasTxt').textContent=liv>1?'Só '+liv+' poltronas livres':liv===1?'Só 1 poltrona livre':'Esgotado';$('#vagasBar').style.width=Math.round(100*(T-liv)/T)+'%'}
