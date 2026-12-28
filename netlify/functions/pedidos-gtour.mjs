@@ -189,6 +189,21 @@ export default async (req) => {
         const tD = numBR(dx.total), rD = numBR(dx.pago) || (numBR(String(dx.sinal || '').replace(/\(.*\)/, '')) || tD / 2), fD = !p || p.status === 'concluido' ? 0 : Math.round(Math.max(0, tD - rD) * 100) / 100;
         if (fD >= 1) { achou = { valor: fD, pix: brcode(fD, p.id + 'R', PIX_GT), cartao: '' }; dono = p; }
       }
+      if (!achou && /^GGT\d+$/i.test(k)) { // 28/12: cobrança do grupo (mesmo WhatsApp / vinculadas) → 1 Pix com tudo que falta das reservas da mesma viagem
+        const p0 = db.lista.find((x) => x.id === k.slice(1).toUpperCase() && OK.includes(x.status));
+        if (p0) {
+          const tk = (d) => String((d && (d.telFin || d.tel)) || '').replace(/\D/g, '').slice(-8), k0 = tk(p0.dados), dt0 = VANS[vanDe(p0.dados && p0.dados.van)].data;
+          const fl = (x) => { const d = x.dados || {}, t = numBR(d.total), r = numBR(d.pago) || (numBR(String(d.sinal || '').replace(/\(.*\)/, '')) || t / 2); return x.status === 'concluido' ? 0 : Math.max(0, t - r); };
+          const g = k0.length >= 8 ? db.lista.filter((x) => OK.includes(x.status) && tk(x.dados) === k0 && VANS[vanDe(x.dados && x.dados.van)].data === dt0 && fl(x) >= 1) : [];
+          const tot = Math.round(g.reduce((a2, x) => a2 + fl(x), 0) * 100) / 100;
+          if (tot >= 1) {
+            const pv = {}; g.forEach((x) => { const v = vanDe(x.dados.van); (pv[v] = pv[v] || []).push(...nums(x.dados.assentos, v)); });
+            const vk = Object.keys(pv), qtd = vk.reduce((a2, v) => a2 + pv[v].length, 0) || g.length;
+            const ass = vk.length === 1 ? pv[vk[0]].sort((a2, b2) => a2 - b2).join(', ') : vk.map((v) => VANS[v].nome.split(' · ')[0] + ': ' + pv[v].sort((a2, b2) => a2 - b2).join(', ')).join(' · ');
+            achou = { valor: tot, pix: brcode(tot, p0.id + 'G', PIX_GT), cartao: '', grupo: g.map((x) => x.id), qtd, assentos: ass, bruto: tot, desc: 0 }; dono = p0;
+          }
+        }
+      }
       if (!achou) return json({ erro: 'Link não encontrado.' }, 404);
       const d = dono.dados || {};
       return json({ ok: true, id: dono.id, data: VANS[vanDe(d.van)].data || '18/12', viagem: d.viagem || '', nome: String(d.nome || '').split(' ')[0], valor: achou.valor, pix: achou.pix, cartao: achou.cartao || '', assentos: achou.grupo ? (achou.assentos || d.assentos || '') : (d.assentos || ''), qtd: achou.qtd || 0, bruto: achou.bruto || 0, desc: achou.desc || 0, grupo: achou.grupo ? achou.grupo.length : 0, recebedor: 'Gusthavo Tour (Nubank)' });
