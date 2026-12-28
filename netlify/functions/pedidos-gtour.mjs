@@ -206,7 +206,7 @@ export default async (req) => {
       }
       if (!achou) return json({ erro: 'Link não encontrado.' }, 404);
       const d = dono.dados || {};
-      return json({ ok: true, id: dono.id, data: VANS[vanDe(d.van)].data || '18/12', viagem: d.viagem || '', nome: String(d.nome || '').split(' ')[0], valor: achou.valor, pix: achou.pix, cartao: achou.cartao || '', assentos: achou.grupo ? (achou.assentos || d.assentos || '') : (d.assentos || ''), qtd: achou.qtd || 0, bruto: achou.bruto || 0, desc: achou.desc || 0, grupo: achou.grupo ? achou.grupo.length : 0, recebedor: 'Gusthavo Tour (Nubank)' });
+      return json({ ok: true, id: dono.id, data: VANS[vanDe(d.van)].data || '18/12', viagem: d.viagem || '', nome: String(d.nome || '').split(' ')[0], valor: achou.valor, pix: achou.pix, cartao: achou.cartao || '', assentos: achou.grupo ? (achou.assentos || d.assentos || '') : (d.assentos || ''), qtd: achou.qtd || 0, bruto: achou.bruto || 0, desc: achou.desc || 0, bonus: achou.bonus || '', grupo: achou.grupo ? achou.grupo.length : 0, recebedor: 'Gusthavo Tour (Nubank)' });
     }
     if (!u.searchParams.get('admin')) return json({ ok: true });
     if (!adm) return json({ erro: 'Senha incorreta.' }, 401);
@@ -435,8 +435,8 @@ export default async (req) => {
     const k = Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-4);
     const pix = brcode(valor, pf.id + 'G' + ((pf.links || []).length + 2), PIX_GT);
     const qtd = ps.reduce((a2, p) => a2 + Math.max(1, nums(p.dados && p.dados.assentos, vanDe(p.dados && p.dados.van)).length || Number(p.dados && p.dados.pessoas) || 1), 0);
-    const assentos = String(b.assentos || '').replace(/[^0-9, ]/g, '').slice(0, 200);
-    pf.links = (pf.links || []).concat([{ k, valor, pix, cartao: '', em: new Date().toISOString(), grupo: ps.map((p) => p.id), qtd: Number(b.qtd) || qtd, assentos, bruto: bruto || valor, desc }]).slice(-10);
+    const assentos = String(b.assentos || '').replace(/[<>"]/g, '').slice(0, 200);
+    pf.links = (pf.links || []).concat([{ k, valor, pix, cartao: '', em: new Date().toISOString(), grupo: ps.map((p) => p.id), qtd: Number(b.qtd) || qtd, assentos, bruto: bruto || valor, desc, bonus: String(b.bonus || '').replace(/[<>]/g, '').trim().slice(0, 80) }]).slice(-10);
     await S.setJSON('pedidos', db);
     return json({ ok: true, id: pf.id, url: 'https://capivarinhalove.com.br/sites/gusthavotour/pagar/?k=' + k, k, pix, valor, bruto: bruto || valor, desc, qtd: Number(b.qtd) || qtd, lista: ps.map((p) => ({ id: p.id, dados: p.dados, links: p.links })) });
   }
