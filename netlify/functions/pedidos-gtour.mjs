@@ -191,7 +191,7 @@ export default async (req) => {
       }
       if (!achou) return json({ erro: 'Link não encontrado.' }, 404);
       const d = dono.dados || {};
-      return json({ ok: true, id: dono.id, data: VANS[vanDe(d.van)].data || '18/12', nome: String(d.nome || '').split(' ')[0], valor: achou.valor, pix: achou.pix, cartao: achou.cartao || '', assentos: d.assentos || '', recebedor: 'Gusthavo Tour (Nubank)' });
+      return json({ ok: true, id: dono.id, data: VANS[vanDe(d.van)].data || '18/12', viagem: d.viagem || '', nome: String(d.nome || '').split(' ')[0], valor: achou.valor, pix: achou.pix, cartao: achou.cartao || '', assentos: achou.grupo ? (achou.assentos || d.assentos || '') : (d.assentos || ''), qtd: achou.qtd || 0, bruto: achou.bruto || 0, desc: achou.desc || 0, grupo: achou.grupo ? achou.grupo.length : 0, recebedor: 'Gusthavo Tour (Nubank)' });
     }
     if (!u.searchParams.get('admin')) return json({ ok: true });
     if (!adm) return json({ erro: 'Senha incorreta.' }, 401);
@@ -405,6 +405,25 @@ export default async (req) => {
     p.links = (p.links || []).concat([{ k, valor, pix, cartao, em: new Date().toISOString() }]).slice(-10);
     await S.setJSON('pedidos', db);
     return json({ ok: true, id: p.id, url: 'https://capivarinhalove.com.br/sites/gusthavotour/pagar/?k=' + k, pix, valor, cartao });
+  }
+  if (b.acao === 'vincular') { // 🔗 28/12: o Gusthavo seleciona várias poltronas no painel → um financeiro (número principal), um link só, com desconto
+    if (!adm) return json({ erro: 'Senha incorreta.' }, 401);
+    const ps = [...new Set(Array.isArray(b.ids) ? b.ids : [])].map((id) => db.lista.find((x) => x.id === id)).filter(Boolean);
+    if (ps.length < 1) return json({ erro: 'Reservas não encontradas' }, 404);
+    const pf = ps.find((x) => x.id === b.fin) || ps[0], df = pf.dados || {};
+    const valor = Math.round(numBR(b.valor) * 100) / 100, bruto = Math.round(numBR(b.bruto) * 100) / 100, desc = Math.max(0, Math.round((bruto - valor) * 100) / 100);
+    if (!(valor >= 1)) return json({ erro: 'Coloque o valor do link.' }, 400);
+    const fal = ps.map((p) => { const d = p.dados || {}, t = numBR(d.total), r = numBR(d.pago) || (OK.includes(p.status) ? (numBR(String(d.sinal || '').replace(/\(.*\)/, '')) || t / 2) : 0); return Math.max(0, t - r); }), F = fal.reduce((a2, c) => a2 + c, 0);
+    let resto = Math.round(desc * 100);
+    ps.forEach((p, i) => { const d = p.dados = p.dados || {}; d.finId = pf.id; d.telFin = df.tel || ''; d.nomeFin = df.nome || '';
+      if (desc > 0 && F > 0) { const c = i === ps.length - 1 ? resto : Math.round(desc * 100 * fal[i] / F); resto -= c; if (!d.totalOrig) d.totalOrig = d.total || ''; d.descVinc = brl(numBR(d.descVinc) + c / 100); d.total = brl(Math.max(0, numBR(d.total) - c / 100)); const rr = Math.max(0, numBR(d.total) - (numBR(d.pago) || 0)); if (d.restante) d.restante = rr > 0 ? brl(rr) : ''; } });
+    const k = Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-4);
+    const pix = brcode(valor, pf.id + 'G' + ((pf.links || []).length + 2), PIX_GT);
+    const qtd = ps.reduce((a2, p) => a2 + Math.max(1, nums(p.dados && p.dados.assentos, vanDe(p.dados && p.dados.van)).length || Number(p.dados && p.dados.pessoas) || 1), 0);
+    const assentos = String(b.assentos || '').replace(/[^0-9, ]/g, '').slice(0, 200);
+    pf.links = (pf.links || []).concat([{ k, valor, pix, cartao: '', em: new Date().toISOString(), grupo: ps.map((p) => p.id), qtd: Number(b.qtd) || qtd, assentos, bruto: bruto || valor, desc }]).slice(-10);
+    await S.setJSON('pedidos', db);
+    return json({ ok: true, id: pf.id, url: 'https://capivarinhalove.com.br/sites/gusthavotour/pagar/?k=' + k, k, pix, valor, bruto: bruto || valor, desc, qtd: Number(b.qtd) || qtd, lista: ps.map((p) => ({ id: p.id, dados: p.dados, links: p.links })) });
   }
   if (b.acao === 'grupo') { // 💰 conta compartilhada: o Gusthavo lança o total e o recebido do grupo; divide entre as reservas pelo nº de pessoas
     if (!adm) return json({ erro: 'Senha incorreta.' }, 401);
