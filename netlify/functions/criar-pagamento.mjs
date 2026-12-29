@@ -225,7 +225,7 @@ export default async (req) => {
         } catch (e) { console.error('InfinitePay falhou (vai pro Pix de reserva):', e && e.message); }
       }
       if (await pularEfi()) { const r = await pixManual(null); if (r) return r; }
-      const token = await obterToken();
+      let token; try { token = await obterToken(); } catch (e) { console.error('Efí token:', e && e.message); const rm = await pixManual(String(e && e.message || 'token')); if (rm) return rm; throw e; }
       const nomeCobranca = (pacote6 ? '6 Músicas Personalizadas' : comboDaMusica ? ('4 Músicas + ' + pacote.nome) : (presente.ofertaM1 || quatro) ? '4 Músicas Personalizadas' : pacote.nome) + (temAddonMusica ? ' + Música' : '') + extrasPix.map((k) => ' + ' + EXTRAS_PIX[k].nome).join('');
       const cob = await efiRequest('/v2/cob/' + encodeURIComponent(txid), {
         method: 'PUT', token,

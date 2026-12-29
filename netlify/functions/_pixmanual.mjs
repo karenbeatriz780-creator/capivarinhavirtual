@@ -46,7 +46,8 @@ export async function salvarCfgPix(m) { const c = Object.assign({}, await lerCfg
 // 16/11 (regra do Gusthavo): TODOS os pagamentos no Pix do Nubank (+ cartão pelo Stripe) — a Efí não é mais usada pra gerar Pix
 // 26/11 (Gusthavo): VOLTOU a Efí — Pix automático (o banco avisa e libera sozinho). Se a Efí falhar → Pix do Nubank por 10 min.
 // 26/11 (Gusthavo): NUBANK é o principal (a conta da Efí está bloqueada pela Efí). Pra voltar a Efí, trocar pra false.
-export async function pularEfi() { return true; }
+// 29/12 (Gusthavo): EFÍ volta a ser o principal (Pix automático). Se a Efí recusar → cai no Pix do Nubank só naquele pedido.
+export async function pularEfi() { return false; }
 export async function marcarEfiFalhou(erro) { try { await salvarCfgPix({ efiFalhouEm: Date.now(), efiErro: String(erro || '').slice(0, 200) }); } catch (e) {} }
 export async function podeManual() { return true; }
 
