@@ -111,7 +111,7 @@ export default async (req) => {
   // 🎟️ 15/12: COMPRA ANTECIPADA (R$ 90) — a pessoa põe nome e CPF e paga no Pix do Nubank CNPJ; o Gusthavo confere no banco e marca como pago
   const ANT_VALOR = 90;
   // 📸 26/12: FOTOS DO PASSEIO — fotos profissionais R$ 15 por pessoa · casal R$ 30 (juntos e individuais) · drone R$ 50 (8 fotos aéreas na Cachoeira Santa Bárbara + vídeo de até 50 s, vagas limitadas)
-  const FT_PAC = { solo: { nome: 'Fotos profissionais (1 pessoa)', valor: 15 }, casal: { nome: 'Combo casal (fotos juntos e individuais)', valor: 30 }, drone: { nome: 'Drone: 8 fotos aéreas + vídeo de até 50 s', valor: 50 } };
+  const FT_PAC = { solo: { nome: 'Sessão de fotos ilimitadas (1 pessoa)', valor: 25 }, casal: { nome: 'Sessão de fotos do casal (juntos e individuais)', valor: 40 }, drone: { nome: 'Drone: vídeo de 1 minuto + 10 fotos (Poço Azul e Santa Bárbara)', valor: 50 } };
   const FT_DRONE_VAGAS = 10;
   const ftLoad = async () => (await S.get('fotos-passeio', { type: 'json' }).catch(() => null)) || { seq: 0, lista: [] };
   const ftDrone = (F, dt) => F.lista.filter((y) => y.pacote === 'drone' && y.dt === dt && y.status !== 'cancelado').length;
