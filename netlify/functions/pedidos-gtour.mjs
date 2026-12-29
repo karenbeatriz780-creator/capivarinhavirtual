@@ -448,11 +448,12 @@ export default async (req) => {
     const valor = Math.round(numBR(b.valor) * 100) / 100;
     if (!(valor >= 1)) return json({ erro: 'Coloque o valor do link.' }, 400);
     const k = Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-4);
-    const pix = brcode(valor, p.id + 'P' + ((p.links || []).length + 2), PIX_GT);
+    let pix = brcode(valor, p.id + 'P' + ((p.links || []).length + 2), PIX_GT), efi = false;
+    try { const c = await cobGT([p.id], valor, 'Gusthavo Tour ' + p.id, { parte: k }); pix = c.payload; efi = true; p.efiK = Object.assign(p.efiK || {}, { [k]: { txid: c.txid, payload: c.payload, valor, em: Date.now() } }); } catch (e) {} // 29/12: Pix automático da Efí
     const cartao = /^https:\/\/[^\s<>"]+$/.test(String(b.cartao || '').trim()) ? String(b.cartao).trim().slice(0, 300) : '';
     p.links = (p.links || []).concat([{ k, valor, pix, cartao, em: new Date().toISOString() }]).slice(-10);
     await S.setJSON('pedidos', db);
-    return json({ ok: true, id: p.id, url: 'https://capivarinhalove.com.br/sites/gusthavotour/pagar/?k=' + k, pix, valor, cartao });
+    return json({ ok: true, id: p.id, url: 'https://capivarinhalove.com.br/sites/gusthavotour/pagar/?k=' + k, pix, valor, cartao, efi });
   }
   if (b.acao === 'vincular') { // 🔗 28/12: o Gusthavo seleciona várias poltronas no painel → um financeiro (número principal), um link só, com desconto
     if (!adm) return json({ erro: 'Senha incorreta.' }, 401);
@@ -466,7 +467,8 @@ export default async (req) => {
     ps.forEach((p, i) => { const d = p.dados = p.dados || {}; d.finId = pf.id; d.telFin = df.tel || ''; d.nomeFin = df.nome || '';
       if (!b.fixo && desc > 0 && F > 0) { const c = i === ps.length - 1 ? resto : Math.round(desc * 100 * fal[i] / F); resto -= c; if (!d.totalOrig) d.totalOrig = d.total || ''; d.descVinc = brl(numBR(d.descVinc) + c / 100); d.total = brl(Math.max(0, numBR(d.total) - c / 100)); const rr = Math.max(0, numBR(d.total) - (numBR(d.pago) || 0)); if (d.restante) d.restante = rr > 0 ? brl(rr) : ''; } });
     const k = Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-4);
-    const pix = brcode(valor, pf.id + 'G' + ((pf.links || []).length + 2), PIX_GT);
+    let pix = brcode(valor, pf.id + 'G' + ((pf.links || []).length + 2), PIX_GT);
+    try { const c = await cobGT(ps.map((x) => x.id), valor, 'Gusthavo Tour ' + pf.id, { parte: k }); pix = c.payload; pf.efiK = Object.assign(pf.efiK || {}, { [k]: { txid: c.txid, payload: c.payload, valor, em: Date.now() } }); } catch (e) {}
     const qtd = ps.reduce((a2, p) => a2 + Math.max(1, nums(p.dados && p.dados.assentos, vanDe(p.dados && p.dados.van)).length || Number(p.dados && p.dados.pessoas) || 1), 0);
     const assentos = String(b.assentos || '').replace(/[<>"]/g, '').slice(0, 200);
     pf.links = (pf.links || []).concat([{ k, valor, pix, cartao: '', em: new Date().toISOString(), grupo: ps.map((p) => p.id), qtd: Number(b.qtd) || qtd, assentos, bruto: bruto || valor, desc, bonus: String(b.bonus || '').replace(/[<>]/g, '').trim().slice(0, 80), rot: String(b.rot || '').replace(/[<>]/g, '').slice(0, 60), totG: Math.round(numBR(b.totG) * 100) / 100 || 0, pagoG: Math.round(numBR(b.pagoG) * 100) / 100 || 0 }]).slice(-10);
