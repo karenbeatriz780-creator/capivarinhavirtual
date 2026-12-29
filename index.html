@@ -612,6 +612,7 @@ footer.site{background:var(--plum);color:#C9BCC1;padding:3.2rem 0 2rem;}
 .cpv-rec{margin-top:.7rem;font-size:.76rem;color:#6b5560}
 .ip-ov{position:fixed;inset:0;background:rgba(20,8,14,.6);z-index:9999;display:flex;align-items:center;justify-content:center;padding:1rem}.ip-bx{background:#fff;border-radius:20px;padding:1.4rem 1.2rem;max-width:360px;width:100%;text-align:center;display:flex;flex-direction:column;align-items:center;gap:.4rem}
 .ip-bx small{color:#6b5560;line-height:1.45}.ip-sp{width:42px;height:42px;border-radius:50%;border:4px solid #fde2ef;border-top-color:#e11d74;animation:ipg 0.9s linear infinite;margin-bottom:.4rem}@keyframes ipg{to{transform:rotate(360deg)}}
+.trpg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}.trpi{position:relative;padding:0;border:2px solid transparent;border-radius:10px;overflow:hidden;background:#eee;aspect-ratio:1;cursor:pointer}.trpi img{width:100%;height:100%;object-fit:cover;display:block}.trpi small{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.6);color:#fff;font-size:11px;padding:2px 4px}.trpi.on{border-color:#16A34A;box-shadow:0 0 0 3px rgba(22,163,74,.35)}.trpn{display:grid;place-items:center;height:100%;font-size:12px;color:#555}
 </style>
 <style>
 
@@ -9876,6 +9877,7 @@ function pnlTourHtml(){
         '<label class="na-ck"><input type="radio" name="trDest" value="zap"> Direto pro WhatsApp (94) 99115-6831</label>'+
         '<label class="na-ck"><input type="radio" name="trDest" value="site" checked> Site da excursão (escolhe a poltrona e paga o Pix)</label></div>'+
         '<label style="margin-top:.4rem">Mensagem que já chega pronta no WhatsApp<input type="text" id="trZapMsg" maxlength="200" value="Oi! Quero saber da excursão pro Poço Azul dia 18/12 🌊"></label></div>'+
+      '<div class="na-blk" id="trPostB"><b>📌 Usar um post que já está no Instagram</b> <small>(mantém as curtidas e os comentários)</small><div id="trPostSel" class="na-info">Nenhum post escolhido · o anúncio usa os vídeos abaixo.</div><button type="button" class="cmp-bt" id="trPostVer">📲 Ver meus posts</button><div id="trPostL" class="trpl"></div></div>'+
       '<div class="na-blk"><b>🎬 Vídeos do anúncio</b> <small>com a sua voz</small><input type="hidden" name="trMid" value="video">'+
         '<div id="trVidL"><label>🎬 Vídeo do Feed (4:5 · 1080×1350)<input type="file" id="trVideoF" accept="video/*"><small id="trVInfoF" class="na-info"></small></label>'+
         '<label>🎬 Vídeo do Reels/Stories (9:16 · 1080×1920)<input type="file" id="trVideoV" accept="video/*"><small id="trVInfoV" class="na-info"></small></label>'+
@@ -9892,6 +9894,7 @@ function pnlTourHtml(){
       '<div class="cmp-bts"><button type="button" class="cmp-bt sobe forte" id="trPub">🚐 Criar anúncio da excursão</button><button type="button" class="cmp-bt" id="trPausaArtes">⏸️ Desligar anúncios de arte (deixar só vídeo)</button><button type="button" class="cmp-bt" id="trCidAll">📍 Usar estas cidades e raio em TODOS os anúncios ligados</button></div><div id="trSt" class="na-st"></div>'+
     '</div></div>';
 }
+var _trPost=null;
 function pnlTourLigar(){
   var hk=function(){ return {'Content-Type':'application/json','x-admin-key':_pnlChave}; };
   function post(url,obj){ return fetch(url,{method:'POST',headers:hk(),body:JSON.stringify(obj)}).then(function(r){ return r.json().then(function(d){ if(r.status===401){ _pnlChave=''; Store.del('cl_admin_key'); } if(!r.ok) throw new Error((d&&d.erro)||'erro'); return d; }); }); }
@@ -9909,6 +9912,18 @@ function pnlTourLigar(){
     post('/.netlify/functions/admin-tour-anuncio',{acao:'pausarArtes',conta:(el('trContaM').value||el('trConta').value||'').replace(/\D/g,'')}).then(function(d){ pa.disabled=false; st.textContent=d.pausados&&d.pausados.length?'✅ Desliguei: '+d.pausados.join(' | ')+'. Agora só o vídeo roda.':'Nenhum anúncio de arte ligado. Só o vídeo está rodando.'; }).catch(function(e){ pa.disabled=false; st.textContent='⚠️ '+e.message; });
   };
   [].forEach.call(document.querySelectorAll('[data-trcid]'),function(x){ x.onchange=function(){ el('trCid').value=[].map.call(document.querySelectorAll('[data-trcid]:checked'),function(y){ return y.getAttribute('data-trcid'); }).join(', '); }; });
+  var pv=el('trPostVer'); if(pv) pv.onclick=function(){
+    var ig=(el('trIgM').value||el('trIg').value||'').replace(/\D/g,''), lw=el('trPostL');
+    if(!pedirSenhaAdmin()) return;
+    pv.disabled=true; lw.innerHTML='<small class="na-info">Buscando os posts no Instagram…</small>';
+    post('/.netlify/functions/admin-tour-anuncio',{acao:'posts',igId:ig}).then(function(d){ pv.disabled=false;
+      var ps=d.posts||[]; if(!ps.length){ lw.innerHTML='<small class="na-info">Nenhum post encontrado nesse Instagram.</small>'; return; }
+      lw.innerHTML='<small class="na-info">Posts de <b>@'+esc(d.usuario||'')+'</b> · toque no que você quer anunciar</small><div class="trpg">'+ps.map(function(x,i){ return '<button type="button" class="trpi" data-trp="'+i+'">'+(x.img?'<img src="'+esc(x.img)+'" alt="" loading="lazy">':'<span class="trpn">'+esc(x.tipo||'post')+'</span>')+'<small>❤️ '+x.curtidas+' · 💬 '+x.coment+'</small></button>'; }).join('')+'</div>';
+      [].forEach.call(lw.querySelectorAll('[data-trp]'),function(b){ b.onclick=function(){ var x=ps[+b.getAttribute('data-trp')]; _trPost=x; [].forEach.call(lw.querySelectorAll('.trpi'),function(y){ y.classList.toggle('on',y===b); });
+        el('trPostSel').innerHTML='✅ Post escolhido: <b>❤️ '+x.curtidas+' curtidas</b> · '+esc(x.legenda||'(sem legenda)').slice(0,80)+'… '+(x.link?'<a href="'+esc(x.link)+'" target="_blank" rel="noopener">abrir</a> · ':'')+'<a href="#" id="trPostX">tirar</a><br><small>O anúncio vai usar este post (não precisa anexar vídeo). O texto e o título abaixo não são usados.</small>';
+        var tx=el('trPostX'); if(tx) tx.onclick=function(e){ e.preventDefault(); _trPost=null; el('trPostSel').textContent='Nenhum post escolhido · o anúncio usa os vídeos abaixo.'; [].forEach.call(lw.querySelectorAll('.trpi'),function(y){ y.classList.remove('on'); }); }; }; });
+    }).catch(function(e){ pv.disabled=false; lw.innerHTML='<small class="na-info" style="color:#c0392b">⚠️ '+esc(e.message)+'<br>Se for permissão: no Meta Business, em Configurações do negócio → Usuários do sistema (ou o usuário do painel), dê acesso ao Instagram @gusthavo_tour e à conta de anúncios Gusthavotuor.</small>'; });
+  };
   var ca=el('trCidAll'); if(ca) ca.onclick=function(){
     var cid=el('trCid').value.split(',').map(function(x){ return x.trim(); }).filter(Boolean), raio=Number(el('trRaio').value)||25;
     if(!cid.length){ toast('Marque pelo menos uma cidade.'); return; }
@@ -9923,9 +9938,9 @@ function pnlTourLigar(){
     var conta=(el('trContaM').value||el('trConta').value||'').replace(/\D/g,''), ig=(el('trIgM').value||el('trIg').value||'').replace(/\D/g,'');
     if(!conta){ toast('Escolha a conta de anúncios Gusthavotuor.'); return; }
     if(!ig){ toast('Escolha o Instagram @gusthavo_rodee.'); return; }
-    var dest=document.querySelector('[name=trDest]:checked').value, mid='video';
+    var dest=document.querySelector('[name=trDest]:checked').value, mid=_trPost?'post':'video';
     var fF=el('trVideoF').files[0], fV=el('trVideoV').files[0];
-    if(mid!=='artes'&&!fF&&!fV){ toast('Anexe o vídeo do Feed e/ou do Reels.'); return; }
+    if(mid==='video'&&!fF&&!fV){ toast('Anexe o vídeo do Feed e/ou do Reels.'); return; }
     var pos=[].slice.call(document.querySelectorAll('[data-trpos]:checked')).map(function(x){ return x.getAttribute('data-trpos'); });
     if(!pos.length){ toast('Marque pelo menos um lugar do Instagram.'); return; }
     var orc=Number(el('trOrc').value)||0; if(orc<6){ toast('Orçamento mínimo R$ 6/dia.'); return; }
@@ -9936,6 +9951,7 @@ function pnlTourLigar(){
     if(!pedirSenhaAdmin()) return;
     pub.disabled=true;
     var info={acao:'publicar',conta:conta,igId:ig,destino:dest,midia:mid,nome:el('trNome').value,texto:el('trTexto').value,titulo:el('trTitulo').value,zapMsg:el('trZapMsg').value,orcamento:orc,fim:el('trFim').value,raio:Number(el('trRaio').value)||25,idadeMin:Number(el('trIMin').value)||20,idadeMax:Number(el('trIMax').value)||50,cidades:cid,posicoes:pos,ligar:ligar};
+    if(_trPost) info.postId=_trPost.id;
     post('/.netlify/functions/admin-tour-anuncio',{acao:'salvar',conta:conta,igId:ig}).catch(function(){});
     function b64de(blob){ return new Promise(function(ok,no){ var fr=new FileReader(); fr.onload=function(){ ok(String(fr.result).split(',')[1]); }; fr.onerror=no; fr.readAsDataURL(blob); }); }
     var PED=3*1024*1024;
@@ -9951,7 +9967,7 @@ function pnlTourLigar(){
       }
       return bloco(s0.ini,s0.fim);
     }); }
-    var subir=mid==='artes'?Promise.resolve(null):(fF?subirVideo(fF,'Feed'):Promise.resolve(null)).then(function(idF){ if(idF) info.videoIdF=idF; return fV?subirVideo(fV,'Reels'):null; }).then(function(idV){ if(idV) info.videoIdV=idV; return null; });
+    var subir=(mid==='artes'||mid==='post')?Promise.resolve(null):(fF?subirVideo(fF,'Feed'):Promise.resolve(null)).then(function(idF){ if(idF) info.videoIdF=idF; return fV?subirVideo(fV,'Reels'):null; }).then(function(idV){ if(idV) info.videoIdV=idV; return null; });
     subir.then(function(){ st.textContent='Criando a campanha…'; return post('/.netlify/functions/admin-tour-anuncio',info); })
     .then(function(d){
       var tm=setInterval(function(){

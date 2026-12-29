@@ -27,7 +27,7 @@ export default async (req) => {
 
     // 1) mídia
     let imgs = null, thumb = null;
-    const tipos = a.midia === 'ambos' ? ['artes', 'video'] : a.midia === 'artes' ? ['artes'] : ['video'];
+    const tipos = a.midia === 'post' ? ['post'] : a.midia === 'ambos' ? ['artes', 'video'] : a.midia === 'artes' ? ['artes'] : ['video'];
     const vF = a.videoIdF || a.videoId || a.videoIdV, vV = a.videoIdV || a.videoId || a.videoIdF; // vídeo do Feed e do Reels/Stories
     const thumbs = {};
     if (tipos.indexOf('artes') >= 0) {
@@ -80,6 +80,9 @@ export default async (req) => {
     const corpo = (tipo) => {
       const feats = {}; SEM_APRIMORAMENTOS.filter((x) => tirar.indexOf(x) < 0).forEach((x) => { feats[x] = { enroll_status: 'OPT_OUT' }; });
       const o = { name: base + (tipos.length > 1 ? (tipo === 'video' ? ' · Vídeos' : ' · Artes') : ''), degrees_of_freedom_spec: { creative_features_spec: feats } };
+      if (tipo === 'post') { // 29/12: post que já existe no Instagram → mantém curtidas e comentários
+        return { name: base + ' · Post', object_id: a.pageId, instagram_user_id: a.igId, source_instagram_media_id: a.postId, call_to_action: { type: cta, value: { link } } };
+      }
       if (tipo === 'video' && vF === vV) {
         o.object_story_spec = { page_id: a.pageId, instagram_user_id: a.igId, video_data: { video_id: vF, image_url: thumbs[vF], message: a.texto, title: a.titulo, call_to_action: { type: cta, value: { link } } } };
       } else if (tipo === 'video') { // um vídeo pro Feed e outro pro Reels/Stories
@@ -121,7 +124,7 @@ export default async (req) => {
           break;
         }
       }
-      if (erro) throw new Error(/instagram/i.test(erro.message) ? 'o Meta não deixou usar o @gusthavo_rodee nessa conta: ' + erro.message + ' — no Business, em Contas de anúncios → Gusthavotuor → Conectar ativos, ligue o Instagram.' : 'o Meta recusou o anúncio (' + (tipo === 'video' ? 'vídeo' : 'artes') + '): ' + erro.message);
+      if (erro) throw new Error(/instagram/i.test(erro.message) ? 'o Meta não deixou usar o @gusthavo_rodee nessa conta: ' + erro.message + ' — no Business, em Contas de anúncios → Gusthavotuor → Conectar ativos, ligue o Instagram.' : 'o Meta recusou o anúncio (' + (tipo === 'post' ? 'post do Instagram' : tipo === 'video' ? 'vídeo' : 'artes') + '): ' + erro.message + (tipo === 'post' ? ' — se o post tem música do Instagram ou é de outro perfil, o Meta não deixa anunciar. Tente outro post.' : ''));
       criados.push(criativo.id); criativos.push({ id: criativo.id, tipo });
     }
 
@@ -136,7 +139,7 @@ export default async (req) => {
     if (a.fim) set.end_time = a.fim + 'T23:59:00-0300';
     const s = await gc('POST', 'adsets', set);
     const ads = [];
-    for (const c of criativos) ads.push(await gc('POST', 'ads', { name: base + (criativos.length > 1 ? (c.tipo === 'video' ? ' · Vídeos' : ' · Artes') : ''), adset_id: s.id, creative: { creative_id: c.id }, status: 'PAUSED' }));
+    for (const c of criativos) ads.push(await gc('POST', 'ads', { name: base + (c.tipo === 'post' ? ' · Post' : criativos.length > 1 ? (c.tipo === 'video' ? ' · Vídeos' : ' · Artes') : ''), adset_id: s.id, creative: { creative_id: c.id }, status: 'PAUSED' }));
 
     // 5) liga
     let ligou = false, aviso = '';

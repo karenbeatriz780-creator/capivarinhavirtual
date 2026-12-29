@@ -82,6 +82,17 @@ export default async (req) => {
       return json({ ok: true, pausados: alvo.map((x) => x.name) });
     } catch (e) { return json({ erro: e.message }, 502); }
   }
+  if (b.acao === 'posts') { // 29/12: lista os posts do Instagram pra usar um post que já existe (mantém curtidas)
+    const ig = so(b.igId) || so(tc.igId) || IG_TOUR;
+    try {
+      const u = await graph('GET', ig, { fields: 'username' }).catch(() => ({}));
+      const d = await graph('GET', ig + '/media', { fields: 'id,caption,media_type,media_product_type,thumbnail_url,media_url,permalink,like_count,comments_count,timestamp', limit: 24 });
+      return json({ ok: true, ig, usuario: u.username || '', posts: (d.data || []).map((x) => ({ id: x.id, tipo: x.media_product_type || x.media_type, img: x.thumbnail_url || (x.media_type === 'VIDEO' ? '' : x.media_url) || '', legenda: String(x.caption || '').slice(0, 140), curtidas: x.like_count || 0, coment: x.comments_count || 0, link: x.permalink || '', em: x.timestamp || '' })) });
+    } catch (e) {
+      const m = e.message || '';
+      return json({ erro: (/permiss|instagram_basic|#10|#200/i.test(m) ? 'O acesso do painel no Meta não tem permissão para ver os posts desse Instagram. ' : '') + 'Meta: ' + m }, 502);
+    }
+  }
   if (b.acao === 'cidades') { // 29/12: troca as cidades + raio dos conjuntos LIGADOS da conta da excursão (não pausa nada)
     const conta = so(b.conta) || so(tc.conta) || CONTA_TOUR;
     const lista = (Array.isArray(b.cidades) ? b.cidades : []).map((x) => String(x).trim()).filter(Boolean).slice(0, 25);
@@ -117,7 +128,7 @@ export default async (req) => {
   const dados = {
     conta, igId, pageId: so(b.pageId) || so(cfg.pageId),
     destino: b.destino === 'site' ? 'site' : 'zap',
-    midia: ['video', 'ambos'].indexOf(b.midia) >= 0 ? b.midia : 'artes', videoId: so(b.videoId), videoIdF: so(b.videoIdF), videoIdV: so(b.videoIdV),
+    midia: ['video', 'ambos', 'post'].indexOf(b.midia) >= 0 ? b.midia : 'artes', postId: so(b.postId), videoId: so(b.videoId), videoIdF: so(b.videoIdF), videoIdV: so(b.videoIdV),
     nome: String(b.nome || 'Carolina 18/12').slice(0, 50),
     texto: String(b.texto || '').slice(0, 1500), titulo: String(b.titulo || '').slice(0, 120),
     zapMsg: String(b.zapMsg || '').slice(0, 300),
@@ -129,7 +140,8 @@ export default async (req) => {
     posicoes: (Array.isArray(b.posicoes) ? b.posicoes : POS_OK).map(String).filter((k, i, l) => POS_OK.indexOf(k) >= 0 && l.indexOf(k) === i),
     ligar: b.ligar !== false
   };
-  if (dados.midia !== 'artes' && !dados.videoId && !dados.videoIdF && !dados.videoIdV) return json({ erro: 'Falta o vídeo.' }, 400);
+  if (dados.midia === 'post' && !dados.postId) return json({ erro: 'Escolha o post do Instagram.' }, 400);
+  if (dados.midia !== 'artes' && dados.midia !== 'post' && !dados.videoId && !dados.videoIdF && !dados.videoIdV) return json({ erro: 'Falta o vídeo.' }, 400);
   if (!dados.posicoes.length) return json({ erro: 'Marque pelo menos um lugar do Instagram.' }, 400);
   if (!dados.cidades.length) return json({ erro: 'Coloque pelo menos uma cidade.' }, 400);
   const job = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
