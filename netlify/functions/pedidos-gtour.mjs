@@ -189,6 +189,11 @@ export default async (req) => {
         const tD = numBR(dx.total), rD = (String(dx.pago || '').trim() ? numBR(dx.pago) : (numBR(String(dx.sinal || '').replace(/\(.*\)/, '')) || tD / 2)), fD = !p || p.status === 'concluido' ? 0 : Math.round(Math.max(0, tD - rD) * 100) / 100;
         if (fD >= 1) { achou = { valor: fD, pix: brcode(fD, p.id + 'R', PIX_GT), cartao: '' }; dono = p; }
       }
+      if (!achou && /^HGT\d+$/i.test(k)) { // 29/12: cliente não pagou nada → Pix da 1ª metade (50%)
+        const p = db.lista.find((x) => x.id === k.slice(1).toUpperCase() && OK.includes(x.status)), dx = (p && p.dados) || {};
+        const tD = numBR(dx.total), rD = String(dx.pago || '').trim() ? numBR(dx.pago) : 0, hD = !p || p.status === 'concluido' ? 0 : Math.round(Math.max(0, tD / 2 - rD) * 100) / 100;
+        if (hD >= 1) { achou = { valor: hD, pix: brcode(hD, p.id + 'H', PIX_GT), cartao: '', rot: '1ª metade (50%)', totG: tD, bruto: tD, desc: 0 }; dono = p; }
+      }
       if (!achou && /^GGT\d+$/i.test(k)) { // 28/12: cobrança do grupo (mesmo WhatsApp / vinculadas) → 1 Pix com tudo que falta das reservas da mesma viagem
         const p0 = db.lista.find((x) => x.id === k.slice(1).toUpperCase() && OK.includes(x.status));
         if (p0) {
