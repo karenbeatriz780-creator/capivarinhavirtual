@@ -59,6 +59,8 @@ const mapaDe = (db, van) => { // dono de cada poltrona = o mesmo que aparece no 
   const dup = Object.keys(cont).filter((n) => cont[n].length > 1).map((n) => ({ n: Number(n), ids: cont[n] }));
   return { conf, pend, nomes, dup };
 };
+const cupomOk = (c) => { const m = String(c || '').toUpperCase().replace(/\s+/g, '').match(/^GUSTHAVO([1-9]\d?|100)$/); return m ? 'GUSTHAVO' + m[1] : ''; }; // 29/12: GUSTHAVO1 … GUSTHAVO100, cada um vale uma vez
+const cupomUsado = (db, c, menos) => db.lista.some((p) => p.id !== menos && p.status !== 'cancelado' && String((p.dados || {}).cupom || '') === c);
 const segura = (p) => p.status === 'novo' && (Date.now() - new Date(p.em).getTime() < 2 * 3600000 || (p.dados && (p.dados.jaPagou || (p.dados.pagosEfi || []).length))); // 29/12: pedido do site segura a poltrona por 2 h
 const ocupados = (db, van, semBloq, comNovos) => {
   const o = new Set(fixosDe(db, van).concat(semBloq ? [] : bloqDe(db, van)));
@@ -182,6 +184,12 @@ export default async (req) => {
         pixF = { valor: falta, prazo: VANS[vanDe(d.van)].data || '18/12', parcelas: tP ? { p1: p1v, p2: p2v, p1paga, faltaTudo: p1paga ? falta0 : Math.round((tP - pgX) * 100) / 100 } : null, pix: brcode(falta, p.id + 'R', PIX_GT), opcoes: op.map((o) => ({ rot: o.rot, det: o.det, valor: o.valor, pix: brcode(o.valor, o.ref, PIX_GT), ...(o.grupo ? { grupo: true } : {}), ...(o.cheio ? { cheio: { valor: o.cheio, pix: brcode(o.cheio, o.ref + 'T', PIX_GT) } } : {}) })) };
       }
       return json({ ok: true, falta: pixF, id: p.id, status: p.status, nome: String(d.nome || '').split(' ')[0], assentos: d.assentos || '', van: VANS[vanDe(d.van)].nome, emb: d.emb || '', viagem: d.viagem || '', total: d.total || '', sinal: d.sinal || '', pago: d.pago || '', restante: d.restante || '', pessoas: d.pessoas || '', cidade: d.cidade || '', acomp: d.acomp || '', em: p.em });
+    }
+    if (u.searchParams.get('cupom')) { // o site confere o cupom antes de aplicar
+      const c = cupomOk(u.searchParams.get('cupom'));
+      if (!c) return json({ ok: false, erro: 'Cupom inválido.' });
+      if (cupomUsado(db, c)) return json({ ok: false, erro: 'Esse cupom já foi usado.' });
+      return json({ ok: true, cupom: c, porPoltrona: 10 });
     }
     if (u.searchParams.get('efist')) { // 29/12: o site pergunta se o Pix da Efí já caiu
       const tx = String(u.searchParams.get('efist')).replace(/[^a-z0-9]/gi, '').slice(0, 40);
@@ -489,6 +497,7 @@ export default async (req) => {
   if (!TIPOS.includes(b.tipo)) return json({ erro: 'Tipo inválido' }, 400);
   const dados = {}; Object.entries(b.dados || {}).slice(0, 20).forEach(([k, v]) => { dados[limpa(k, 20)] = limpa(v, 300); });
   const filled = Object.values(dados).filter(Boolean).length; if (filled < 2) return json({ erro: 'Preencha os dados.' }, 400);
+  if (dados.cupom) { const c = cupomOk(dados.cupom); if (!c) return json({ erro: 'Cupom inválido. Tire o cupom ou confira o código.' }, 400); if (cupomUsado(db, c)) return json({ erro: 'O cupom ' + c + ' já foi usado. Tire o cupom para continuar.' }, 409); dados.cupom = c; }
   const van = vanDe(dados.van); dados.van = van;
   const quer = [...new Set(nums(dados.assentos, van))];
   if (dados.assentos !== undefined) {
