@@ -405,7 +405,7 @@ button.tr{cursor:pointer}
 <dl class="bng">
 <div><dt>Origem</dt><dd>Parauapebas e Marabá</dd></div>
 <div><dt>Destino</dt><dd>Complexo Poço Azul · MA</dd></div>
-<div><dt>Saída</dt><dd>Sexta, 08/01 · Parauapebas 19h · Marabá 21h45</dd></div>
+<div><dt>Saída</dt><dd>Sexta, 08/01 · Parauapebas 19h · Marabá 22h (posto KM 06)</dd></div>
 <div><dt>Retorno</dt><dd>Sábado, 09/01, às 18h</dd></div>
 </dl>
 <div class="lgi"><div><h3>✅ Incluso</h3><ul class="lc"><li>Transporte ida e volta em van com ar-condicionado</li><li>Traslado até o Complexo Poço Azul</li><li>Água mineral</li><li>Guia acompanhando o grupo</li><li>Acompanhamento do grupo do início ao fim</li></ul></div>
@@ -888,7 +888,7 @@ function vans(){fetch('/.netlify/functions/pedidos-gtour?vans=1',{cache:'no-stor
  var im=ev.target.closest('[data-big]');if(im){var ov=document.createElement('div');ov.className='fxov';ov.innerHTML='<img src="'+im.dataset.big+'" alt="Exemplo"><button type="button" aria-label="Fechar">×</button>';ov.onclick=function(){ov.remove()};document.body.appendChild(ov)}})})();
 $$('.vc').forEach(function(b){b.onclick=function(){if(VAN===b.dataset.van)return;VAN=b.dataset.van;UP=1;SEL=[];OC=({'1':1,'2':1,'5':1,'8':1,'12':1})[VAN]?[1,2]:(VAN==='9'?[1]:[]);NM={};$$('.vc').forEach(function(x){x.classList.toggle('on',x===b)});var vn=$('#vipn');if(vn)vn.hidden=!VIPV[VAN];draw();upd();carrega()}});
 $$('.dt').forEach(function(b){b.onclick=function(){if(DT===b.dataset.dt)return;DT=b.dataset.dt;$$('.dt').forEach(function(x){x.classList.toggle('on',x===b)});$$('.dtp').forEach(function(x){x.textContent=DT});$$('.vc').forEach(function(x){x.hidden=DV[x.dataset.van]!==DT});
- var e=$('[name=emb]'),LG=DT==='25/03';[].forEach.call(e.options,function(o){var c=o.dataset.c,so=c==='Curionópolis'||c==='Eldorado dos Carajás';o.hidden=so;o.disabled=so;o.textContent=LG?(c==='Parauapebas'?'Parauapebas · Quinta, 18h00 · Em frente à Marcovel':c==='Marabá'?'Marabá · Quinta à noite · No posto do KM 6':o.dataset.o):DT==='08/01'?(c==='Marabá'?'Marabá · Sexta, 21h45 · Em frente ao posto do KM 06':o.dataset.o.replace('Sábado','Sexta')):o.dataset.o});if(e.selectedOptions[0]&&e.selectedOptions[0].disabled)e.selectedIndex=0;
+ var e=$('[name=emb]'),LG=DT==='25/03';[].forEach.call(e.options,function(o){var c=o.dataset.c,so=c==='Curionópolis'||c==='Eldorado dos Carajás';o.hidden=so;o.disabled=so;o.textContent=LG?(c==='Parauapebas'?'Parauapebas · Quinta, 18h00 · Em frente à Marcovel':c==='Marabá'?'Marabá · Quinta à noite · No posto do KM 6':o.dataset.o):DT==='08/01'?(c==='Marabá'?'Marabá · Sexta, 22h00 · Em frente ao posto do KM 06':o.dataset.o.replace('Sábado','Sexta')):o.dataset.o});if(e.selectedOptions[0]&&e.selectedOptions[0].disabled)e.selectedIndex=0;
  var vp=$('#vpl');if(vp)vp.innerHTML=LG?'Lagoa do Japonês: <b>R$ 639 por pessoa</b> · <b>R$ 1.219 o casal</b> (2 poltronas), saindo de Parauapebas ou Marabá.':'Valor por pessoa: <b>R$ 295</b> saindo de Parauapebas · <b>R$ 285</b> saindo de Marabá.';var ev=$('#embv');if(ev)ev.textContent=LG?'mesmo valor saindo de Parauapebas ou Marabá':'Parauapebas R$ 295 · Marabá R$ 285';
  var first=$$('.vc').filter(function(x){return !x.hidden&&!x.classList.contains('vip')})[0];UP=0;if(first){VAN='';first.click();UP=0}}});
 var NI={};function pax(n){var i=NI[n];if(!i)return;var e=function(x){return String(x||'').replace(/[<>&"]/g,'')},m=$('#pax');if(!m){m=document.createElement('div');m.id='pax';m.className='pax';m.onclick=function(ev){if(ev.target===m||ev.target.closest('.px-x'))m.hidden=true};document.body.appendChild(m)}
