@@ -292,6 +292,13 @@ export default async (req) => {
     }
     return json({ ok: true, id: x.id, item: x.item, valor: x.valor, status: x.status, pix: brcode(x.valor, x.id, PIX_GT), drone: { vagas: FT_DRONE_VAGAS, usadas: ftDrone(F, dt) } });
   }
+  if (b.acao === 'jaPaguei') { // 29/12: o cliente tocou em "Já paguei" no site → fica marcado no pedido para o Gusthavo conferir
+    const x = db.lista.find((y) => y.id === String(b.id || '').toUpperCase());
+    const t4 = String(b.t || '').replace(/\D/g, '').slice(-4), d = (x && x.dados) || {};
+    if (!x || !t4 || String(d.tel || '').replace(/\D/g, '').slice(-4) !== t4) return json({ erro: 'Reserva não encontrada.' }, 404);
+    if (!d.jaPagou) { d.jaPagou = new Date().toISOString(); x.dados = d; await S.setJSON('pedidos', db); }
+    return json({ ok: true, id: x.id, status: x.status });
+  }
   if (b.acao === 'assentos') {
     if (!adm) return json({ erro: 'Senha incorreta.' }, 401);
     const van = vanDe(b.van); bloqDe(db, van);

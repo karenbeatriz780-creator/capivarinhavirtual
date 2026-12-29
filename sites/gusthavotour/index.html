@@ -405,6 +405,16 @@ html.wzlock,html.wzlock body{overflow:hidden!important;overscroll-behavior:none}
 
 .fxo-top{border-color:#F5B547;background:#FFFBEB}.fxo-top.on{border-color:#0E7C86;background:#F0FAFA}.fxtag{display:inline-block;align-self:flex-start;background:#F26A0B;color:#fff;font-size:11px;font-weight:900;letter-spacing:.04em;padding:3px 9px;border-radius:99px;margin-bottom:3px}
 .fxno{display:block;width:100%;margin-top:4px;padding:14px;border:1.5px dashed #CBD5E1;border-radius:14px;background:#fff;color:#5B6B75;font-family:inherit;font-weight:800;font-size:15px;cursor:pointer}
+
+.mbx{max-height:92vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.mtm{margin:10px 0;padding:10px 12px;border-radius:12px;background:#FFF7ED;border:1.5px solid #FDBA74;color:#9A3412;font-size:14.5px;text-align:center}.mtm b{font-size:18px;font-variant-numeric:tabular-nums}.mtm.over{background:#FEF2F2;border-color:#FCA5A5;color:#B42318}
+.mvv{display:flex;align-items:baseline;justify-content:center;gap:8px;margin:4px 0 6px}.mvv small{color:#5B6B75;font-size:13px}.mvv b{font-size:30px;color:#0B2533}
+.mwait{margin:8px 0 0;text-align:center;font-size:13.5px;color:#5B6B75}.mwait[hidden]{display:none}#mpago[hidden]{display:none}#mpago{animation:wzr .3s ease}
+#mdone[hidden],#mpay[hidden]{display:none}.mok2{background:#DCFCE7!important;color:#15803D!important}.mdt{margin:4px 0 12px;color:#334155;font-size:15px}
+.mdg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 12px}.mdg div{background:#F2F8FD;border-radius:12px;padding:9px 11px}.mdg .w2{grid-column:1/-1}.mdg small{display:block;font-size:11.5px;color:#5B6B75}.mdg b{font-size:14.5px;color:#0B2533}
+.mbk{margin:10px 0;padding:12px 14px;border-radius:12px;background:#F8FAFC;font-size:14px;color:#334155;text-align:left}.mbk h4{margin:0 0 6px;font-size:15px;color:#0B3D6B}.mbk ul{margin:0;padding-left:18px}.mbk li{margin:3px 0}.mbk p{margin:0}.mbk a{color:#0B6FB8;font-weight:700}
+.mbk.ok{background:#F2FBF5}.mbk.ok h4{color:#127a3e}.mbk.no{background:#FFF5F5}.mbk.no h4{color:#B42318}.mbk.pc{background:#FFFBEB}.mbk.pc h4{color:#92400E}
+.mcl{display:block;text-align:center;margin:10px 0;color:#0B6FB8;font-weight:800;font-size:14.5px}#mdone .bt{display:flex;justify-content:center;margin-top:8px}
 </style></head>
 <body>
 <header class="hd" id="hd"><div class="wrap hdw"><a href="#topo" class="lg"><img src="logo.png" alt="Gusthavo Tour" width="480" height="325"></a>
@@ -588,18 +598,20 @@ html.wzlock,html.wzlock body{overflow:hidden!important;overscroll-behavior:none}
 
 <div class="mdl" id="mdl" hidden><div class="mbx" role="dialog" aria-modal="true">
 <button type="button" class="mx" id="mx" aria-label="Fechar">×</button>
-<p class="mtag"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 4 4-4 4-4-4z"/><path d="m3 12 4-4 4 4-4 4zM13 12l4-4 4 4-4 4zM12 13l4 4-4 4-4-4z"/></svg>Pix Nubank · reserva pendente</p>
-<h3>Pague <em id="mval"></em></h3>
+<div id="mpay">
+<p class="mtag">✅ Reserva registrada</p>
+<h3><span id="mnm"></span>, falta só o Pix!</h3>
 <p class="msub">Protocolo <b id="mpr"></b> · <span id="mpl"></span></p>
+<div class="mtm" id="mtm">⏱️ Pague em até <b id="mtt">10:00</b> para garantir a sua poltrona</div>
+<div class="mvv"><small>Valor do Pix</small><b id="mval"></b></div>
 <div class="mqr" id="mqr"></div>
 <div class="mcp"><input id="mcode" readonly><button type="button" id="mcopy">Copiar</button></div>
 <p class="mnm">Gusthavo dos Santos de Jesus · Nubank<br><span>Abra o app do seu banco, escolha Pix copia e cola ou leia o QR Code.</span></p>
-<p class="mpd">⏳ <b>Pague agora</b>: sua poltrona fica separada e a reserva é <b>confirmada assim que conferirmos o seu Pix</b>. Se pagou 50%, a 2ª parcela é paga antes da viagem. Guarde o protocolo para acompanhar.</p>
-<ol class="mst"><li><b>Copie</b> o código Pix (ou leia o QR Code)</li><li><b>Pague</b> no app do seu banco</li><li>Volte aqui e toque em <b>Já paguei</b></li><li><b>Envie o comprovante</b> no WhatsApp (a mensagem já vai pronta)</li></ol>
-<button type="button" class="bt bt-p" id="mpago">✅ Já paguei</button>
-<p class="mok" id="mok" hidden>Perfeito! Agora toque abaixo e envie o comprovante. Assim que conferirmos, sua reserva fica <b>confirmada</b> 💙</p>
-<a class="bt bt-z" id="mzap" target="_blank" rel="noopener" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35zM12.04 21.5h-.01a9.45 9.45 0 0 1-4.82-1.32l-.35-.21-3.58.94.96-3.49-.23-.36a9.43 9.43 0 0 1-1.45-5.03C2.56 6.8 6.8 2.56 12.05 2.56c2.54 0 4.92.99 6.72 2.78a9.4 9.4 0 0 1 2.78 6.7c0 5.24-4.26 9.46-9.5 9.46zm8.08-17.55A11.37 11.37 0 0 0 12.04.6C5.75.6.63 5.72.63 12.01c0 2.01.52 3.97 1.52 5.7L.54 23.4l5.83-1.53a11.37 11.37 0 0 0 5.66 1.44h.01c6.29 0 11.41-5.12 11.41-11.41 0-3.05-1.19-5.92-3.34-8.07z"/></svg>Enviar comprovante no WhatsApp</a>
-<a class="bt mgrp" id="mgrp" href="https://chat.whatsapp.com/JLvdGiVM0VBBx1FE7tOGxd" target="_blank" rel="noopener" hidden>👥 Entrar no grupo da excursão</a>
+<ol class="mst"><li><b>Copie</b> o código Pix</li><li><b>Pague</b> no app do seu banco</li><li>Volte aqui e toque em <b>Já paguei</b></li></ol>
+<p class="mwait" id="mwait">⏳ O botão <b>Já paguei</b> aparece aqui depois que você fizer o Pix.</p>
+<button type="button" class="bt bt-p" id="mpago" hidden>✅ Já paguei</button>
+</div>
+<div id="mdone" hidden></div>
 </div></div>
 <div class="toast" id="toast"></div>
 <script>var QRCodeGen = (function(){
@@ -992,14 +1004,36 @@ $('#fr').addEventListener('submit',function(e){e.preventDefault();var f=e.target
   if(!(j&&j.ok&&j.pix)){$('#msg').innerHTML='✅ Reserva '+(pr?'<b>'+pr+'</b> ':'')+'enviada! Finalize no WhatsApp. <a href="'+url+'">Abrir o WhatsApp</a>';$('#msg').className='msg ok';SEL=[];draw();upd();location.href=url;return}
   /* 27/12: o próprio site gera o Pix → copiar → pagar → "Já paguei" → enviar comprovante no WhatsApp (mensagem pronta) */
   $('#msg').innerHTML='✅ Reserva <b>'+pr+'</b> criada! Pague o Pix para garantir.';$('#msg').className='msg ok';
-  $('#mval').textContent=brl(j.valor);$('#mpr').textContent=pr;var VNM=(($('.vc[data-van="'+VAN+'"] b')||{}).textContent||('Van '+VAN)).split('·')[0].trim();$('#mpl').textContent=VNM+' · poltrona'+(SEL.length>1?'s ':' ')+pl;
-  $('#mqr').innerHTML=QRCodeGen.toSVG(j.pix,{ec:'M',quiet:2});$('#mcode').value=j.pix;$('#mcopy').textContent='Copiar';
+  var VNM=(($('.vc[data-van="'+VAN+'"] b')||{}).textContent||('Van '+VAN)).split('·')[0].trim();
   var cm='Olá, Gusthavo Tour! ✅ Já fiz o Pix da minha reserva.\nProtocolo: '+pr+'\nViagem: '+(LGM?'Lagoa do Japonês':'Poço Azul')+' · '+DT+'\n'+VNM+' · Poltrona(s): '+pl+'\nValor pago: '+brl(j.valor)+' ('+(PG==='total'?'valor total':'50%')+')\nPassageiros:\n'+PP.map(function(x){return '• '+x.nome+' · '+x.tel}).join('\n')+'\nEmbarque: '+d.emb+'\n\nSegue o comprovante 👇';
-  $('#mzap').href='https://wa.me/'+ZAP+'?text='+encodeURIComponent(cm);$('#mzap').hidden=true;$('#mok').hidden=true;$('#mpago').hidden=false;$('#mgrp').hidden=true;window.MGR=(DT==='08/01');
-  $('#mdl').hidden=false;document.documentElement.style.overflow='hidden';SEL=[];PXV={};PXK='';draw();upd()})});
-$('#mpago').onclick=function(){this.hidden=true;$('#mzap').hidden=false;$('#mok').hidden=false;if(window.MGR)$('#mgrp').hidden=false;$('#mzap').scrollIntoView({behavior:'smooth',block:'center'})};
+  payOpen({pr:pr,pix:j.pix,valor:j.valor,pl:pl,vnm:VNM,nome:String(d.nome||'').split(' ')[0],tel4:String(d.tel||'').replace(/[^0-9]/g,'').slice(-4),dt:DT,lg:!!LGM,emb:d.emb,pax:PP.map(function(x){return {n:x.n,nome:x.nome}}),total:tt,pg:PG,fx:fxTxt(),cm:cm,t0:Date.now()});
+  if(typeof WZO!=='undefined'&&WZO)wzClose(true);SEL=[];PXV={};PXK='';draw();upd()})});
+/* 29/12: Pix com prazo de 10 min; "Já paguei" aparece depois de 15 s; ao tocar, registra no pedido e mostra os detalhes */
+var PAY=null,PAYT=0;
+function paySave(){try{localStorage.setItem('gt_pay',JSON.stringify(PAY))}catch(e){}}
+function payTick(){if(!PAY||PAY.ja)return;var el=(Date.now()-PAY.t0)/1000,rem=Math.max(0,600-el),m=Math.floor(rem/60),sx=Math.floor(rem%60);var tm=$('#mtm');
+ if(rem>0)tm.innerHTML='⏱️ Pague em até <b>'+m+':'+('0'+sx).slice(-2)+'</b> para garantir a sua poltrona';else{tm.innerHTML='⏱️ O prazo de 10 minutos acabou. Se você já pagou, toque em <b>Já paguei</b>. Se ainda não, chame a gente no WhatsApp.';tm.classList.add('over')}
+ if(el>=15){$('#mpago').hidden=false;$('#mwait').hidden=true}}
+function payOpen(R){PAY=R;paySave();$('#mpay').hidden=false;$('#mdone').hidden=true;$('#mnm').textContent=R.nome||'Pronto';$('#mval').textContent=brl(R.valor);$('#mpr').textContent=R.pr;$('#mpl').textContent=R.vnm+' · poltrona'+(String(R.pl).indexOf(',')>=0?'s ':' ')+R.pl;
+ $('#mqr').innerHTML=QRCodeGen.toSVG(R.pix,{ec:'M',quiet:2});$('#mcode').value=R.pix;$('#mcopy').textContent='Copiar';$('#mpago').hidden=true;$('#mwait').hidden=false;$('#mtm').classList.remove('over');
+ if(R.ja)payDone();else{payTick();clearInterval(PAYT);PAYT=setInterval(payTick,1000)}$('#mdl').hidden=false;document.documentElement.style.overflow='hidden'}
+function payDone(){var R=PAY;clearInterval(PAYT);var lg=R.lg,li=function(a){return '<ul>'+a.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul>'};
+ var inc=lg?['Transporte ida e volta','Entrada na lagoa nos 2 dias','Área reservada para acampar','Guia acompanhando o grupo','Sessão fotográfica','Água']:['Transporte ida e volta em van com ar-condicionado','Traslado até o Complexo Poço Azul','Água mineral','Guia e acompanhamento do grupo do início ao fim'];
+ var nao=lg?['Barraca (cada um leva a sua)','Alimentação','Passeios no local (barco, stand up, tirolesa, quadriciclo) e chalé']:['Entrada do Complexo Poço Azul: R$ 90 antecipada com a gente (<a href="antecipada/?d=09">comprar aqui</a>) ou R$ 100 na hora','Alimentação e bebidas','Sessão de fotos e drone (se não adicionou na reserva)','Despesas pessoais'];
+ var h='<p class="mtag mok2">🎉 Pagamento informado</p><h3>Obrigado, '+R.nome+'!</h3><p class="mdt">Recebemos o seu aviso. Vamos conferir o Pix e confirmar a sua poltrona pelo WhatsApp 💙</p>'+
+ '<div class="mdg"><div><small>Protocolo</small><b>'+R.pr+'</b></div><div><small>Viagem</small><b>'+(lg?'Lagoa do Japonês':'Poço Azul')+' · '+R.dt+'</b></div><div><small>Van</small><b>'+R.vnm+'</b></div><div><small>Poltrona(s)</small><b>'+R.pl+'</b></div><div class="w2"><small>Embarque</small><b>'+R.emb+'</b></div><div><small>Valor do Pix</small><b>'+brl(R.valor)+'</b></div><div><small>Total da viagem</small><b>'+brl(R.total)+'</b></div></div>'+
+ (R.pax&&R.pax.length?'<div class="mbk"><h4>👥 Passageiros</h4>'+li(R.pax.map(function(x){return 'Poltrona '+x.n+' · '+x.nome}))+'</div>':'')+(R.fx?'<div class="mbk"><h4>📸 Fotos/drone</h4><p>'+R.fx+'</p></div>':'')+
+ (!lg&&R.dt==='08/01'?'<a class="bt mgrp" href="https://chat.whatsapp.com/JLvdGiVM0VBBx1FE7tOGxd" target="_blank" rel="noopener">👥 Entrar no grupo da excursão</a>':'')+
+ '<a class="bt bt-z" target="_blank" rel="noopener" href="https://wa.me/'+ZAP+'?text='+encodeURIComponent(R.cm)+'">'+'Enviar comprovante no WhatsApp</a><a class="mcl" href="comprovante/?p='+encodeURIComponent(R.pr)+'&t='+R.tel4+'">📄 Ver o comprovante da reserva</a>'+
+ '<div class="mbk ok"><h4>✅ O que está incluso</h4>'+li(inc)+'</div><div class="mbk no"><h4>❌ O que não está incluso</h4>'+li(nao)+'</div>'+
+ '<div class="mbk pc"><h4>⚠️ Política de cancelamento</h4><ul><li>Você pode <b>cancelar em até 24 horas</b> depois da reserva e recebe o valor de volta (desde que faltem mais de 7 dias para a viagem).</li><li>Depois das primeiras 24 horas, <b>não devolvemos o valor pago</b>, mas você pode <b>remarcar</b> para uma próxima viagem para o mesmo destino (em até 6 meses) ou <b>passar a vaga</b> para outra pessoa.</li><li>Faltando <b>7 dias ou menos</b>, não é possível cancelar, remarcar nem transferir.</li><li>Quem <b>não comparecer</b> no horário e local de embarque, sem avisar, perde o valor pago.</li></ul></div>';
+ var w=$('#mdone');w.innerHTML=h;w.hidden=false;$('#mpay').hidden=true;var bx=$('.mbx');if(bx)bx.scrollTop=0}
+$('#mpago').onclick=function(){if(!PAY)return;var b=this;b.disabled=true;b.textContent='Registrando…';
+ fetch('/.netlify/functions/pedidos-gtour',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({acao:'jaPaguei',id:PAY.pr,t:PAY.tel4})}).catch(function(){}).then(function(){PAY.ja=1;paySave();b.disabled=false;b.textContent='✅ Já paguei';payDone()})};
+document.addEventListener('visibilitychange',function(){if(!document.hidden)payTick()});
+(function(){try{var R=JSON.parse(localStorage.getItem('gt_pay')||'null');if(R&&R.pr&&Date.now()-R.t0<2*3600000)setTimeout(function(){payOpen(R)},600)}catch(e){}})();
 $('#mcopy').onclick=function(){var i=$('#mcode');i.select();try{navigator.clipboard.writeText(i.value)}catch(e){document.execCommand('copy')}this.textContent='Copiado!';toast('Código Pix copiado')};
-function fecha(){$('#mdl').hidden=true;document.documentElement.style.overflow=''}$('#mx').onclick=fecha;$('#mdl').addEventListener('click',function(e){if(e.target.id==='mdl')fecha()});
+function fecha(){$('#mdl').hidden=true;document.documentElement.style.overflow='';clearInterval(PAYT);if(PAY&&PAY.ja){try{localStorage.removeItem('gt_pay')}catch(e){}PAY=null}}$('#mx').onclick=fecha;$('#mdl').addEventListener('click',function(e){if(e.target.id==='mdl')fecha()});
 (function(){var bd=document.querySelector('.band');if(!bd)return;var go=0;function run(){if(go)return;go=1;bd.classList.add('go');[].forEach.call(bd.querySelectorAll('.cu'),function(e,i){var to=+e.dataset.to,t0=null,dur=1600+i*200;function f(ts){if(!t0)t0=ts;var k=Math.min(1,(ts-t0)/dur);e.textContent=Math.round(to*(1-Math.pow(1-k,4)));if(k<1)requestAnimationFrame(f)}setTimeout(function(){requestAnimationFrame(f)},i*150)})}
 if('IntersectionObserver' in window)new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting)run()})},{threshold:.35}).observe(bd);else run()})();
 $('#fa').addEventListener('submit',function(e){e.preventDefault();var pr=e.target.pr.value.trim(),tl=e.target.tl.value.replace(/\D/g,''),r=$('#acr');if(!pr||tl.length<4){r.className='acr e';r.textContent='Digite o protocolo e o seu WhatsApp.';return}
