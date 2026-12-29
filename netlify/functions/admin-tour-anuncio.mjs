@@ -82,6 +82,32 @@ export default async (req) => {
       return json({ ok: true, pausados: alvo.map((x) => x.name) });
     } catch (e) { return json({ erro: e.message }, 502); }
   }
+  if (b.acao === 'cidades') { // 29/12: troca as cidades + raio dos conjuntos LIGADOS da conta da excursão (não pausa nada)
+    const conta = so(b.conta) || so(tc.conta) || CONTA_TOUR;
+    const lista = (Array.isArray(b.cidades) ? b.cidades : []).map((x) => String(x).trim()).filter(Boolean).slice(0, 25);
+    const raio = Math.max(17, Math.min(80, Math.round(Number(b.raio) || 25)));
+    if (!lista.length) return json({ erro: 'Escreva as cidades.' }, 400);
+    const sa = (x) => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    try {
+      const cidades = [], nomes = [];
+      for (const c of lista) {
+        const r = await graph('GET', 'search', { type: 'adgeolocation', location_types: ['city'], q: c, country_code: 'BR', limit: 10, locale: 'pt_BR' }).catch(() => null);
+        const l = (r && r.data) || [];
+        const x = l.find((y) => sa(y.name) === sa(c) && /para$/.test(sa(y.region))) || l.find((y) => /para$/.test(sa(y.region))) || l[0];
+        if (!x) return json({ erro: 'Não achei a cidade "' + c + '" no Meta.' }, 400);
+        if (!cidades.some((z) => z.key === String(x.key))) { cidades.push({ key: String(x.key), radius: raio, distance_unit: 'kilometer' }); nomes.push(x.name); }
+      }
+      const d = await graph('GET', 'act_' + conta + '/adsets', { fields: 'id,name,effective_status,targeting', limit: 200 });
+      const alvo = (d.data || []).filter((x) => x.effective_status === 'ACTIVE');
+      const feitos = [], erros = [];
+      for (const x of alvo) {
+        const t = Object.assign({}, x.targeting || {}), g = t.geo_locations || {};
+        t.geo_locations = { cities: cidades, location_types: g.location_types && g.location_types.length ? g.location_types : ['home', 'recent'] };
+        try { await graph('POST', x.id, { targeting: t }); feitos.push(x.name); } catch (e) { erros.push(x.name + ': ' + e.message); }
+      }
+      return json({ ok: !erros.length, feitos, erros, nomes });
+    } catch (e) { return json({ erro: e.message }, 502); }
+  }
   if (b.acao !== 'publicar') return json({ erro: 'ação inválida' }, 400);
   const conta = so(b.conta) || so(tc.conta), igId = so(b.igId) || so(tc.igId);
   if (!conta) return json({ erro: 'Escolha a conta de anúncios (Gusthavotuor).' }, 400);
