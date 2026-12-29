@@ -13,6 +13,7 @@
 //  POST {acao:'assentos', van, bloq, fixos} → também dá para liberar/mudar as poltronas fixas da organização
 import { getStore } from '@netlify/blobs';
 import { brcode } from './_pixmanual.mjs';
+import { cobGT, conferirGT } from './_gtpix.mjs';
 const PIX_GT = { chave: 'e3a554e8-5274-4e3b-9f08-48772164cac2', nome: 'GUSTHAVO TOUR', cidade: 'PARAUAPEBAS' }; // chave Pix da conta Nubank CNPJ (passada pelo Gusthavo em 08/12)
 const json = (o, s) => new Response(JSON.stringify(o), { status: s || 200, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
 const TIPOS = ['res'];
@@ -58,9 +59,10 @@ const mapaDe = (db, van) => { // dono de cada poltrona = o mesmo que aparece no 
   const dup = Object.keys(cont).filter((n) => cont[n].length > 1).map((n) => ({ n: Number(n), ids: cont[n] }));
   return { conf, pend, nomes, dup };
 };
-const ocupados = (db, van, semBloq) => {
+const segura = (p) => p.status === 'novo' && (Date.now() - new Date(p.em).getTime() < 2 * 3600000 || (p.dados && (p.dados.jaPagou || (p.dados.pagosEfi || []).length))); // 29/12: pedido do site segura a poltrona por 2 h
+const ocupados = (db, van, semBloq, comNovos) => {
   const o = new Set(fixosDe(db, van).concat(semBloq ? [] : bloqDe(db, van)));
-  db.lista.forEach((p) => { if (OK.includes(p.status) && daVan(p, van)) nums(p.dados && p.dados.assentos, van).forEach((n) => o.add(n)); });
+  db.lista.forEach((p) => { if ((OK.includes(p.status) || (comNovos && segura(p))) && daVan(p, van)) nums(p.dados && p.dados.assentos, van).forEach((n) => o.add(n)); });
   return [...o].sort((a, b) => a - b);
 };
 export default async (req) => {
@@ -131,7 +133,7 @@ export default async (req) => {
   }
   if (req.method === 'GET') {
     const van = vanDe(u.searchParams.get('van'));
-    if (u.searchParams.get('vans')) return json({ ok: true, vans: Object.keys(VANS).map((k) => ({ van: k, data: VANS[k].data, nome: VANS[k].nome, total: VANS[k].total, livres: VANS[k].total - ocupados(db, k).length })) });
+    if (u.searchParams.get('vans')) return json({ ok: true, vans: Object.keys(VANS).map((k) => ({ van: k, data: VANS[k].data, nome: VANS[k].nome, total: VANS[k].total, livres: VANS[k].total - ocupados(db, k, false, true).length })) });
     if (u.searchParams.get('assentos')) { // + primeiro nome de quem já tem a poltrona confirmada (o Gusthavo pediu para aparecer no mapa)
       const nomes = {}; fixosDe(db, van).concat(bloqDe(db, van)).forEach((n) => { nomes[n] = 'Organização'; });
       const info = {}; // 25/12: ao tocar na poltrona o site mostra primeiro + último nome, telefone mascarado (só 2 últimos dígitos) e o ponto de embarque
@@ -143,7 +145,7 @@ export default async (req) => {
         const tD = numBR(d.total), rD = (String(d.pago || '').trim() ? numBR(d.pago) : (numBR(String(d.sinal || '').replace(/\(.*\)/, '')) || tD / 2)), fD = p.status === 'concluido' ? 0 : Math.round(Math.max(0, tD - rD) * 100) / 100;
         const lk = (p.links || []).slice(-1)[0], pg = fD >= 1 ? (lk && lk.k && numBR(lk.valor) <= fD + 0.5 ? lk.k : 'R' + p.id) : '';
         Object.keys(m).forEach((n) => { nomes[n] = String(m[n]).split(/\s+/)[0].slice(0, 12); info[n] = { nome: pu(cheio(m[n])), tel: tm(d.tel), emb: eb(d.emb), ...(pg ? { pg } : {}) }; }); } });
-      return json({ ok: true, van, total: VANS[van].total, ocupados: ocupados(db, van), nomes, info });
+      return json({ ok: true, van, total: VANS[van].total, ocupados: ocupados(db, van, false, true), nomes, info });
     }
     if (u.searchParams.get('minhas')) { // 28/12: consultar as reservas pelo WhatsApp (o número completo do titular ou de um passageiro)
       const tq = String(u.searchParams.get('tel') || '').replace(/\D/g, '').replace(/^55(?=\d{10,11}$)/, '');
@@ -181,6 +183,10 @@ export default async (req) => {
       }
       return json({ ok: true, falta: pixF, id: p.id, status: p.status, nome: String(d.nome || '').split(' ')[0], assentos: d.assentos || '', van: VANS[vanDe(d.van)].nome, emb: d.emb || '', viagem: d.viagem || '', total: d.total || '', sinal: d.sinal || '', pago: d.pago || '', restante: d.restante || '', pessoas: d.pessoas || '', cidade: d.cidade || '', acomp: d.acomp || '', em: p.em });
     }
+    if (u.searchParams.get('efist')) { // 29/12: o site pergunta se o Pix da Efí já caiu
+      const tx = String(u.searchParams.get('efist')).replace(/[^a-z0-9]/gi, '').slice(0, 40);
+      const r = await conferirGT(tx); return json({ ok: true, pago: !!r.pago, achou: !!r.achou });
+    }
     if (u.searchParams.get('pix')) { // página de pagamento do cliente (link mandado no WhatsApp)
       const k = String(u.searchParams.get('pix')).slice(0, 30); let achou = null, dono = null;
       db.lista.forEach((p) => (p.links || []).forEach((l) => { if (l.k === k) { achou = l; dono = p; } }));
@@ -211,7 +217,14 @@ export default async (req) => {
       }
       if (!achou) return json({ erro: 'Link não encontrado.' }, 404);
       const d = dono.dados || {};
-      return json({ ok: true, id: dono.id, data: VANS[vanDe(d.van)].data || '18/12', viagem: d.viagem || '', nome: String(d.nome || '').split(' ')[0], valor: achou.valor, pix: achou.pix, cartao: achou.cartao || '', assentos: achou.grupo ? (achou.assentos || d.assentos || '') : (d.assentos || ''), qtd: achou.qtd || 0, bruto: achou.bruto || 0, desc: achou.desc || 0, bonus: achou.bonus || '', rot: achou.rot || '', totG: achou.totG || 0, pagoG: achou.pagoG || 0, grupo: achou.grupo ? achou.grupo.length : 0, recebedor: 'Gusthavo Tour (Nubank)' });
+      let efi = null; // 29/12: Pix automático pela Efí (cai sozinho); se a Efí falhar fica o Pix do Nubank
+      try {
+        const ce = (dono.efiK = dono.efiK || {}), ca = ce[k];
+        if (ca && Math.abs(ca.valor - achou.valor) < 0.01 && Date.now() - ca.em < 100 * 60000) efi = ca;
+        else { const c = await cobGT(achou.grupo || [dono.id], achou.valor, 'Gusthavo Tour ' + dono.id, { parte: k }); efi = { txid: c.txid, payload: c.payload, valor: achou.valor, em: Date.now() }; ce[k] = efi; Object.keys(ce).forEach((x) => { if (Date.now() - ce[x].em > 6 * 3600000) delete ce[x]; }); await S.setJSON('pedidos', db); }
+      } catch (e) { efi = null; }
+      if (efi) achou = Object.assign({}, achou, { pix: efi.payload, txid: efi.txid });
+      return json({ ok: true, id: dono.id, data: VANS[vanDe(d.van)].data || '18/12', viagem: d.viagem || '', nome: String(d.nome || '').split(' ')[0], valor: achou.valor, pix: achou.pix, cartao: achou.cartao || '', assentos: achou.grupo ? (achou.assentos || d.assentos || '') : (d.assentos || ''), qtd: achou.qtd || 0, bruto: achou.bruto || 0, desc: achou.desc || 0, bonus: achou.bonus || '', rot: achou.rot || '', totG: achou.totG || 0, pagoG: achou.pagoG || 0, grupo: achou.grupo ? achou.grupo.length : 0, txid: achou.txid || '', efi: !!achou.txid, recebedor: achou.txid ? 'Gusthavo Tour (Efí)' : 'Gusthavo Tour (Nubank)' });
     }
     if (!u.searchParams.get('admin')) return json({ ok: true });
     if (!adm) return json({ erro: 'Senha incorreta.' }, 401);
@@ -480,7 +493,7 @@ export default async (req) => {
   const quer = [...new Set(nums(dados.assentos, van))];
   if (dados.assentos !== undefined) {
     if (!quer.length) return json({ erro: 'Escolha pelo menos uma poltrona.' }, 400);
-    const ja = ocupados(db, van), conflito = quer.filter((n) => ja.includes(n));
+    const ja = ocupados(db, van, false, true), conflito = quer.filter((n) => ja.includes(n));
     if (conflito.length) return json({ erro: 'A poltrona ' + conflito.join(', ') + ' acabou de ser reservada. Escolha outra.', ocupados: ja }, 409);
     dados.assentos = quer.sort((a, b2) => a - b2).join(', ');
   }
@@ -491,6 +504,7 @@ export default async (req) => {
   await S.setJSON('pedidos', db);
   // 27/12: o site já mostra o Pix da reserva (valor da 1ª parcela ou do total que o cliente escolheu)
   const vPix = Math.round(numBR(String(dados.sinal || '').replace(/\(.*\)/, '')) * 100) / 100;
-  const extra = vPix >= 1 && vPix <= 20000 ? { valor: vPix, pix: brcode(vPix, id, PIX_GT) } : {};
-  return json({ ok: true, protocolo: id, ocupados: ocupados(db, van), ...extra });
+  let extra = vPix >= 1 && vPix <= 20000 ? { valor: vPix, pix: brcode(vPix, id, PIX_GT) } : {};
+  if (extra.pix) { try { const c = await cobGT([id], vPix, 'Gusthavo Tour ' + id, { parte: 'reserva' }); extra = { valor: vPix, pix: c.payload, txid: c.txid, efi: true }; const p0 = db.lista.find((x) => x.id === id); if (p0) { p0.dados.efiTx = c.txid; await S.setJSON('pedidos', db); } } catch (e) { console.error('gtour efi:', e && e.message); } }
+  return json({ ok: true, protocolo: id, ocupados: ocupados(db, van, false, true), ...extra });
 };

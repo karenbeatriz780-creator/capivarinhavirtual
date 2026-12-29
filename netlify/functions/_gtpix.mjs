@@ -1,0 +1,63 @@
+// 29/12: Pix automático da Gusthavo Tour pela Efí (mesma conta da Capivarinha).
+// A cobrança fica ligada às reservas (efi-txid → { gt: [ids] }); quando cai, o webhook (ou a consulta do site) lança o pago e confirma.
+import { getStore } from '@netlify/blobs';
+import { cobrancaEfi, obterToken, efiRequest } from './_efi.mjs';
+const OK = ['confirmado', 'concluido'];
+const numBR = (v) => { const x = String(v == null ? '' : v).replace(/[^0-9.,]/g, ''); if (x.indexOf(',') < 0 && /\.\d{1,2}$/.test(x)) return Number(x) || 0; return Number(x.replace(/\./g, '').replace(',', '.')) || 0; };
+const brl = (v) => 'R$ ' + Number(v || 0).toLocaleString('pt-BR', { minimumFractionDigits: Number(v) % 1 ? 2 : 0, maximumFractionDigits: 2 });
+const nums = (s) => String(s || '').split(/[^0-9]+/).filter(Boolean).map(Number);
+const recebido = (p) => { const d = p.dados || {}; if (String(d.pago == null ? '' : d.pago).trim() !== '') return numBR(d.pago); if (!OK.includes(p.status)) return 0; const t = numBR(d.total); return numBR(String(d.sinal || '').replace(/\(.*\)/, '')) || t / 2; };
+
+export async function cobGT(ids, valor, desc, extra) {
+  const r = await cobrancaEfi('GT:' + ids[0], valor, desc, Object.assign({ gt: ids }, extra || {}));
+  return r; // { payload, txid }
+}
+
+// lança o Pix nas reservas (dividido pelo que falta em cada uma) — não lança 2x o mesmo txid
+export async function aplicarGT(map, txid, valorPix, e2e) {
+  const S = getStore({ name: 'gtour', consistency: 'strong' });
+  const db = (await S.get('pedidos', { type: 'json' }).catch(() => null));
+  if (!db || !Array.isArray(db.lista)) return { ok: false };
+  const ps = (map.gt || []).map((id) => db.lista.find((x) => x.id === id)).filter(Boolean);
+  if (!ps.length) return { ok: false };
+  const V = numBR(valorPix) || Number(map.valor) || 0;
+  if (ps.some((p) => ((p.dados || {}).pagosEfi || []).some((x) => x.txid === txid))) return { ok: true, repetido: true };
+  const fal = ps.map((p) => Math.max(0, numBR((p.dados || {}).total) - recebido(p))), F = fal.reduce((a, c) => a + c, 0);
+  let resto = Math.round(V * 100);
+  ps.forEach((p, i) => {
+    const d = p.dados = p.dados || {};
+    const c = i === ps.length - 1 ? resto : Math.round(V * 100 * (F > 0 ? fal[i] / F : 1 / ps.length)); resto -= c;
+    const base = recebido(p);
+    d.pago = brl(Math.round((base + c / 100) * 100) / 100);
+    d.pagosEfi = (d.pagosEfi || []).concat([{ txid, valor: c / 100, em: new Date().toISOString(), e2e: e2e || null }]).slice(-10);
+    delete d.parc;
+    if (p.status === 'novo') {
+      const van = String(d.van || '1'), meus = nums(d.assentos);
+      const tomado = db.lista.some((o) => o !== p && OK.includes(o.status) && String((o.dados || {}).van || '1') === van && nums((o.dados || {}).assentos).some((n) => meus.includes(n)));
+      if (tomado) d.alertaPix = 'Pagou pelo Pix, mas a poltrona já é de outra reserva confirmada. Troque a poltrona e confirme.';
+      else { p.status = 'confirmado'; d.confirmadoPix = new Date().toISOString(); }
+    }
+  });
+  await S.setJSON('pedidos', db);
+  const m = getStore('efi-txid'); await m.setJSON(txid, Object.assign({}, map, { pago: true, pagoEm: Date.now() })).catch(() => {});
+  return { ok: true, ids: ps.map((p) => p.id), status: ps.map((p) => p.status) };
+}
+
+// consulta direta na Efí (plano B do webhook), no máximo a cada 8 s por cobrança
+export async function conferirGT(txid) {
+  const m = getStore('efi-txid'); const map = await m.get(txid, { type: 'json' }).catch(() => null);
+  if (!map || !map.gt) return { achou: false };
+  if (map.pago) return { achou: true, pago: true, ids: map.gt };
+  if (map.chk && Date.now() - map.chk < 8000) return { achou: true, pago: false };
+  map.chk = Date.now(); await m.setJSON(txid, map).catch(() => {});
+  try {
+    const tk = await obterToken();
+    const r = await efiRequest('/v2/cob/' + encodeURIComponent(txid), { token: tk });
+    if (r.ok && r.data && String(r.data.status || '').toUpperCase() === 'CONCLUIDA') {
+      const px = Array.isArray(r.data.pix) && r.data.pix[0] ? r.data.pix[0] : {};
+      await aplicarGT(map, txid, px.valor || (r.data.valor && r.data.valor.original), px.endToEndId);
+      return { achou: true, pago: true, ids: map.gt };
+    }
+  } catch (e) {}
+  return { achou: true, pago: false };
+}

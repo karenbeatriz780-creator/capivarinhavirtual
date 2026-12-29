@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import { getStore } from '@netlify/blobs';
 import { indexarDia } from './_indice.mjs';
 import { entregarPedidoPagoZap } from './_zap.mjs';
+import { aplicarGT } from './_gtpix.mjs';
 
 const HORAS_48 = 48;
 
@@ -39,6 +40,7 @@ export default async (req, context) => {
     if (!txid) continue;
     try {
       const mapa = await mapStore.get(txid, { type: 'json' });
+      if (mapa && mapa.gt) { await aplicarGT(mapa, txid, evento.valor, evento.endToEndId); continue; } // 29/12: Pix da Gusthavo Tour
       if (!mapa || !mapa.giftId) continue;
 
       const presente = await giftStore.get(mapa.giftId, { type: 'json' });
