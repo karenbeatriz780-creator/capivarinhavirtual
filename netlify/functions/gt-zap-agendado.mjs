@@ -12,7 +12,7 @@ export default async () => {
   const zap = getStore('whatsapp');
   const pausa = await zap.get('gt_pausa', { type: 'json' }).catch(() => null);
   if (pausa && Date.now() < pausa.ate) return new Response('pausa');
-  await statusModeloGT('gt_reserva_confirmada_v1').catch(() => {}); await statusModeloGT('gt_segunda_parcela_v1').catch(() => {});
+  await statusModeloGT('gt_reserva_confirmada_v2').catch(() => {}); await statusModeloGT('gt_segunda_parcela_v1').catch(() => {});
   const db = await getStore({ name: 'gtour', consistency: 'strong' }).get('pedidos', { type: 'json' }).catch(() => null);
   const lista = (db && db.lista) || [];
   const agora = Date.now(), hojeIni = diaDe(new Date(agora - 3 * 3600e3).toISOString().slice(8, 10) + '/' + new Date(agora - 3 * 3600e3).toISOString().slice(5, 7), agora);

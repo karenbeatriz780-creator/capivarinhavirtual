@@ -1,0 +1,81 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Minha reserva · Gusthavo Tour</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#0B2A47;background:linear-gradient(180deg,#082A47 0,#0B3D6B 240px,#EEF4F8 240px)}
+.w{max-width:480px;margin:0 auto;padding:18px 14px 40px}
+.top{text-align:center;color:#fff}.top img{width:170px;filter:drop-shadow(0 8px 20px rgba(0,0,0,.4))}
+.top p{font-weight:800;letter-spacing:3px;font-size:12px;text-transform:uppercase;color:#FFB347;margin-top:4px}
+.cd{background:#fff;border-radius:24px;margin-top:14px;box-shadow:0 24px 50px -28px rgba(8,42,71,.5);overflow:hidden}
+.hd{padding:22px 20px 18px;text-align:center;border-bottom:2px dashed #E3E8EE;position:relative}
+.hd:before,.hd:after{content:"";position:absolute;bottom:-13px;width:26px;height:26px;border-radius:50%;background:#EEF4F8}.hd:before{left:-13px}.hd:after{right:-13px}
+.st{display:inline-block;font-weight:800;font-size:15px;padding:7px 16px;border-radius:999px;background:#E9FBEF;color:#15803d}
+.st.pend{background:#FFF4E2;color:#b45309}.st.no{background:#FDECEC;color:#b42318}
+h1{font-size:22px;margin-top:10px;line-height:1.25}
+.pr{margin-top:6px;color:#5b6b7c;font-size:14px}.pr b{color:#0B2A47;letter-spacing:1px}
+.bd{padding:16px 20px 6px}
+.r{display:flex;justify-content:space-between;gap:14px;padding:10px 0;border-bottom:1px solid #EEF2F6;font-size:15px}.r:last-child{border-bottom:0}
+.r span{color:#5b6b7c;flex:none}.r b{text-align:right}
+.sec{background:#fff;border-radius:22px;margin-top:14px;padding:18px 20px;box-shadow:0 14px 34px -26px rgba(8,42,71,.45)}
+.sec h2{font-size:17px;margin-bottom:10px}
+.pc{display:flex;flex-direction:column;gap:10px}
+.pc>div{border:1.5px solid #E3E8EE;border-radius:16px;padding:13px 15px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pc b{display:block;font-size:15px}.pc small{display:block;font-size:13px;color:#5b6b7c}.pc em{font-style:normal;font-weight:800;font-size:19px;white-space:nowrap}
+.pc .ok{border-color:#86EFAC;background:#F0FDF4}.pc .ok small{color:#15803d;font-weight:700}
+.pc .ag{border-color:#FDBA74;background:#FFF7ED}.pc .ag small{color:#b45309;font-weight:700}
+.tot{display:flex;justify-content:space-between;margin-top:12px;font-size:15px;color:#5b6b7c}.tot b{color:#0B2A47}
+.bt{display:block;text-align:center;text-decoration:none;font-weight:800;font-size:16px;padding:15px;border-radius:16px;margin-top:12px}
+.bt-p{background:linear-gradient(135deg,#F7941D,#F26B0F);color:#fff;box-shadow:0 10px 22px -10px rgba(242,107,15,.7)}
+.bt-g{background:#25D366;color:#fff}.bt-s{background:#EEF4F8;color:#0B2A47}
+.pz{font-size:13.5px;color:#5b6b7c;margin-top:8px;text-align:center}
+ul{list-style:none}li{padding:6px 0 6px 26px;position:relative;font-size:14.5px;line-height:1.45}
+.inc li:before{content:"✅";position:absolute;left:0}.nao li:before{content:"❌";position:absolute;left:0}
+.pol li{padding-left:0}.pok{font-size:12.5px;color:#5b6b7c;margin-top:8px}
+.er{background:#fff;border-radius:20px;padding:26px;text-align:center;margin-top:14px;font-weight:700}
+.ft{text-align:center;margin-top:18px;font-size:14px;color:#5b6b7c}.ft a{color:#0B3D6B;font-weight:700}
+.ld{color:#fff;text-align:center;margin-top:40px}
+</style></head><body><div class="w">
+<div class="top"><img src="../logo.png" alt="Gusthavo Tour"><p>Minha reserva</p></div>
+<div id="c"><p class="ld">Carregando sua reserva…</p></div>
+</div>
+<script>
+(function(){
+var q=new URLSearchParams(location.search),raw=(q.get('r')||'').toUpperCase(),m=raw.match(/^(GT\d+)[-_ ]?(\d{4})$/),p=m?m[1]:(q.get('p')||'').toUpperCase(),t=m?m[2]:(q.get('t')||'').replace(/\D/g,'').slice(-4);
+var c=document.getElementById('c');
+function e(s){return String(s==null?'':s).replace(/[&<>"]/g,function(x){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[x]})}
+function M(v){return 'R$ '+Number(v||0).toLocaleString('pt-BR',{minimumFractionDigits:Number(v)%1?2:0,maximumFractionDigits:2})}
+if(!p||t.length<4){c.innerHTML='<div class="er">Link incompleto. Peça o link da sua reserva no WhatsApp (94) 99115-6831.</div>';return}
+var VG={'08/01':['Complexo Poço Azul · 08/01','Sexta, 08/01, à noite','Sábado, 09/01, às 18h'],'05/02':['Complexo Poço Azul · Carnaval · 05/02','Sexta, 05/02, à noite','Sábado, 06/02, às 18h'],'07/02':['Complexo Poço Azul · Carnaval · 07/02','Domingo, 07/02, à noite','Segunda, 08/02, às 18h'],'06/02':['Lagoa do Japonês · Carnaval · 06/02 a 09/02','Sábado, 06/02, às 18h','Segunda, 08/02, às 17h · chegada terça, 09/02'],'25/03':['Lagoa do Japonês · Semana Santa · 25/03 a 28/03','Quinta, 25/03, às 18h','Sábado, 27/03, às 17h · chegada domingo, 28/03']};
+var GRUPO={'08/01':'https://chat.whatsapp.com/JLvdGiVM0VBBx1FE7tOGxd'};
+fetch('/.netlify/functions/pedidos-gtour?protocolo='+encodeURIComponent(p)+'&tel='+t,{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
+ if(!j.ok){c.innerHTML='<div class="er">'+e(j.erro||'Reserva não encontrada.')+'<br><br><a href="https://wa.me/5594991156831">Falar com a Gusthavo Tour</a></div>';return}
+ var dt=j.dataV||'',V=VG[dt]||[(j.lagoa?'Lagoa do Japonês':'Complexo Poço Azul')+(dt?' · '+dt:''),'',''],lg=!!j.lagoa,conf=j.status==='confirmado'||j.status==='concluido';
+ var S={confirmado:['','✅ Reserva confirmada'],concluido:['','✅ Viagem concluída'],novo:['pend','⏳ Aguardando o pagamento'],cancelado:['no','❌ Reserva cancelada']}[j.status]||['pend','⏳ Em análise'];
+ var R=function(a,b){return b?'<div class="r"><span>'+a+'</span><b>'+e(b)+'</b></div>':''};
+ var emb=String(j.emb||''),ep=emb.split(' · '),cid=ep[0]||j.cidade||'',hor=(ep[1]||'').replace(/^(Sexta|Sábado|Domingo|Quinta),\s*/,''),loc=ep.slice(2).join(' · ');
+ var van=String(j.van||'').replace(/^Lagoa · /,'').replace(/ · \d\d\/\d\d$/,'');
+ var tot=j.totalN||0,pg=j.pagoN||0,fal=j.faltaN||0,p1=Math.round(tot/2*100)/100,p2=Math.round((tot-p1)*100)/100,p1ok=pg>=p1-0.5,tudo=fal<1;
+ var pagHtml='';
+ if(j.status!=='cancelado'&&tot){
+  pagHtml='<div class="sec"><h2>💰 Pagamento</h2><div class="pc">'+
+   (tudo?'<div class="ok"><div><b>Pagamento completo</b><small>✅ Tudo pago</small></div><em>'+M(tot)+'</em></div>':
+   '<div class="'+(p1ok?'ok':'ag')+'"><div><b>1ª parcela (50%)</b><small>'+(p1ok?'✅ Paga':'⚡ Pagar agora para garantir a poltrona')+'</small></div><em>'+M(p1)+'</em></div>'+
+   '<div class="'+(p1ok?'ag':'')+'"><div><b>2ª parcela (50%)</b><small>'+(dt?'📅 Prazo: até '+dt+' (dia da viagem)':'📅 Até o dia da viagem')+'</small></div><em>'+M(p2)+'</em></div>')+
+   '</div><div class="tot"><span>Total da viagem</span><b>'+M(tot)+'</b></div>'+(pg?'<div class="tot"><span>Já pago</span><b style="color:#15803d">'+M(pg)+'</b></div>':'')+(!tudo?'<div class="tot"><span>Falta pagar</span><b>'+M(fal)+'</b></div>':'')+
+   (!tudo?'<a class="bt bt-p" href="../pagar/?k=R'+encodeURIComponent(j.id)+'">💳 '+(p1ok?'Pagar a 2ª parcela antecipado':'Pagar agora pelo Pix')+' · '+M(fal)+'</a><p class="pz">Pix automático: a confirmação aparece aqui na hora.</p>':'')+'</div>';
+ }
+ var inc=lg?['Transporte ida e volta','Entrada na lagoa nos 2 dias','Área reservada para acampar','Guia acompanhando o grupo','Sessão fotográfica','Água']:['Transporte ida e volta em van com ar-condicionado','Traslado até o Complexo Poço Azul','Água mineral','Guia acompanhando o grupo'].concat(j.exec?['📸 Sessão fotográfica (Van Executiva)','🥤 Bebidas a bordo (Van Executiva)']:[]);
+ var nao=lg?['Barraca (cada um leva a sua)','Alimentação','Passeios no local (barco, stand up, tirolesa, quadriciclo) e chalé']:['Entrada do Complexo Poço Azul: R$ 90 antecipada com a gente ou R$ 100 na hora','Alimentação e bebidas','Passeios pagos à parte no complexo'].concat(j.exec?[]:['Sessão de fotos e drone (opcional, à parte)']).concat(['Despesas pessoais']);
+ c.innerHTML='<div class="cd"><div class="hd"><span class="st '+S[0]+'">'+S[1]+'</span><h1>'+e(V[0])+'</h1><p class="pr">Protocolo <b>'+e(j.id)+'</b></p></div><div class="bd">'+
+  R('Passageiro',j.nome)+R('Acompanhantes',j.acomp)+R('Poltrona(s)',j.assentos)+R('Van',van)+R('Embarque em',cid)+R('Horário',hor)+R('Local',loc)+R('Saída',V[1])+R('Volta',V[2])+R('📸 Fotos/drone',j.fx)+R('🎟️ Cupom',j.cupom)+'</div></div>'+
+  pagHtml+
+  (conf&&GRUPO[dt]?'<a class="bt bt-g" href="'+GRUPO[dt]+'">👥 Entrar no grupo da excursão</a>':'')+
+  '<div class="sec"><h2>✅ O que está incluso</h2><ul class="inc">'+inc.map(function(x){return '<li>'+e(x)+'</li>'}).join('')+'</ul></div>'+
+  '<div class="sec"><h2>❌ O que não está incluso</h2><ul class="nao">'+nao.map(function(x){return '<li>'+e(x)+'</li>'}).join('')+'</ul></div>'+
+  '<div class="sec pol"><h2>⚠️ Política de cancelamento</h2><ul><li>⏱️ Você pode <b>cancelar em até 24 horas</b> depois de fazer a reserva e recebe <b>o valor pago de volta</b>, desde que faltem mais de 7 dias para a viagem.</li><li>❌ Depois das primeiras 24 horas, <b>não devolvemos o valor pago</b> (nem a 1ª parcela, nem o valor total).</li><li>✅ Mas você não perde: pode <b>remarcar</b> para uma próxima viagem da Gusthavo Tour <b>para o mesmo destino</b>, em até 6 meses, ou <b>passar a vaga</b> para outra pessoa, sem custo.</li><li>📅 Faltando <b>7 dias ou menos</b> para a viagem, não é possível cancelar, remarcar nem transferir.</li><li>🚫 Quem <b>não comparecer</b> no horário e local de embarque, <b>sem avisar</b>, perde o valor pago.</li><li>📲 Pedidos somente pelo WhatsApp (94) 99115-6831, informando o protocolo.</li></ul><p class="pok">Ao confirmar a reserva, o passageiro declara que leu e concorda com esta política.</p></div>'+
+  '<a class="bt bt-g" href="https://wa.me/5594991156831?text='+encodeURIComponent('Oi! Tenho uma dúvida sobre a minha reserva '+j.id)+'">💬 Falar com a Gusthavo Tour</a>'+
+  '<a class="bt bt-s" href="https://www.instagram.com/gusthavo_tour/">📸 Siga @gusthavo_tour no Instagram</a>'+
+  '<p class="ft">Gusthavo Tour · (94) 99115-6831</p>';
+}).catch(function(){c.innerHTML='<div class="er">Não consegui abrir sua reserva agora. Tente de novo em instantes.</div>'});
+})();
+</script></body></html>

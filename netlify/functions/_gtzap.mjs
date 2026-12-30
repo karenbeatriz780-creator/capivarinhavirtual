@@ -29,17 +29,18 @@ export function diaDe(dt, agora = Date.now()) {
   return [ano - 1, ano, ano + 1].map((y) => Date.UTC(y, +m[2] - 1, +m[1], 3)).sort((x, y) => Math.abs(x - agora) - Math.abs(y - agora))[0];
 }
 const numZap = (tel) => { let n = String(tel || '').replace(/\D/g, ''); if (n.length < 10) return ''; if (!n.startsWith('55') || n.length <= 11) n = '55' + n; return n; };
+export const linkReserva = (p) => SITE_GT + 'reserva/?r=' + p.id + '-' + String((p.dados || {}).tel || '').replace(/\D/g, '').slice(-4);
 const nome1 = (p) => String((p.dados || {}).nome || '').trim().split(/\s+/)[0] || 'tudo bem';
 
 // ---------- modelos (aprovação da Meta) ----------
-const M_CONF = 'gt_reserva_confirmada_v1', M_COB = 'gt_segunda_parcela_v1';
+const M_CONF = 'gt_reserva_confirmada_v2', M_COB = 'gt_segunda_parcela_v1';
 const MODELOS = {
   [M_CONF]: {
     name: M_CONF, language: 'pt_BR', category: 'UTILITY',
     components: [
       { type: 'BODY', text: 'Olá, {{1}}! ✅ Sua reserva na Gusthavo Tour está confirmada.\n\n🚐 Viagem: {{2}}\n💺 Poltrona(s): {{3}}\n💰 Pago: {{4}} · Falta: {{5}}\n\n📸 Siga nosso Instagram: ' + INSTA + '\n💬 Dúvidas: fale com a Gusthavo Tour no ' + FONE + '.',
         example: { body_text: [['Maria', 'Complexo Poço Azul · 08/01 → 09/01', '7, 8', 'R$ 295', 'R$ 295']] } },
-      { type: 'BUTTONS', buttons: [{ type: 'URL', text: 'Ver minha reserva', url: SITE_GT + 'pagar/?k={{1}}', example: [SITE_GT + 'pagar/?k=RGT1001'] }] }
+      { type: 'BUTTONS', buttons: [{ type: 'URL', text: 'Ver minha reserva', url: SITE_GT + 'reserva/?r={{1}}', example: [SITE_GT + 'reserva/?r=GT1001-4567'] }] }
     ]
   },
   [M_COB]: {
@@ -104,11 +105,11 @@ export async function avisarConfirmadaGT(lista, p) {
   let ok = false, via = '';
   if (aberta) {
     ok = await enviarTexto(aberta, '✅ *Sua reserva está confirmada!* Obrigado, ' + nome1(p) + '! 💙\n\n🚐 *Viagem:* ' + viagemDe(p) + '\n💺 *Poltrona(s):* ' + poltronas(ps) + (d.emb ? '\n📍 *Embarque:* ' + d.emb : '') + '\n💰 *Pago:* ' + brl(pago) + (fal >= 1 ? ' · *Falta:* ' + brl(fal) : ' · tudo pago 🎉') +
-      '\n\n🔗 Sua reserva: ' + SITE_GT + 'pagar/?k=' + chave + (grupo ? '\n👥 Grupo da excursão: ' + grupo : '') +
+      '\n\n🔗 Ver minha reserva: ' + linkReserva(p) + (grupo ? '\n👥 Grupo da excursão: ' + grupo : '') +
       '\n\n📸 Siga nosso Instagram: ' + INSTA + '\n💬 Dúvidas: fale com a Gusthavo Tour no ' + FONE);
     via = 'texto';
   } else if ((await statusModeloGT(M_CONF)) === 'APPROVED') {
-    ok = await chamarModelo(para, M_CONF, [nome1(p), viagemDe(p), poltronas(ps), brl(pago), fal >= 1 ? brl(fal) : 'nada, tudo pago'], chave); via = 'modelo';
+    ok = await chamarModelo(para, M_CONF, [nome1(p), viagemDe(p), poltronas(ps), brl(pago), fal >= 1 ? brl(fal) : 'nada, tudo pago'], p.id + '-' + String(d.tel || '').replace(/\D/g, '').slice(-4)); via = 'modelo';
   } else return 'espera';
   if (!ok) return 'erro';
   for (const o of ps) await zap().setJSON('gtconf_' + o.id, { em: Date.now(), via, para }).catch(() => {});
@@ -154,7 +155,7 @@ export async function minhaViagemZap(de) {
     const ps = porViagem[dt], p = ps[0], pago = ps.reduce((a, o) => a + recebido(o), 0), fal = ps.reduce((a, o) => a + falta(o), 0);
     const conf = ps.some((o) => OK.includes(o.status)), dono = ps.find((o) => falta(o) >= 1) || p;
     return '🚐 *' + viagemDe(p) + '*\n' + (conf ? '✅ Reserva confirmada' : '⏳ Aguardando o pagamento do Pix') + '\n💺 Poltrona(s): ' + poltronas(ps) + ((p.dados || {}).emb ? '\n📍 Embarque: ' + p.dados.emb : '') +
-      '\n💰 Pago: ' + brl(pago) + (fal >= 1 ? ' · Falta: ' + brl(fal) + '\n💳 Pagar pelo Pix: ' + SITE_GT + 'pagar/?k=R' + dono.id : ' · tudo pago 🎉') + (GRUPO[dt] && conf ? '\n👥 Grupo da excursão: ' + GRUPO[dt] : '');
+      '\n💰 Pago: ' + brl(pago) + (fal >= 1 ? ' · Falta: ' + brl(fal) + '\n💳 Pagar pelo Pix: ' + SITE_GT + 'pagar/?k=R' + dono.id : ' · tudo pago 🎉') + '\n🔗 Ver minha reserva: ' + linkReserva(p) + (GRUPO[dt] && conf ? '\n👥 Grupo da excursão: ' + GRUPO[dt] : '');
   });
   await enviarTexto(de, 'Oi, ' + nome1(meus[0]) + '! 💙 Encontrei sua viagem:\n\n' + blocos.join('\n\n') + '\n\n📸 Instagram: ' + INSTA + '\n💬 Dúvidas: fale com a Gusthavo Tour no ' + FONE);
   return true;
