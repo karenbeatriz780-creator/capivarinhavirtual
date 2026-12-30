@@ -253,6 +253,10 @@ export default async (req) => {
           }
         }
       }
+      if (!achou && /^[RHG]GT\d+$/i.test(k)) { // 30/12: o cliente já pagou (nada a cobrar nesse link) → mostra a reserva confirmada em vez de "não encontrado"
+        const p = db.lista.find((x) => x.id === k.slice(1).toUpperCase() && x.status !== 'cancelado');
+        if (p) { const dq = p.dados || {}; return json({ ok: true, quitado: true, id: p.id, status: p.status, nome: String(dq.nome || '').split(' ')[0], tel4: String(dq.tel || '').replace(/\D/g, '').slice(-4), data: VANS[vanDe(dq.van)].data || '' }); }
+      }
       if (!achou) return json({ erro: 'Link não encontrado.' }, 404);
       const d = dono.dados || {};
       let efi = null; // 29/12: Pix automático pela Efí (cai sozinho); se a Efí falhar fica o Pix do Nubank
