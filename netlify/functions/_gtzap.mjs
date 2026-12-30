@@ -102,6 +102,7 @@ export async function avisarConfirmadaGT(lista, p) {
   const ps = doGrupo(lista, p);
   const pago = ps.reduce((a, o) => a + recebido(o), 0), fal = ps.reduce((a, o) => a + falta(o), 0);
   const dt = dataDe(p), grupo = GRUPO[dt], chave = 'R' + p.id;
+  if (pago < 1) return 'sem'; // 30/12: pré-reserva do painel com 'Já pago' 0 → só confirma quando o cliente pagar
   const aberta = await conversaAberta(para);
   let ok = false, via = '';
   if (aberta) {
