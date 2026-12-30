@@ -71,6 +71,32 @@ const ocupados = (db, van, semBloq, comNovos) => {
   db.lista.forEach((p) => { if ((OK.includes(p.status) || (comNovos && segura(p))) && daVan(p, van)) nums(p.dados && p.dados.assentos, van).forEach((n) => o.add(n)); });
   return [...o].sort((a, b) => a - b);
 };
+// 30/12 (Gusthavo): lotação por viagem — pessoas reservadas, restantes, % e por cidade de embarque
+export function lotacaoGT(db) {
+  const por = {};
+  Object.keys(VANS).forEach((v) => {
+    const dt = VANS[v].data; if (!dt) return;
+    const x = por[dt] = por[dt] || { data: dt, lagoa: /lagoa/i.test(VANS[v].nome), cap: 0, conf: 0, mao: 0, pend: 0, livres: 0, cid: {}, vans: 0 };
+    const fx = fixosDe(db, v), bq = bloqDe(db, v).filter((n) => !fx.includes(n));
+    x.vans++; x.cap += VANS[v].total - fx.length; x.mao += bq.length;
+    x.livres += VANS[v].total - ocupados(db, v, false, true).length;
+    db.lista.forEach((p) => {
+      if (!daVan(p, v)) return; const n = nums(p.dados && p.dados.assentos, v).length; if (!n) return;
+      if (OK.includes(p.status)) { x.conf += n; const c = String((p.dados && (p.dados.cidade || p.dados.emb)) || 'Sem cidade').split('·')[0].trim() || 'Sem cidade'; x.cid[c] = (x.cid[c] || 0) + n; }
+      else if (segura(p)) x.pend += n;
+    });
+  });
+  return Object.values(por).map((x) => Object.assign(x, { pct: x.cap ? Math.round((x.conf + x.mao) / x.cap * 100) : 0 }));
+}
+export function textoLotacao(db, so) {
+  const NM = { '08/01': '🌊 Poço Azul · 08/01', '05/02': '🌊 Poço Azul · Carnaval 05/02', '07/02': '🌊 Poço Azul · Carnaval 07/02', '06/02': '🏕️ Lagoa do Japonês · Carnaval 06/02', '25/03': '🏕️ Lagoa do Japonês · Semana Santa 25/03' };
+  const ORD = ['08/01', '05/02', '06/02', '07/02', '25/03'];
+  return lotacaoGT(db).filter((x) => NM[x.data] && (!so || so === x.data)).sort((a, b) => ORD.indexOf(a.data) - ORD.indexOf(b.data)).map((x) => {
+    const barra = '🟩'.repeat(Math.round(x.pct / 10)) + '⬜'.repeat(10 - Math.round(x.pct / 10));
+    const cid = Object.entries(x.cid).sort((a, b) => b[1] - a[1]).map(([c, n]) => '   • ' + c + ': ' + n).join('\n');
+    return NM[x.data] + '\n👥 Reservadas: ' + (x.conf + x.mao) + ' de ' + x.cap + ' pessoas' + (x.mao ? ' (' + x.mao + ' marcadas à mão)' : '') + '\n🪑 Restam: ' + x.livres + ' vagas' + (x.pend ? ' · ⏳ ' + x.pend + ' aguardando Pix' : '') + '\n📊 Lotação: ' + barra + ' ' + x.pct + '%' + (cid ? '\n📍 Por cidade:\n' + cid : '');
+  }).join('\n\n');
+}
 export default async (req) => {
   const S = getStore({ name: 'gtour', consistency: 'strong' }), u = new URL(req.url); // strong: sem isso, logo depois de salvar o painel lia a versão antiga (a troca parecia não acontecer)
   const senha = (process.env.ADMIN_SENHA || '').trim(), adm = senha && (req.headers.get('x-admin-key') || '') === senha;

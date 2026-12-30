@@ -2,8 +2,9 @@ import { getStore } from '@netlify/blobs';
 import { rodarGT } from './gt-zap-agendado.mjs';
 import { statusModeloGT, dataDe, diaDe } from './_gtzap.mjs';
 import { enviarTexto } from './_zap.mjs';
+import { textoLotacao } from './pedidos-gtour.mjs';
 // 30/12 (Gusthavo): disparo das confirmações + relatório detalhado nos 2 números dele (12h07 e 12h14). Só roda nesse dia.
-export const config = { schedule: '7,14 15 30 12 *' };
+export const config = { schedule: '7,14,24 15 30 12 *' };
 const OK = ['confirmado', 'concluido'];
 export default async () => {
   if (new Date().toISOString().slice(0, 10) !== '2026-12-30') return new Response('fora do dia');
@@ -26,7 +27,7 @@ export default async () => {
   const ok = r.res.filter((x) => /:ok$/.test(x)).length;
   const txt = '🚐 *Gusthavo Tour · confirmações*\n\nReservas confirmadas de viagens futuras: ' + fut.length + '\n✅ Já receberam a confirmação: ' + rec + (ok ? ' (' + ok + ' agora)' : '') + '\n⏳ Faltam: ' + (fut.length - rec) + (sem ? ' (' + sem + ' sem WhatsApp no cadastro)' : '') +
     (novos ? '\n🟡 Pedidos do site ainda não pagos/confirmados: ' + novos + ' (esses não recebem até confirmar)' : '') +
-    '\n\nModelo v1: ' + m1 + ' · v2: ' + m2 + '\n\n' + lin.slice(0, 40).join('\n');
+    '\n\n📊 *Lotação*\n\n' + (db ? textoLotacao(db) : '') + '\n\nModelo v1: ' + m1 + ' · v2: ' + m2 + '\n\n' + lin.slice(0, 40).join('\n');
   for (const n of ['5591988039960', '5594991156831']) await enviarTexto(n, txt.slice(0, 4000)).catch(() => {});
   console.log('gt-zap-rel:', txt.replace(/\n/g, ' | '));
   return new Response('ok');

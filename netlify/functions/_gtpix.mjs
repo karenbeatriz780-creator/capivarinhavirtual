@@ -23,7 +23,8 @@ export async function avisoGT(titulo, p, extra) {
     const linhas = [titulo, '', '👤 ' + (d.nome || '—'), '📱 ' + (d.tel || '—') + (tel.length >= 10 ? '\nhttps://wa.me/' + (tel.length <= 11 ? '55' + tel : tel) : ''),
       '🚐 ' + (p.veiculo || '') + (d.assentos ? ' · poltrona(s) ' + d.assentos : ''), d.emb ? '📍 ' + d.emb : '', d.total ? '💰 Total ' + d.total + (d.pago ? ' · pago ' + d.pago : '') : '', extra || '', '🔖 ' + p.id];
     const { enviarTexto } = await import('./_zap.mjs');
-    const txt = linhas.filter(Boolean).join('\n');
+    let lot = ''; try { const dm = String(p.veiculo || '').match(/(\d{2}\/\d{2})/); if (dm) { const { textoLotacao } = await import('./pedidos-gtour.mjs'); const db0 = await getStore({ name: 'gtour', consistency: 'strong' }).get('pedidos', { type: 'json' }); lot = db0 ? textoLotacao(db0, dm[1]) : ''; } } catch (e) {}
+    const txt = linhas.filter(Boolean).join('\n') + (lot ? '\n\n' + lot : '');
     await Promise.race([Promise.all(ns.map((n) => enviarTexto(n, txt))), new Promise((r) => setTimeout(r, 6000))]);
   } catch (e) { console.error('aviso GT:', e && e.message); }
 }
