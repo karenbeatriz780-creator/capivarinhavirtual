@@ -13,6 +13,18 @@ export async function cobGT(ids, valor, desc, extra) {
   return r; // { payload, txid }
 }
 
+
+// 29/12 (Gusthavo): aviso no WhatsApp dele (final 60) a cada reserva nova e a cada Pix confirmado
+export async function avisoGT(titulo, p, extra) {
+  try {
+    const d = (p && p.dados) || {}, n = String(process.env.ZAP_ADMIN || '5591988039960').replace(/\D/g, '');
+    const tel = String(d.tel || '').replace(/\D/g, '');
+    const linhas = [titulo, '', '👤 ' + (d.nome || '—'), '📱 ' + (d.tel || '—') + (tel.length >= 10 ? '\nhttps://wa.me/' + (tel.length <= 11 ? '55' + tel : tel) : ''),
+      '🚐 ' + (p.veiculo || '') + (d.assentos ? ' · poltrona(s) ' + d.assentos : ''), d.emb ? '📍 ' + d.emb : '', d.total ? '💰 Total ' + d.total + (d.pago ? ' · pago ' + d.pago : '') : '', extra || '', '🔖 ' + p.id];
+    const { enviarTexto } = await import('./_zap.mjs');
+    await Promise.race([enviarTexto(n, linhas.filter(Boolean).join('\n')), new Promise((r) => setTimeout(r, 6000))]);
+  } catch (e) { console.error('aviso GT:', e && e.message); }
+}
 // lança o Pix nas reservas (dividido pelo que falta em cada uma) — não lança 2x o mesmo txid
 export async function aplicarGT(map, txid, valorPix, e2e) {
   const S = getStore({ name: 'gtour', consistency: 'strong' });
@@ -39,6 +51,7 @@ export async function aplicarGT(map, txid, valorPix, e2e) {
     }
   });
   await S.setJSON('pedidos', db);
+  for (const p of ps) await avisoGT(p.status === 'confirmado' && (p.dados || {}).confirmadoPix && !(p.dados.pagosEfi || []).slice(0, -1).length ? '✅ RESERVA CONFIRMADA (Pix recebido)' : (p.dados || {}).alertaPix ? '⚠️ Pix recebido, mas a poltrona já é de outra reserva' : '💰 Pagamento recebido', p, '💵 Pix de agora: ' + brl(((p.dados.pagosEfi || []).slice(-1)[0] || {}).valor || 0));
   const m = getStore('efi-txid'); await m.setJSON(txid, Object.assign({}, map, { pago: true, pagoEm: Date.now() })).catch(() => {});
   return { ok: true, ids: ps.map((p) => p.id), status: ps.map((p) => p.status) };
 }
