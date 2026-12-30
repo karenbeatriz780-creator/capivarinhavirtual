@@ -446,6 +446,14 @@ html.wzlock,html.wzlock body{overflow:hidden!important;overscroll-behavior:none}
 .rcpg small{display:block;font-size:12px;font-weight:700;color:var(--mut)}.rcpg b{font-size:22px;letter-spacing:-.02em}
 .rcpg .rs50{background:linear-gradient(135deg,#FFF6E8,#FFE7C4);border-color:rgba(255,159,28,.45)}.rcpg .rs50 b{color:#E07A00;font-size:26px}
 .rcs{margin:0;padding:12px 20px;background:#ECFDF3;color:#15803D;font-weight:700;font-size:14px;text-align:center}
+
+/* 30/12: aviso "Reserva confirmada" pra quem já comprou */
+.rcb{position:fixed;left:12px;right:12px;bottom:14px;z-index:90;max-width:460px;margin:0 auto;background:#fff;border-radius:22px;padding:18px 18px 16px;box-shadow:0 20px 50px -12px rgba(8,42,71,.45);border:2px solid #86EFAC;transform:translateY(140%);transition:transform .35s ease}
+.rcb.on{transform:none}.rcb b{display:block;font-size:17px;margin-top:6px;padding-right:26px}.rcb small{display:block;color:#5b6b7c;font-size:13.5px;margin-top:2px}
+.rcbt{display:inline-block;background:#E9FBEF;color:#15803d;font-weight:800;font-size:13px;padding:4px 12px;border-radius:999px}
+.rcbx{position:absolute;top:10px;right:12px;border:0;background:#EEF4F8;width:32px;height:32px;border-radius:50%;font-size:20px;line-height:1;cursor:pointer;color:#0B2A47}
+.rcbb{display:flex;gap:8px;margin-top:12px}.rcbb a{flex:1;text-align:center;text-decoration:none;font-weight:800;font-size:14.5px;padding:12px 8px;border-radius:14px}
+.rcbg{background:#25D366;color:#fff}.rcbr{background:#0B3D6B;color:#fff}
 </style></head>
 <body>
 <header class="hd" id="hd"><div class="wrap hdw"><a href="#topo" class="lg"><img src="logo.png" alt="Gusthavo Tour" width="480" height="325"></a>
@@ -1073,7 +1081,7 @@ $('#fr').addEventListener('submit',function(e){e.preventDefault();var f=e.target
   if(typeof WZO!=='undefined'&&WZO)wzClose(true);SEL=[];PXV={};PXK='';draw();upd()})});
 /* 29/12: Pix com prazo de 10 min; "Já paguei" aparece depois de 15 s; ao tocar, registra no pedido e mostra os detalhes */
 var PAY=null,PAYT=0;
-function paySave(){try{localStorage.setItem('gt_pay',JSON.stringify(PAY))}catch(e){}}
+function paySave(){try{localStorage.setItem('gt_pay',JSON.stringify(PAY));if(PAY&&PAY.pr){var L=JSON.parse(localStorage.getItem('gt_minhas')||'[]');if(!L.some(function(x){return x.pr===PAY.pr}))L.unshift({pr:PAY.pr,t:PAY.tel4,n:PAY.nome,dt:PAY.dt});localStorage.setItem('gt_minhas',JSON.stringify(L.slice(0,6)))}}catch(e){}}
 var PAYP=0;function payPoll(){if(!PAY||PAY.ja||!PAY.efi||!PAY.txid)return;fetch('/.netlify/functions/pedidos-gtour?efist='+encodeURIComponent(PAY.txid),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.pago&&PAY&&!PAY.ja){PAY.ja=1;PAY.conf=1;paySave();payDone();toast('✅ Pagamento confirmado!')}}).catch(function(){})}
 function payTick(){if(!PAY||PAY.ja)return;var el=(Date.now()-PAY.t0)/1000,rem=Math.max(0,600-el),m=Math.floor(rem/60),sx=Math.floor(rem%60);var tm=$('#mtm');
  if(rem>0)tm.innerHTML='⏱️ Pague em até <b>'+m+':'+('0'+sx).slice(-2)+'</b> para garantir a sua poltrona';else{tm.innerHTML='⏱️ O prazo de 10 minutos acabou. Se você já pagou, toque em <b>Já paguei</b>. Se ainda não, chame a gente no WhatsApp.';tm.classList.add('over')}
@@ -1096,6 +1104,13 @@ function payDone(){var R=PAY;clearInterval(PAYT);clearInterval(PAYP);var lg=R.lg
 $('#mpago').onclick=function(){if(!PAY)return;var b=this;b.disabled=true;b.textContent='Registrando…';
  fetch('/.netlify/functions/pedidos-gtour',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({acao:'jaPaguei',id:PAY.pr,t:PAY.tel4})}).catch(function(){}).then(function(){PAY.ja=1;paySave();b.disabled=false;b.textContent='✅ Já paguei';payDone()})};
 document.addEventListener('visibilitychange',function(){if(!document.hidden){payTick();payPoll()}});
+/* 30/12 (Gusthavo): quem já comprou e foi aprovado → toda vez que abrir o site aparece "Reserva confirmada" + entrar no grupo */
+(function(){var L=[];try{L=JSON.parse(localStorage.getItem('gt_minhas')||'[]')}catch(e){}if(!L.length)return;var GR={'08/01':'https://chat.whatsapp.com/JLvdGiVM0VBBx1FE7tOGxd'},NMV={'08/01':'Poço Azul · 08/01','05/02':'Poço Azul · Carnaval 05/02','07/02':'Poço Azul · Carnaval 07/02','06/02':'Lagoa do Japonês · Carnaval 06/02','25/03':'Lagoa do Japonês · Semana Santa 25/03'};
+ Promise.all(L.slice(0,4).map(function(x){return fetch('/.netlify/functions/pedidos-gtour?protocolo='+encodeURIComponent(x.pr)+'&tel='+x.t,{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){return j&&j.ok?Object.assign(j,{t4:x.t}):null}).catch(function(){return null})})).then(function(rs){
+  var ok=rs.filter(function(j){return j&&(j.status==='confirmado'||j.status==='concluido')});if(!ok.length)return;
+  var j=ok[0],dt=j.dataV||'',lk='reserva/?r='+encodeURIComponent(j.id+'-'+j.t4),b=document.createElement('div');b.className='rcb';
+  b.innerHTML='<button type="button" class="rcbx" aria-label="Fechar">×</button><span class="rcbt">✅ Reserva confirmada</span><b>'+String(j.nome||'').replace(/[<>&]/g,'')+', sua vaga está garantida! 🎉</b><small>'+(NMV[dt]||dt)+(j.assentos?' · poltrona '+String(j.assentos).replace(/[<>&]/g,''):'')+(ok.length>1?' · e mais '+(ok.length-1)+' reserva(s)':'')+'</small><div class="rcbb">'+(GR[dt]?'<a class="rcbg" href="'+GR[dt]+'" target="_blank" rel="noopener">👥 Entrar no grupo</a>':'')+'<a class="rcbr" href="'+lk+'">📄 Minha reserva</a></div>';
+  document.body.appendChild(b);setTimeout(function(){b.classList.add('on')},50);b.querySelector('.rcbx').onclick=function(){b.classList.remove('on');setTimeout(function(){b.remove()},300)}})})();
 (function(){try{var R=JSON.parse(localStorage.getItem('gt_pay')||'null');if(R&&R.pr&&Date.now()-R.t0<2*3600000)setTimeout(function(){payOpen(R)},600)}catch(e){}})();
 $('#mcopy').onclick=function(){var i=$('#mcode');i.select();try{navigator.clipboard.writeText(i.value)}catch(e){document.execCommand('copy')}this.textContent='Copiado!';toast('Código Pix copiado')};
 function fecha(){$('#mdl').hidden=true;document.documentElement.style.overflow='';clearInterval(PAYT);clearInterval(PAYP);if(PAY&&PAY.ja){try{localStorage.removeItem('gt_pay')}catch(e){}PAY=null}}$('#mx').onclick=fecha;$('#mdl').addEventListener('click',function(e){if(e.target.id==='mdl')fecha()});
