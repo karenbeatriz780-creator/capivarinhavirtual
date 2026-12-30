@@ -13,7 +13,7 @@
 //  POST {acao:'assentos', van, bloq, fixos} → também dá para liberar/mudar as poltronas fixas da organização
 import { getStore } from '@netlify/blobs';
 import { brcode } from './_pixmanual.mjs';
-import { cobGT, conferirGT, avisoGT, avisoGTbg } from './_gtpix.mjs';
+import { cobGT, cobANT, conferirGT, avisoGT, avisoGTbg } from './_gtpix.mjs';
 const PIX_GT = { chave: 'e3a554e8-5274-4e3b-9f08-48772164cac2', nome: 'GUSTHAVO TOUR', cidade: 'PARAUAPEBAS' }; // chave Pix da conta Nubank CNPJ (passada pelo Gusthavo em 08/12)
 const json = (o, s) => new Response(JSON.stringify(o), { status: s || 200, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
 const TIPOS = ['res'];
@@ -315,14 +315,38 @@ export default async (req) => {
       x.alterado = Date.now();
       await S.setJSON('antecipadas', A); return json({ ok: true, lista: A.lista });
     }
-    const nome = String(b.nome || '').trim().replace(/\s+/g, ' ').slice(0, 80), cpf = String(b.cpf || '').replace(/\D/g, '');
+    // 30/12 (Gusthavo): várias entradas numa compra (nome completo + CPF de cada), WhatsApp, poltrona; liga na reserva; Pix automático Efí
     const cpfOk = (c) => { if (c.length !== 11 || /^(\d)\1{10}$/.test(c)) return false; for (let t = 9; t < 11; t++) { let sm = 0; for (let i = 0; i < t; i++) sm += +c[i] * (t + 1 - i); if (((sm * 10) % 11) % 10 !== +c[t]) return false; } return true; };
-    if (nome.split(' ').length < 2) return json({ erro: 'Coloque o nome completo.' }, 400);
-    if (!cpfOk(cpf)) return json({ erro: 'CPF inválido. Confira os números.' }, 400);
-    const dia = ['19/12', '27/12', '09/01'].includes(b.dia) ? b.dia : '19/12'; // 15/12: entrada da 2ª saída é dia 27/12
-    let x = A.lista.find((y) => y.cpf === cpf && (y.dia || '19/12') === dia && y.status !== 'cancelado');
-    if (!x) { A.seq = (A.seq || 0) + 1; x = { id: 'AC' + String(A.seq).padStart(3, '0'), nome, cpf, valor: ANT_VALOR, item: 'Entrada Complexo Poço Azul', dia, status: 'pendente', criado: Date.now() }; A.lista.push(x); await S.setJSON('antecipadas', A); }
-    return json({ ok: true, id: x.id, nome: x.nome, valor: x.valor, dia: x.dia || '19/12', status: x.status, pix: brcode(x.valor, x.id, PIX_GT) });
+    const DIAS = { '19/12': '18/12', '27/12': '26/12', '09/01': '08/01', '06/02': '05/02', '08/02': '07/02' };
+    const dia = DIAS[b.dia] ? b.dia : '09/01';
+    const pes = (Array.isArray(b.pessoas) && b.pessoas.length ? b.pessoas : [{ nome: b.nome, cpf: b.cpf }]).slice(0, 8).map((x) => ({ nome: String((x && x.nome) || '').trim().replace(/\s+/g, ' ').slice(0, 80), cpf: String((x && x.cpf) || '').replace(/\D/g, '') }));
+    for (let k = 0; k < pes.length; k++) {
+      if (pes[k].nome.split(' ').length < 2) return json({ erro: 'Coloque o nome completo da entrada ' + (k + 1) + '.' }, 400);
+      if (!cpfOk(pes[k].cpf)) return json({ erro: 'CPF inválido na entrada ' + (k + 1) + ' (' + pes[k].nome.split(' ')[0] + '). Confira os números.' }, 400);
+    }
+    if (new Set(pes.map((x) => x.cpf)).size < pes.length) return json({ erro: 'Tem CPF repetido. Cada entrada é de uma pessoa diferente.' }, 400);
+    const tel = String(b.tel || '').replace(/\D/g, '').replace(/^55(?=\d{10,11}$)/, '');
+    if (b.pessoas && tel.length < 10) return json({ erro: 'Coloque o seu WhatsApp com DDD.' }, 400);
+    const pol = String(b.poltrona || '').replace(/[^0-9, ]/g, '').trim().slice(0, 30);
+    // reserva da mesma pessoa na viagem (pelo WhatsApp)
+    const k8 = tel.slice(0, 2) + tel.slice(-8), dtV = DIAS[dia];
+    const rs = tel.length >= 10 ? db.lista.filter((x) => x.status !== 'cancelado' && x.dados && (VANS[vanDe(x.dados.van)].data === dtV) && (() => { const t = String(x.dados.tel || '').replace(/\D/g, '').replace(/^55(?=\d{10,11}$)/, ''); return t.length >= 10 && t.slice(0, 2) + t.slice(-8) === k8; })()) : [];
+    const reserva = rs.map((x) => x.id).join(', '), assRes = rs.map((x) => x.dados.assentos).filter(Boolean).join(', ');
+    const ja = [], novos = [];
+    A.grp = (A.grp || 0) + 1; const grp = 'EC' + String(A.grp).padStart(3, '0');
+    for (const pp of pes) {
+      let x = A.lista.find((y) => y.cpf === pp.cpf && (y.dia || '19/12') === dia && y.status !== 'cancelado');
+      if (x && x.status === 'pago') { ja.push(x); continue; }
+      if (!x) { A.seq = (A.seq || 0) + 1; x = { id: 'AC' + String(A.seq).padStart(3, '0'), cpf: pp.cpf, valor: ANT_VALOR, item: 'Entrada Complexo Poço Azul', dia, status: 'pendente', criado: Date.now() }; A.lista.push(x); }
+      Object.assign(x, { nome: pp.nome, tel: tel || x.tel || '', poltrona: pol || x.poltrona || assRes || '', reserva: reserva || x.reserva || '', grp });
+      novos.push(x);
+    }
+    await S.setJSON('antecipadas', A);
+    if (!novos.length) return json({ ok: true, jaPago: true, nomes: ja.map((x) => x.nome), dia });
+    const valor = novos.length * ANT_VALOR;
+    let pix = brcode(valor, grp, PIX_GT), txid = '', efi = false;
+    try { const c = await cobANT(novos.map((x) => x.id), valor, 'Entrada Poço Azul ' + dia + ' · ' + grp); pix = c.payload; txid = c.txid; efi = true; } catch (e) { console.error('Efí entrada:', e && e.message); }
+    return json({ ok: true, grp, ids: novos.map((x) => x.id), nomes: novos.map((x) => x.nome), jaPagos: ja.map((x) => x.nome), qtd: novos.length, valor, dia, pix, txid, efi, reserva, poltrona: pol || assRes, id: novos[0].id, nome: novos[0].nome, status: 'pendente' });
   }
   if (b.acao === 'fotoPedido' || b.acao === 'fotoStatus') {
     const F = await ftLoad();

@@ -34,6 +34,7 @@ const nome1 = (p) => String((p.dados || {}).nome || '').trim().split(/\s+/)[0] |
 
 // ---------- modelos (aprovação da Meta) ----------
 const M_CONF1 = 'gt_reserva_confirmada_v1', M_CONF = 'gt_reserva_confirmada_v2', M_COB = 'gt_segunda_parcela_v1';
+const M_ENT = 'gt_entrada_confirmada_v1';
 const MODELOS = {
   [M_CONF]: {
     name: M_CONF, language: 'pt_BR', category: 'UTILITY',
@@ -51,6 +52,11 @@ const MODELOS = {
       { type: 'BUTTONS', buttons: [{ type: 'URL', text: 'Pagar a 2ª parcela', url: SITE_GT + 'pagar/?k={{1}}', example: [SITE_GT + 'pagar/?k=RGT1001'] }] }
     ]
   }
+};
+MODELOS[M_ENT] = {
+  name: M_ENT, language: 'pt_BR', category: 'UTILITY',
+  components: [{ type: 'BODY', text: 'Olá, {{1}}! ✅ Sua entrada antecipada do Complexo Poço Azul ({{2}}) já está confirmada.\n\n🎟️ Entrada(s): {{3}}\n\nA Gusthavo Tour fica responsável por garantir que você não enfrente fila, e a sua pulseira já vai ficar reservada com o nome da nossa excursão e o seu nome.\n\n💬 Dúvidas: fale com a Gusthavo Tour no ' + FONE + '.',
+    example: { body_text: [['Maria', '09/01', 'Maria Silva, João Silva']] } }]
 };
 // 'APPROVED' | 'PENDING' | 'REJECTED' | 'erro' — cria se não existir; confere no máximo a cada 15 min
 export async function statusModeloGT(nome, forcar, soConsulta) {
@@ -163,4 +169,32 @@ export async function minhaViagemZap(de) {
   });
   await enviarTexto(de, 'Oi, ' + nome1(meus[0]) + '! 💙 Encontrei sua viagem:\n\n' + blocos.join('\n\n') + '\n\n📸 Instagram: ' + INSTA + '\n💬 Dúvidas: fale com a Gusthavo Tour no ' + FONE);
   return true;
+}
+
+// 🎟️ entrada antecipada paga → confirmação pro comprador + aviso pros 2 números do Gusthavo
+export async function avisarEntradaGT(ids) {
+  const S = getStore({ name: 'gtour', consistency: 'strong' });
+  const A = await S.get('antecipadas', { type: 'json' }).catch(() => null);
+  const xs = ((A && A.lista) || []).filter((x) => ids.includes(x.id));
+  if (!xs.length) return 'sem';
+  const x0 = xs[0], dia = x0.dia || '', nomes = xs.map((x) => x.nome).join(', ');
+  const pagosDia = ((A && A.lista) || []).filter((x) => x.dia === dia && x.status === 'pago').length;
+  const adm = '🎟️ *ENTRADA ANTECIPADA PAGA* (Pix automático)\n\n👥 ' + xs.length + ' entrada(s): ' + nomes + '\n📱 ' + (x0.tel || '—') + (x0.tel ? '\nhttps://wa.me/55' + x0.tel : '') + (x0.reserva ? '\n🚐 Reserva ' + x0.reserva + (x0.poltrona ? ' · poltrona(s) ' + x0.poltrona : '') : (x0.poltrona ? '\n💺 Poltrona(s) ' + x0.poltrona : '\n⚠️ Não achei reserva nesse WhatsApp')) + '\n💰 ' + brl(xs.length * (x0.valor || 90)) + ' · dia ' + dia + '\n📊 Entradas pagas do dia ' + dia + ': ' + pagosDia;
+  if (!(await zap().get('gtentadm_' + x0.id, { type: 'json' }).catch(() => null))) { await zap().setJSON('gtentadm_' + x0.id, { em: Date.now() }).catch(() => {}); for (const n of ['5591988039960', '5594991156831']) await enviarTexto(n, adm).catch(() => {}); }
+  const para = numZap(x0.tel); if (!para) return 'sem';
+  if (await zap().get('gtent_' + x0.id, { type: 'json' }).catch(() => null)) return 'ja';
+  const nm = String(x0.nome || '').split(' ')[0] || 'tudo bem';
+  const aberta = await conversaAberta(para); let ok = false, via = '';
+  if (aberta) {
+    ok = await enviarTexto(aberta, '✅ *Sua entrada antecipada já está confirmada!* Obrigado, ' + nm + '! 💙\n\n🌊 Complexo Poço Azul · ' + dia + '\n🎟️ Entrada(s): ' + nomes + '\n\nA Gusthavo Tour fica responsável por garantir que você *não enfrente fila*, e a sua *pulseira já vai ficar reservada* com o nome da nossa excursão e o seu nome.\n\n📸 Instagram: ' + INSTA + '\n💬 Dúvidas: fale com a Gusthavo Tour no ' + FONE);
+    via = 'texto';
+  } else if ((await statusModeloGT(M_ENT)) === 'APPROVED') {
+    const token = (process.env.WHATSAPP_TOKEN || '').trim(), phoneId = (process.env.WHATSAPP_PHONE_ID || '').trim();
+    const r = await fetch('https://graph.facebook.com/' + VERSAO + '/' + phoneId + '/messages', { method: 'POST', headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ messaging_product: 'whatsapp', to: para, type: 'template', template: { name: M_ENT, language: { code: 'pt_BR' }, components: [{ type: 'body', parameters: [nm, dia, nomes].map((v) => ({ type: 'text', text: String(v).slice(0, 200) })) }] } }) }).catch(() => null);
+    ok = !!(r && r.ok); via = 'modelo';
+    if (!ok) await registrar('falha', { para, erro: 'Gusthavo Tour (entrada): ' + (r ? (await r.text()).slice(0, 200) : 'sem conexão') });
+  } else { await zap().setJSON('gtent_pend_' + x0.id, { em: Date.now(), ids }).catch(() => {}); return 'espera'; }
+  if (ok) { for (const x of xs) await zap().setJSON('gtent_' + x.id, { em: Date.now(), via }).catch(() => {}); await zap().delete('gtent_pend_' + x0.id).catch(() => {}); }
+  return ok ? 'ok' : 'erro';
 }

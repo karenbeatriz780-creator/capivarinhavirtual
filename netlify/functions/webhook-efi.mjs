@@ -40,7 +40,7 @@ export default async (req, context) => {
     if (!txid) continue;
     try {
       const mapa = await mapStore.get(txid, { type: 'json' });
-      if (mapa && mapa.gt) { await aplicarGT(mapa, txid, evento.valor, evento.endToEndId); continue; } // 29/12: Pix da Gusthavo Tour
+      if (mapa && (mapa.gt || mapa.ant)) { await aplicarGT(mapa, txid, evento.valor, evento.endToEndId); continue; } // 30/12: + entrada antecipada // 29/12: Pix da Gusthavo Tour
       if (!mapa || !mapa.giftId) continue;
 
       const presente = await giftStore.get(mapa.giftId, { type: 'json' });

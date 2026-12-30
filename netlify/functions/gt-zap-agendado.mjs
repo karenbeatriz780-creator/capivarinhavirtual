@@ -1,5 +1,5 @@
 import { getStore } from '@netlify/blobs';
-import { avisarConfirmadaGT, cobrarSegundaGT, dataDe, diaDe, statusModeloGT } from './_gtzap.mjs';
+import { avisarConfirmadaGT, cobrarSegundaGT, dataDe, diaDe, statusModeloGT, avisarEntradaGT } from './_gtzap.mjs';
 
 // 30/12 (Gusthavo): a cada 10 min
 //  1) quem tem reserva confirmada numa viagem que ainda vai acontecer e ainda não recebeu → "Sua reserva está confirmada"
@@ -38,6 +38,7 @@ export async function rodarGT(lim1 = 20, lim2 = 40) {
       if (await parar(r)) break;
     }
   }
+  try { await statusModeloGT('gt_entrada_confirmada_v1'); const pend = ((await zap.list({ prefix: 'gtent_pend_' })).blobs || []).slice(0, 10); for (const b0 of pend) { const v = await zap.get(b0.key, { type: 'json' }).catch(() => null); if (v && v.ids) res.push('ent:' + await avisarEntradaGT(v.ids)); } } catch (e) {}
   console.log('gt-zap:', res.filter((x) => !/:ja$|:sem$/.test(x)).join(' '));
   return { feitos, res };
 }

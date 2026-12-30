@@ -28,6 +28,21 @@ export async function avisoGT(titulo, p, extra) {
     await Promise.race([Promise.all(ns.map((n) => enviarTexto(n, txt))), new Promise((r) => setTimeout(r, 6000))]);
   } catch (e) { console.error('aviso GT:', e && e.message); }
 }
+// 30/12: entrada antecipada do Poço Azul (R$ 90 por pessoa) também pelo Pix automático da Efí
+export async function cobANT(ids, valor, desc) { return cobrancaEfi('ANT:' + ids[0], valor, desc, { ant: ids }); }
+export async function aplicarANT(map, txid, valorPix, e2e) {
+  const S = getStore({ name: 'gtour', consistency: 'strong' });
+  const A = await S.get('antecipadas', { type: 'json' }).catch(() => null);
+  if (!A || !Array.isArray(A.lista)) return { ok: false };
+  const xs = (map.ant || []).map((id) => A.lista.find((y) => y.id === id)).filter(Boolean);
+  if (!xs.length) return { ok: false };
+  if (xs.every((x) => x.status === 'pago' && x.txid === txid)) return { ok: true, repetido: true };
+  xs.forEach((x) => { x.status = 'pago'; x.pagoEm = Date.now(); x.txid = txid; x.e2e = e2e || null; x.via = 'efi'; });
+  await S.setJSON('antecipadas', A);
+  const m = getStore('efi-txid'); await m.setJSON(txid, Object.assign({}, map, { pago: true, pagoEm: Date.now() })).catch(() => {});
+  try { await Promise.race([fetch('https://capivarinhalove.com.br/.netlify/functions/gt-aviso-background', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tipo: 'ant', ids: xs.map((x) => x.id) }) }), new Promise((r) => setTimeout(r, 2500))]); } catch (e) {}
+  return { ok: true, ids: xs.map((x) => x.id) };
+}
 // 30/12: os avisos vão pra uma função em segundo plano (a reserva/o Pix respondem na hora, sem esperar o WhatsApp)
 export async function avisoGTbg(titulo, p, extra, cliente) {
   try {
@@ -36,6 +51,7 @@ export async function avisoGTbg(titulo, p, extra, cliente) {
 }
 // lança o Pix nas reservas (dividido pelo que falta em cada uma) — não lança 2x o mesmo txid
 export async function aplicarGT(map, txid, valorPix, e2e) {
+  if (map && map.ant && !map.gt) return aplicarANT(map, txid, valorPix, e2e);
   const S = getStore({ name: 'gtour', consistency: 'strong' });
   const db = (await S.get('pedidos', { type: 'json' }).catch(() => null));
   if (!db || !Array.isArray(db.lista)) return { ok: false };
@@ -68,8 +84,8 @@ export async function aplicarGT(map, txid, valorPix, e2e) {
 // consulta direta na Efí (plano B do webhook), no máximo a cada 8 s por cobrança
 export async function conferirGT(txid) {
   const m = getStore('efi-txid'); const map = await m.get(txid, { type: 'json' }).catch(() => null);
-  if (!map || !map.gt) return { achou: false };
-  if (map.pago) return { achou: true, pago: true, ids: map.gt };
+  if (!map || !(map.gt || map.ant)) return { achou: false };
+  if (map.pago) return { achou: true, pago: true, ids: map.gt || map.ant };
   if (map.chk && Date.now() - map.chk < 8000) return { achou: true, pago: false };
   map.chk = Date.now(); await m.setJSON(txid, map).catch(() => {});
   try {
@@ -78,7 +94,7 @@ export async function conferirGT(txid) {
     if (r.ok && r.data && String(r.data.status || '').toUpperCase() === 'CONCLUIDA') {
       const px = Array.isArray(r.data.pix) && r.data.pix[0] ? r.data.pix[0] : {};
       await aplicarGT(map, txid, px.valor || (r.data.valor && r.data.valor.original), px.endToEndId);
-      return { achou: true, pago: true, ids: map.gt };
+      return { achou: true, pago: true, ids: map.gt || map.ant };
     }
   } catch (e) {}
   return { achou: true, pago: false };

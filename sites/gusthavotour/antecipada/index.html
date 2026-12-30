@@ -15,37 +15,65 @@ input{width:100%;padding:14px;border:2px solid #C9DBEF;border-radius:12px;font-s
 .cc{font-family:ui-monospace,monospace;font-size:12px;word-break:break-all;background:#EEF4FB;border-radius:10px;padding:10px;border:1px solid #C9DBEF}
 .ok{background:#E3EEFA;border-radius:12px;padding:10px 12px;font-weight:600;margin-bottom:10px}
 .st{text-align:center;color:#4a5b70;font-size:13px;margin-top:12px}
+.qt{display:flex;align-items:center;justify-content:space-between;background:#EEF4FB;border-radius:14px;padding:10px 12px;margin-top:6px}
+.qt b{font-size:16px}.qt div{display:flex;align-items:center;gap:10px}.qt button{width:42px;height:42px;border-radius:12px;border:0;background:#0B3D6B;color:#fff;font-size:22px;font-weight:800}.qt i{font-style:normal;font-weight:800;font-size:20px;min-width:22px;text-align:center}
+.pp{border:2px solid #E3EEFA;border-radius:16px;padding:6px 12px 12px;margin-top:12px}.pp h3{margin:8px 0 0;font-size:15px;color:#0B3D6B}
+.rs{background:#ECFDF3;border:1px solid #86EFAC;color:#166534;border-radius:12px;padding:10px 12px;font-size:14px;font-weight:600;margin-top:10px}
+.rs.no{background:#FFF7ED;border-color:#FDBA74;color:#9A3412}
+.tot{display:flex;justify-content:space-between;align-items:baseline;margin-top:14px;font-weight:700}.tot b{font-size:26px;color:#0B3D6B}
+.inf{font-size:13px;color:#4a5b70;margin-top:8px}
+.pd{text-align:center}.pd .ic{font-size:54px}.pd h2{margin:6px 0;color:#15803D}
+.tm{text-align:center;font-weight:700;color:#B45309;background:#FFF7ED;border:1px solid #FDBA74;border-radius:12px;padding:8px;margin:8px 0}
 </style></head><body>
-<div class="top"><img src="../logo.png" alt="Gusthavo Tour"><h1>Entrada do Poço Azul</h1><p>Compra antecipada · <span data-dia>19/12</span> (<span data-sem>sábado</span>) · Riachão – MA</p></div>
+<div class="top"><img src="../logo.png" alt="Gusthavo Tour"><h1>Entrada do Poço Azul</h1><p>Compra antecipada · <span data-dia>09/01</span> · Riachão – MA</p></div>
 <div class="card" id="c">
- <div class="val"><small>Entrada do Complexo Poço Azul · <span data-dia>19/12</span></small><b>R$ 90,00</b></div>
- <p style="margin:0 0 4px;color:#4a5b70;font-size:14px">Preencha com o <b>nome e o CPF de quem vai entrar</b>. Cada pessoa faz a sua compra.</p>
- <form id="f">
-  <label for="n">Nome completo</label><input id="n" autocomplete="name" placeholder="Seu nome completo" required>
-  <label for="cpf">CPF</label><input id="cpf" inputmode="numeric" placeholder="000.000.000-00" maxlength="14" required>
-  <button class="bt" id="go">Gerar Pix de R$ 90,00</button><div class="er" id="er"></div>
+ <div class="val"><small>Entrada do Complexo Poço Azul · <span data-dia>09/01</span></small><b>R$ 90</b><small>por pessoa · entra sem fila e a pulseira fica reservada no seu nome</small></div>
+ <form id="f" novalidate>
+  <label for="tel">Seu WhatsApp (o mesmo da reserva)</label><input id="tel" inputmode="tel" placeholder="(94) 99999-9999" autocomplete="tel">
+  <div id="rs"></div>
+  <label for="pol">Sua poltrona (se souber)</label><input id="pol" inputmode="numeric" placeholder="Ex.: 7 ou 7, 8">
+  <label>Quantas entradas?</label><div class="qt"><b>Entradas</b><div><button type="button" id="qm">−</button><i id="qv">1</i><button type="button" id="qp">+</button></div></div>
+  <div id="ps"></div>
+  <div class="tot"><span>Total</span><b id="tt">R$ 90</b></div>
+  <p class="inf">Coloque o <b>nome completo e o CPF de cada pessoa</b> que vai entrar. É assim que a pulseira fica reservada.</p>
+  <button class="bt" id="go">Gerar Pix</button><div class="er" id="er"></div>
  </form>
 </div>
 <script src="../pagar/qr.js"></script>
 <script>
 (function(){
-var $=function(i){return document.getElementById(i)},F='/.netlify/functions/pedidos-gtour',ZAP='5594991156831';
-/* 15/12: ?d=27 → entrada do dia 27/12 (2ª saída) */
-var DIA=/(^|[?&])d=27\b/.test(location.search)?'27/12':/(^|[?&])d=09\b/.test(location.search)?'09/01':'19/12',SEM=DIA==='27/12'?'domingo':'sábado'; // 26/12: ?d=09 → entrada do dia 09/01
-[].forEach.call(document.querySelectorAll('[data-dia]'),function(el){el.textContent=DIA});[].forEach.call(document.querySelectorAll('[data-sem]'),function(el){el.textContent=SEM});document.title='Entrada do Poço Azul · '+DIA+' · Gusthavo Tour';
+var $=function(i){return document.getElementById(i)},F='/.netlify/functions/pedidos-gtour';
+var q=location.search,DIA=/[?&]d=27\b/.test(q)?'27/12':/[?&]d=19\b/.test(q)?'19/12':/[?&]d=0602\b/.test(q)?'06/02':/[?&]d=0802\b/.test(q)?'08/02':'09/01',TRIP={'19/12':'18/12','27/12':'26/12','09/01':'08/01','06/02':'05/02','08/02':'07/02'}[DIA];
+[].forEach.call(document.querySelectorAll('[data-dia]'),function(el){el.textContent=DIA});document.title='Entrada do Poço Azul · '+DIA+' · Gusthavo Tour';
 function e(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-$('cpf').addEventListener('input',function(){var d=this.value.replace(/\D/g,'').slice(0,11);this.value=d.replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2')});
-$('f').addEventListener('submit',function(ev){ev.preventDefault();var b=$('go');$('er').textContent='';b.disabled=true;b.textContent='Gerando…';
- fetch(F,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({acao:'antecipada',dia:DIA,nome:$('n').value,cpf:$('cpf').value})}).then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j}})}).then(function(x){
-  if(!x.ok||!x.j.ok){b.disabled=false;b.textContent='Gerar Pix de R$ 90,00';$('er').textContent=(x.j&&x.j.erro)||'Não deu certo. Tente de novo.';return}
-  var j=x.j,svg='';try{svg=QRCodeGen.toSVG(j.pix,{ec:'M',quiet:2})}catch(_){}
-  var msg='Olá! Paguei a entrada antecipada do Poço Azul ('+DIA+') – código '+j.id+', R$ 90,00, no nome de '+j.nome+'. Segue o comprovante do Pix 👇';
-  $('c').innerHTML='<div class="val"><small>Entrada do Poço Azul · '+DIA+'</small><b>R$ 90,00</b></div>'+(j.status==='pago'?'<div class="ok">✅ Essa compra já está paga. Obrigado!</div>':'<div class="ok">✅ <b>'+e(j.nome)+'</b>, falta só pagar o Pix. Código: <b>'+e(j.id)+'</b></div>')+
-   '<div class="qr">'+svg+'</div><div class="cc" id="cc">'+e(j.pix)+'</div><button class="bt" id="cp">📋 Copiar Pix copia e cola</button>'+
-   '<a class="bt z" target="_blank" rel="noopener" href="https://wa.me/'+ZAP+'?text='+encodeURIComponent(msg)+'">📲 Enviar comprovante no WhatsApp</a>'+
-   '<p class="st">Pix em nome de GUSTHAVO TOUR. Depois de pagar, mande o comprovante para a gente confirmar.</p>';
-  $('cp').onclick=function(){var t=j.pix,ok=function(){$('cp').textContent='✅ Copiado!';setTimeout(function(){$('cp').textContent='📋 Copiar Pix copia e cola'},2000)};if(navigator.clipboard)navigator.clipboard.writeText(t).then(ok,function(){fb()});else fb();function fb(){var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();ok()}};
- }).catch(function(){b.disabled=false;b.textContent='Gerar Pix de R$ 90,00';$('er').textContent='Sem conexão. Tente de novo.'});
+function brl(v){return 'R$ '+Number(v||0).toLocaleString('pt-BR',{minimumFractionDigits:Number(v)%1?2:0,maximumFractionDigits:2})}
+var N=1,VAL={};
+function campos(){var h='';for(var i=0;i<N;i++){var v=VAL[i]||{};h+='<div class="pp"><h3>🎟️ Entrada '+(i+1)+'</h3><label>Nome completo</label><input data-i="'+i+'" data-k="nome" autocomplete="'+(i?'off':'name')+'" placeholder="Nome completo" value="'+e(v.nome||'')+'"><label>CPF</label><input data-i="'+i+'" data-k="cpf" inputmode="numeric" maxlength="14" placeholder="000.000.000-00" value="'+e(v.cpf||'')+'"></div>'}
+ $('ps').innerHTML=h;$('qv').textContent=N;$('tt').textContent=brl(N*90);$('go').textContent='Gerar Pix de '+brl(N*90);
+ [].forEach.call($('ps').querySelectorAll('input'),function(x){x.oninput=function(){if(x.dataset.k==='cpf'){var d=x.value.replace(/\D/g,'').slice(0,11);x.value=d.replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2')}(VAL[x.dataset.i]=VAL[x.dataset.i]||{})[x.dataset.k]=x.value}})}
+$('qm').onclick=function(){if(N>1){N--;campos()}};$('qp').onclick=function(){if(N<8){N++;campos()}};campos();
+/* acha a reserva pelo WhatsApp → poltronas e quantidade */
+var tm=0;$('tel').addEventListener('input',function(){clearTimeout(tm);var t=this.value.replace(/\D/g,'');if(t.length<10){$('rs').innerHTML='';return}tm=setTimeout(function(){
+ fetch(F+'?minhas=1&tel='+t,{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){var L=((j&&j.reservas)||[]).filter(function(x){return x.data===TRIP});
+  if(!L.length){$('rs').innerHTML='<div class="rs no">Não achei reserva da excursão de '+TRIP+' nesse WhatsApp. Tudo bem: preencha a poltrona, se souber.</div>';return}
+  var ass=L.map(function(x){return x.assentos}).filter(Boolean).join(', '),n=ass.split(/[^0-9]+/).filter(Boolean).length;
+  $('rs').innerHTML='<div class="rs">✅ Achei sua reserva: '+e(L[0].van)+' · poltrona(s) <b>'+e(ass)+'</b></div>';if(!$('pol').value)$('pol').value=ass;if(n>1&&N===1){N=Math.min(8,n);campos()}}).catch(function(){})},500)});
+$('f').addEventListener('submit',function(ev){ev.preventDefault();var b=$('go');$('er').textContent='';
+ var pes=[];for(var i=0;i<N;i++){var v=VAL[i]||{};pes.push({nome:v.nome||'',cpf:v.cpf||''})}
+ b.disabled=true;b.textContent='Gerando…';
+ fetch(F,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({acao:'antecipada',dia:DIA,tel:$('tel').value,poltrona:$('pol').value,pessoas:pes})}).then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j}})}).then(function(x){
+  var j=x.j||{};if(!x.ok||!j.ok){b.disabled=false;b.textContent='Gerar Pix de '+brl(N*90);$('er').textContent=j.erro||'Não deu certo. Tente de novo.';return}
+  if(j.jaPago){$('c').innerHTML='<div class="pd"><div class="ic">✅</div><h2>Entrada já paga</h2><p>'+e(j.nomes.join(', '))+' já está com a entrada de '+DIA+' confirmada.</p></div>';return}
+  var svg='';try{svg=QRCodeGen.toSVG(j.pix,{ec:'M',quiet:2})}catch(_){}
+  var fim=Date.now()+10*60000;
+  $('c').innerHTML='<div class="val"><small>'+j.qtd+' entrada(s) · '+DIA+'</small><b>'+brl(j.valor)+'</b></div><div class="ok">🎟️ '+e(j.nomes.join(', '))+(j.jaPagos&&j.jaPagos.length?'<br><small>Já pagas antes: '+e(j.jaPagos.join(', '))+'</small>':'')+'</div>'+
+   '<div class="tm" id="tm">⏱️ Pague em até 10:00</div><div class="qr">'+svg+'</div><div class="cc" id="cc">'+e(j.pix)+'</div><button class="bt" id="cp">📋 Copiar Pix copia e cola</button>'+
+   '<p class="st">'+(j.efi?'Pix automático: assim que pagar, a confirmação aparece aqui e chega no seu WhatsApp.':'Pix em nome de GUSTHAVO TOUR. Depois de pagar, mande o comprovante no WhatsApp (94) 99115-6831.')+'</p>';
+  var it=setInterval(function(){var r=Math.max(0,fim-Date.now()),m=Math.floor(r/60000),s=Math.floor(r%60000/1000);var el=$('tm');if(el)el.textContent=r?'⏱️ Pague em até '+m+':'+('0'+s).slice(-2):'⏱️ O tempo acabou. Toque em voltar e gere de novo.';if(!r)clearInterval(it)},1000);
+  $('cp').onclick=function(){var t=j.pix,ok=function(){$('cp').textContent='✅ Copiado!';setTimeout(function(){$('cp').textContent='📋 Copiar Pix copia e cola'},2000)};if(navigator.clipboard)navigator.clipboard.writeText(t).then(ok,fb);else fb();function fb(){var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();ok()}};
+  if(j.efi&&j.txid){var po=setInterval(function(){fetch(F+'?efist='+encodeURIComponent(j.txid),{cache:'no-store'}).then(function(r){return r.json()}).then(function(y){if(y&&y.pago){clearInterval(po);clearInterval(it);
+   $('c').innerHTML='<div class="pd"><div class="ic">✅</div><h2>Entrada confirmada!</h2><p><b>Sua entrada antecipada já está confirmada.</b></p><p>A Gusthavo Tour fica responsável por garantir que você <b>não enfrente fila</b>, e a sua <b>pulseira já vai ficar reservada</b> com o nome da nossa excursão e o seu nome.</p><div class="ok">🎟️ '+e(j.nomes.join(', '))+' · '+DIA+'</div><p class="st">A confirmação também chega no seu WhatsApp.</p></div>';scrollTo(0,0)}}).catch(function(){})},4000)}
+ }).catch(function(){b.disabled=false;b.textContent='Gerar Pix de '+brl(N*90);$('er').textContent='Sem conexão. Tente de novo.'});
 });
 })();
 </script></body></html>
