@@ -17,12 +17,14 @@ export async function cobGT(ids, valor, desc, extra) {
 // 29/12 (Gusthavo): aviso no WhatsApp dele (final 60) a cada reserva nova e a cada Pix confirmado
 export async function avisoGT(titulo, p, extra) {
   try {
-    const d = (p && p.dados) || {}, n = String(process.env.ZAP_ADMIN || '5591988039960').replace(/\D/g, '');
+    // 30/12: vai pro pessoal (final 60) e pro corporativo da Gusthavo Tour (final 31)
+    const d = (p && p.dados) || {}, ns = [String(process.env.ZAP_ADMIN || '5591988039960'), '5594991156831'].map((x) => x.replace(/\D/g, ''));
     const tel = String(d.tel || '').replace(/\D/g, '');
     const linhas = [titulo, '', '👤 ' + (d.nome || '—'), '📱 ' + (d.tel || '—') + (tel.length >= 10 ? '\nhttps://wa.me/' + (tel.length <= 11 ? '55' + tel : tel) : ''),
       '🚐 ' + (p.veiculo || '') + (d.assentos ? ' · poltrona(s) ' + d.assentos : ''), d.emb ? '📍 ' + d.emb : '', d.total ? '💰 Total ' + d.total + (d.pago ? ' · pago ' + d.pago : '') : '', extra || '', '🔖 ' + p.id];
     const { enviarTexto } = await import('./_zap.mjs');
-    await Promise.race([enviarTexto(n, linhas.filter(Boolean).join('\n')), new Promise((r) => setTimeout(r, 6000))]);
+    const txt = linhas.filter(Boolean).join('\n');
+    await Promise.race([Promise.all(ns.map((n) => enviarTexto(n, txt))), new Promise((r) => setTimeout(r, 6000))]);
   } catch (e) { console.error('aviso GT:', e && e.message); }
 }
 // lança o Pix nas reservas (dividido pelo que falta em cada uma) — não lança 2x o mesmo txid
