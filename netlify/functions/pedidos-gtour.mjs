@@ -71,6 +71,9 @@ const ocupados = (db, van, semBloq, comNovos) => {
   db.lista.forEach((p) => { if ((OK.includes(p.status) || (comNovos && segura(p))) && daVan(p, van)) nums(p.dados && p.dados.assentos, van).forEach((n) => o.add(n)); });
   return [...o].sort((a, b) => a - b);
 };
+// 30/12 (Gusthavo): Van Executiva sem sessão de fotos no preço. Ganha a sessão (bônus): quem já tinha comprado a Executiva até agora e quem sai de Canaã.
+const EXEC_CORTE = Date.UTC(2026, 11, 30, 20, 0);
+export function fotoBonus(p) { const d = (p && p.dados) || {}; if (d.bonusFoto) return true; if (vanDe(d.van) !== '16') return false; return new Date(p.em).getTime() < EXEC_CORTE || /^cana/i.test(String(d.cidade || d.emb || '')); }
 // 30/12 (Gusthavo): lotação por viagem — pessoas reservadas, restantes, % e por cidade de embarque
 export function lotacaoGT(db) {
   const por = {};
@@ -213,7 +216,7 @@ export default async (req) => {
         if (grupo.length > 1) { const tot = Math.round(grupo.reduce((a2, x) => a2 + faltaDe(x), 0) * 100) / 100; op.push({ rot: 'Todas as reservas no meu WhatsApp', det: 'o que falta de cada uma: ' + grupo.map((x) => String((x.dados && x.dados.nome) || '').split(' ')[0] + ' ' + faltaDe(x).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })).join(' + '), valor: tot, ref: p.id + 'RG', grupo: true }); } // 19/12: mostra o valor de cada um, pra não parecer que a 2ª parcela é o total
         pixF = { valor: falta, prazo: VANS[vanDe(d.van)].data || '18/12', parcelas: tP ? { p1: p1v, p2: p2v, p1paga, faltaTudo: p1paga ? falta0 : Math.round((tP - pgX) * 100) / 100 } : null, pix: brcode(falta, p.id + 'R', PIX_GT), opcoes: op.map((o) => ({ rot: o.rot, det: o.det, valor: o.valor, pix: brcode(o.valor, o.ref, PIX_GT), ...(o.grupo ? { grupo: true } : {}), ...(o.cheio ? { cheio: { valor: o.cheio, pix: brcode(o.cheio, o.ref + 'T', PIX_GT) } } : {}) })) };
       }
-      return json({ ok: true, falta: pixF, id: p.id, status: p.status, nome: String(d.nome || '').split(' ')[0], assentos: d.assentos || '', van: VANS[vanDe(d.van)].nome, emb: d.emb || '', viagem: d.viagem || '', total: d.total || '', sinal: d.sinal || '', pago: d.pago || '', restante: d.restante || '', pessoas: d.pessoas || '', cidade: d.cidade || '', acomp: d.acomp || '', em: p.em, /* 30/12: página Minha reserva */ dataV: VANS[vanDe(d.van)].data || '', lagoa: /lagoa/i.test(VANS[vanDe(d.van)].nome), exec: !!(VANS[vanDe(d.van)].vip || /executiva/i.test(VANS[vanDe(d.van)].nome)), faltaN: faltaDe(p), totalN: numBR(d.total), pagoN: Math.round(Math.max(0, numBR(d.total) - faltaDe(p)) * 100) / 100, fx: d.extras || '', cupom: d.cupom || '' });
+      return json({ ok: true, falta: pixF, id: p.id, status: p.status, nome: String(d.nome || '').split(' ')[0], assentos: d.assentos || '', van: VANS[vanDe(d.van)].nome, emb: d.emb || '', viagem: d.viagem || '', total: d.total || '', sinal: d.sinal || '', pago: d.pago || '', restante: d.restante || '', pessoas: d.pessoas || '', cidade: d.cidade || '', acomp: d.acomp || '', em: p.em, /* 30/12: página Minha reserva */ dataV: VANS[vanDe(d.van)].data || '', lagoa: /lagoa/i.test(VANS[vanDe(d.van)].nome), exec: !!(VANS[vanDe(d.van)].vip || /executiva/i.test(VANS[vanDe(d.van)].nome)), faltaN: faltaDe(p), totalN: numBR(d.total), fotoBonus: fotoBonus(p), pagoN: Math.round(Math.max(0, numBR(d.total) - faltaDe(p)) * 100) / 100, fx: d.extras || '', cupom: d.cupom || '' });
     }
     if (u.searchParams.get('cupom')) { // o site confere o cupom antes de aplicar
       const c = cupomOk(u.searchParams.get('cupom'));
@@ -273,7 +276,7 @@ export default async (req) => {
     if (u.searchParams.get('mapa')) {
       return json(Object.assign({ ok: true, van, total: VANS[van].total, fixos: fixosDe(db, van), bloq: bloqDe(db, van) }, mapaDe(db, van)));
     }
-    return json(db.lista);
+    return json(db.lista.map((p) => (fotoBonus(p) && !(p.dados || {}).bonusFoto ? Object.assign({}, p, { dados: Object.assign({}, p.dados, { bonusFoto: 'Sim · comprou a Van Executiva antes da mudança' }) }) : p))); // 30/12
   }
   if (req.method !== 'POST') return json({ erro: 'Método inválido' }, 405);
   let b; try { b = await req.json(); } catch { return json({ erro: 'Dados inválidos' }, 400); }
@@ -473,6 +476,7 @@ export default async (req) => {
   if (b.acao === 'criar') {
     if (!adm) return json({ erro: 'Senha incorreta.' }, 401);
     const dados = {}; Object.entries(b.dados || {}).slice(0, 20).forEach(([k, v]) => { dados[limpa(k, 20)] = limpa(v, 300); });
+    if (vanDe(dados.van) === '16' && /^cana/i.test(String(dados.cidade || dados.emb || ''))) dados.bonusFoto = 'Sim · bônus da Van Executiva (sai de Canaã)'; // 30/12
     if (!dados.nome || !dados.tel) return json({ erro: 'Preencha o nome e o WhatsApp.' }, 400);
     const van = vanDe(dados.van); dados.van = van;
     const quer = [...new Set(nums(dados.assentos, van))];
@@ -556,6 +560,7 @@ export default async (req) => {
   }
   if (!TIPOS.includes(b.tipo)) return json({ erro: 'Tipo inválido' }, 400);
   const dados = {}; Object.entries(b.dados || {}).slice(0, 20).forEach(([k, v]) => { dados[limpa(k, 20)] = limpa(v, 300); });
+  if (vanDe(dados.van) === '16' && /^cana/i.test(String(dados.cidade || dados.emb || ''))) dados.bonusFoto = 'Sim · bônus da Van Executiva (sai de Canaã)'; // 30/12
   const filled = Object.values(dados).filter(Boolean).length; if (filled < 2) return json({ erro: 'Preencha os dados.' }, 400);
   // 30/12: o site manda de novo a mesma reserva (internet caiu / demorou) → devolve a que já foi criada, com o Pix, sem duplicar
   if (dados.ck) {

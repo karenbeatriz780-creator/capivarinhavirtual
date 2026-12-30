@@ -112,7 +112,7 @@ export async function avisarConfirmadaGT(lista, p) {
   const aberta = await conversaAberta(para);
   let ok = false, via = '';
   if (aberta) {
-    ok = await enviarTexto(aberta, '✅ *Sua reserva está confirmada!* Obrigado, ' + nome1(p) + '! 💙\n\n🚐 *Viagem:* ' + viagemDe(p) + '\n💺 *Poltrona(s):* ' + poltronas(ps) + (d.emb ? '\n📍 *Embarque:* ' + d.emb : '') + '\n💰 *Pago:* ' + brl(pago) + (fal >= 1 ? ' · *Falta:* ' + brl(fal) : ' · tudo pago 🎉') +
+    ok = await enviarTexto(aberta, '✅ *Sua reserva está confirmada!* Obrigado, ' + nome1(p) + '! 💙\n\n🚐 *Viagem:* ' + viagemDe(p) + '\n💺 *Poltrona(s):* ' + poltronas(ps) + (d.emb ? '\n📍 *Embarque:* ' + d.emb : '') + (ps.some((o) => (o.dados || {}).bonusFoto || (String((o.dados || {}).van) === '16' && (new Date(o.em).getTime() < Date.UTC(2026, 11, 30, 20, 0) || /^cana/i.test(String((o.dados || {}).cidade || (o.dados || {}).emb || ''))))) ? '\n🎁 *Bônus:* sessão fotográfica confirmada' : '') + '\n💰 *Pago:* ' + brl(pago) + (fal >= 1 ? ' · *Falta:* ' + brl(fal) : ' · tudo pago 🎉') +
       '\n\n🔗 Ver minha reserva: ' + linkReserva(p) + (grupo ? '\n👥 Grupo da excursão: ' + grupo : '') +
       '\n\n📸 Siga nosso Instagram: ' + INSTA + '\n💬 Dúvidas: fale com a Gusthavo Tour no ' + FONE);
     via = 'texto';
