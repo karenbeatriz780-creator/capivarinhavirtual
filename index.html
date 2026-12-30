@@ -1632,6 +1632,7 @@ button.me-btn{font-family:inherit;font-weight:800;cursor:pointer;}
 .mus-of li svg{width:18px;height:18px;flex:none;color:#13914F;margin-top:2px;}
 .mx-libera{display:flex;flex-direction:column;align-items:center;gap:.45rem;text-align:center;margin:1.1rem 0;padding:1.2rem 1rem;border-radius:20px;background:linear-gradient(180deg,rgba(255,211,107,.18),rgba(255,211,107,.06));border:2px solid #E9B94F;}
 .mx-libera b{font-size:1.2rem;}
+.mx-topo{margin:.9rem 0 .2rem}.mx-topo .mx-libera{margin:.7rem 0}.mx-topo-b .mx-btn{width:100%}.mx-topo-b .mx-share-row{width:100%}.mx-topo-b .mx-share-row .mx-btn{flex:1}.mx-topo-l{font-size:.85rem;color:inherit;opacity:.8;margin-top:.35rem;text-decoration:underline}
 .mx-libera span{font-size:.9rem;line-height:1.45;opacity:.92;}
 .mx-libera span b{font-size:inherit;}
 .mx-libera small{font-size:.78rem;opacity:.8;}
@@ -7629,7 +7630,7 @@ function mostrarProntoMt(){
   if(m.tem.quadro) h+='<div class="mt-ok"><b>🖼️ Seu quadro</b><span>Escolha a cor e baixe em alta qualidade. Imprima em A4 (papel fotográfico fica lindo).</span>'+
     '<div class="mt-temas">'+['creme','noite','rose'].map(function(t){ return '<button type="button" class="mt-tema'+(m.tema===t?' on':'')+'" data-tema="'+t+'"><i class="t-'+t+'"></i>'+({creme:'Creme',noite:'Noite',rose:'Rosé'})[t]+'</button>'; }).join('')+'</div>'+
     '<div class="mt-qd"><canvas id="mtCv"></canvas><div class="mt-qd-l" id="mtQdL">Montando o quadro…</div></div>'+
-    '<div class="mt-bts"><button type="button" class="mt-b1" id="mtBx">⬇ Baixar quadro (alta qualidade)</button></div></div>';
+    '<div class="mt-bts"><button type="button" class="mt-b1" id="mtBx">⬇ Baixar quadro (alta qualidade)</button><button type="button" class="mt-b1" id="mtPdf">📄 Baixar em PDF</button></div></div>';
   el('mtPronto').innerHTML=h;
   if(el('mtCp')) el('mtCp').onclick=function(){ copiar(link,'Link do clipe copiado!'); };
   if(m.tem.quadro){
@@ -7644,6 +7645,7 @@ function mostrarProntoMt(){
       m.tema=b.dataset.tema; el('mtPronto').querySelectorAll('[data-tema]').forEach(function(x){ x.classList.toggle('on',x===b); }); desenhar();
       fetch('/.netlify/functions/clipe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({acao:'salvar',id:m.id,n:m.fotos.length,tf:m.fotos.map(function(f){ return f.t; }),para:m.para,de:m.de,titulo:m.titulo||('Pra '+m.para),data:m.data,dedicatoria:m.dedicatoria,v:m.v,tema:m.tema})}).catch(function(){});
     }; });
+    el('mtPdf').onclick=function(){ var cv=el('mtCv'); if(!cv.width){ toast('Espere o quadro terminar de montar.'); return; } salvarArquivo(pdfDoCanvas(cv),'quadro-'+String(m.para||'musica').toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.pdf'); gaEvento('extras_baixou_quadro',{fmt:'pdf'}); };
     el('mtBx').onclick=function(){
       var cv=el('mtCv'); if(!cv.width){ toast('Espere o quadro terminar de montar.'); return; }
       cv.toBlob(function(b){ var a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='quadro-'+String(m.para||'musica').toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.png'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(a.href); },4000); gaEvento('extras_baixou_quadro',{tema:m.tema}); toast('Quadro baixado! 🖼️'); },'image/png');
@@ -12141,6 +12143,7 @@ function montarMusicaEntrega(g, opts){
         (g.musicaTrocadaEm?'<div class="mx-atual">✨ Música atualizada</div>':'')+
         '<h1 class="mx-tit">'+esc(titulo)+'</h1>'+
         '<div class="mx-sub">'+esc(sub)+'</div>'+
+        (cliente ? htmlTopoCliente(g) : '')+
         (avisoVence
           ? '<div class="mx-vence"><b>⚠️ Baixe suas músicas agora!</b>'+
               '<span>Elas ficam disponíveis aqui só por <b>15 dias</b>. Faltam <b>'+fmtDiasVence(vence-Date.now())+'</b>. Depois disso, <b>somem do site</b>.'+(faixas.length>1?' Cada música tem o botão ⬇ na lista abaixo.':'')+'</span>'+
@@ -12193,7 +12196,7 @@ function montarMusicaEntrega(g, opts){
               '<div class="mx-cq-pr"><s>R$ '+fmtPreco(EXTRAS_PIX.clipe.de+EXTRAS_PIX.quadro.de)+'</s><b>R$ '+fmtPreco(PRECO_CQ)+'</b><small>os dois</small></div>'+
               '<button type="button" class="mx-btn mx-btn-ouro" id="mxCq">🎁 Quero o clipe + retrato</button></div>'
           : '')+
-        (cliente && g.pago && (exsG(g)).length
+        (false && cliente && g.pago && (exsG(g)).length
           ? '<div class="mx-libera mx-extras"><span class="mx-lb-tag">🎁 SEUS EXTRAS</span><b>'+((exsG(g).indexOf('clipe')>=0&&exsG(g).indexOf('quadro')>=0)?'Seu clipe e seu quadro':(exsG(g).indexOf('clipe')>=0?'Seu clipe com fotos':'Seu quadro com QR Code'))+'</b>'+
               '<span>Toque pra ver, montar ou ajustar. Se você já mandou as fotos, está pronto.</span>'+
               '<a class="mx-btn mx-btn-ouro" href="#/montar/'+encodeURIComponent(g.id)+'">'+(exsG(g).indexOf('clipe')>=0?'📸 Abrir meu clipe':'🖼️ Abrir meu quadro')+'</a>'+
@@ -12213,7 +12216,7 @@ function montarMusicaEntrega(g, opts){
               '<span>Um livro personalizado com o nome e a foto, e a música tocando no QR Code de cada página.</span>'+
               '<button type="button" class="mx-btn" id="mxLivro">📚 Ver o livro</button></div>')
           : '')+
-        (cliente && temLiberadas(g)
+        (false && cliente && temLiberadas(g)
           ? (g.dobroUsado
               ? '<div class="mx-libera feito"><b>🎵 Suas outras 2 músicas</b><span>Você já criou as suas 2 músicas extras.</span><a class="mx-btn mx-btn-ouro" href="#/p/'+encodeURIComponent(g.dobroUsado)+'/c">Ouvir as outras 2 músicas</a></div>'
               : '<div class="mx-libera"><span class="mx-lb-tag">🎁 LIBERADAS</span><b>Crie suas outras 2 músicas</b>'+
@@ -12294,6 +12297,7 @@ function montarMusicaEntrega(g, opts){
     }).catch(function(){ volta(); location.href=linkBaixarMusica(g.id, f.v); });
   };
   var cp=el('mxCopiar'); if(cp) cp.onclick=function(){ copiar(linkReceber,'Link copiado!'); };
+  document.querySelectorAll('[data-qdbx]').forEach(function(b){ b.onclick=function(){ baixarQuadroDireto(g.id, b.dataset.qdbx, b); }; });
 
   if(cliente){
     /* 20/11: quadro '50% de desconto · 4 músicas por R$ 9,99' tirado — vale a de R$ 4,99 */
@@ -13548,6 +13552,66 @@ var MOLDURAS = [
   {id:'m4', nome:'4 fotos', fotos:4, desc:'Quatro momentos em volta do QR'}
 ];
 
+/* 30/12 (Gusthavo): quadro em PDF (A4) e download direto do quadro na página do cliente */
+function pdfDoCanvas(cv){
+  var du=cv.toDataURL('image/jpeg',0.92), bin=atob(du.split(',')[1]), jpg=new Uint8Array(bin.length);
+  for(var i=0;i<bin.length;i++) jpg[i]=bin.charCodeAt(i);
+  var W=595.28, H=841.89, iw=cv.width, ih=cv.height, sc=Math.min(W/iw,H/ih), dw=(iw*sc).toFixed(2), dh=(ih*sc).toFixed(2), dx=((W-iw*sc)/2).toFixed(2), dy=((H-ih*sc)/2).toFixed(2);
+  var enc=new TextEncoder(), partes=[], tam=0, offs=[];
+  function add(x){ var b=typeof x==='string'?enc.encode(x):x; partes.push(b); tam+=b.length; }
+  function obj(n,corpo){ offs[n]=tam; add(n+' 0 obj\n'+corpo+'\nendobj\n'); }
+  add('%PDF-1.4\n');
+  obj(1,'<< /Type /Catalog /Pages 2 0 R >>');
+  obj(2,'<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+  obj(3,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+W+' '+H+'] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>');
+  offs[4]=tam; add('4 0 obj\n<< /Type /XObject /Subtype /Image /Width '+iw+' /Height '+ih+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+jpg.length+' >>\nstream\n'); add(jpg); add('\nendstream\nendobj\n');
+  var cs='q '+dw+' 0 0 '+dh+' '+dx+' '+dy+' cm /Im0 Do Q';
+  obj(5,'<< /Length '+cs.length+' >>\nstream\n'+cs+'\nendstream');
+  var xr=tam, x='xref\n0 6\n0000000000 65535 f \n';
+  for(var k=1;k<=5;k++) x+=String(offs[k]).padStart(10,'0')+' 00000 n \n';
+  add(x+'trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n'+xr+'\n%%EOF');
+  return new Blob(partes,{type:'application/pdf'});
+}
+function salvarArquivo(b,nome){ var a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=nome; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(a.href); },8000); }
+function baixarQuadroDireto(id, fmt, bt){
+  var tx=bt?bt.innerHTML:''; if(bt){ bt.disabled=true; bt.textContent='⏳ Preparando o quadro…'; }
+  var volta=function(){ if(bt){ bt.disabled=false; bt.innerHTML=tx; } };
+  fetch('/.netlify/functions/clipe?id='+encodeURIComponent(id)).then(function(r){ return r.json(); }).then(function(x){
+    if(!x || !x.ok) throw new Error((x&&x.erro)||'falha');
+    if(!x.montado){ volta(); toast('Primeiro escolha a foto do quadro 📸'); location.hash='#/montar/'+encodeURIComponent(id); return; }
+    var d=x.dados||{}, link=location.origin+'/clipe.html?id='+encodeURIComponent(id), cv=document.createElement('canvas');
+    return carregarQuadroJs().then(function(){
+      return desenharQuadro(cv,{foto:x.fotos[0], titulo:d.titulo||('Pra '+(d.para||'')), sub:(d.de?d.de+' & ':'')+(d.para||''), data:d.data, qr:QRCodeGen.build(link,'M')}, d.tema||'creme');
+    }).then(function(){
+      var nome='quadro-'+String(d.para||'musica').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-');
+      if(fmt==='pdf') salvarArquivo(pdfDoCanvas(cv), nome+'.pdf');
+      else cv.toBlob(function(b){ salvarArquivo(b, nome+'.png'); },'image/png');
+      gaEvento('extras_baixou_quadro',{fmt:fmt||'png',de:'pagina'}); volta(); toast(fmt==='pdf'?'PDF do quadro baixado ✅':'Quadro baixado ✅');
+    });
+  }).catch(function(e){ volta(); toast('Não consegui preparar o quadro agora. Tente de novo.'); });
+}
+function htmlTopoCliente(g){
+  var h='', ex=exsG(g), cl=ex.indexOf('clipe')>=0, qd=ex.indexOf('quadro')>=0, linkC=location.origin+'/clipe.html?id='+encodeURIComponent(g.id);
+  if(temLiberadas(g)){
+    h+= g.dobroUsado
+      ? '<div class="mx-libera feito mx-topo-b"><b>🎵 Suas outras 2 músicas</b><span>Elas já estão prontas, pra ouvir e baixar.</span><a class="mx-btn mx-btn-ouro" href="#/p/'+encodeURIComponent(g.dobroUsado)+'/c">🎧 Ouvir e baixar as outras 2 músicas</a></div>'
+      : '<div class="mx-libera mx-topo-b"><span class="mx-lb-tag">🎁 JÁ ESTÃO PAGAS</span><b>Faça agora as suas outras 2 músicas</b>'+
+          '<span>Você comprou <b>4 músicas</b>. Crie as outras 2 com outra letra e outro estilo, pra quem você quiser.</span>'+
+          '<a class="mx-btn mx-btn-ouro" href="#/liberadas/'+encodeURIComponent(g.id)+'">🎵 Criar minhas outras 2 músicas</a></div>';
+  }
+  if(g.pago && cl) h+='<div class="mx-libera mx-extras mx-topo-b"><span class="mx-lb-tag">🎬 SEU CLIPE</span><b>Seu clipe com as fotos</b>'+
+      '<span>Baixe o vídeo direto no celular, do tamanho que quiser: <b>15 s, 30 s, 1 min ou a música completa</b>. Ou mande só o link.</span>'+
+      '<a class="mx-btn mx-btn-ouro" href="'+esc(linkC)+'&baixar=1" target="_blank" rel="noopener">⬇ Baixar o vídeo no celular</a>'+
+      '<div class="mx-share-row" style="margin-top:.5rem"><a class="mx-btn mx-btn-zap" href="https://wa.me/?text='+encodeURIComponent('Fiz uma surpresa pra você 🎵💝 '+linkC)+'" target="_blank" rel="noopener">'+IC.wpp+' Enviar o link</a>'+
+      '<a class="mx-btn" href="'+esc(linkC)+'" target="_blank" rel="noopener">▶ Ver o clipe</a></div>'+
+      '<a class="mx-topo-l" href="#/montar/'+encodeURIComponent(g.id)+'">📸 Escolher ou trocar as fotos</a></div>';
+  if(g.pago && qd) h+='<div class="mx-libera mx-extras mx-topo-b"><span class="mx-lb-tag">🖼️ SEU QUADRO</span><b>Seu quadro com QR Code</b>'+
+      '<span>Baixe em alta qualidade pra imprimir em A4. Aponta a câmera no QR e a música toca.</span>'+
+      '<div class="mx-share-row"><button type="button" class="mx-btn mx-btn-ouro" data-qdbx="png">⬇ Baixar o quadro</button>'+
+      '<button type="button" class="mx-btn" data-qdbx="pdf">📄 Baixar em PDF</button></div>'+
+      '<a class="mx-topo-l" href="#/montar/'+encodeURIComponent(g.id)+'">🎨 Trocar foto, nome ou cor</a></div>';
+  return h ? '<div class="mx-topo">'+h+'</div>' : '';
+}
 function exsG(g){ var e=(g.extrasPix||[]).slice(); if(extraPago(g.id,'cq','1')){ if(e.indexOf('clipe')<0) e.push('clipe'); if(e.indexOf('quadro')<0) e.push('quadro'); } return e; }
 var PRECO_CQ=7.99; /* clipe + retrato com QR depois da compra — tem que bater com criar-pagamento.mjs */
 var PRECO_SEMPRE=5; /* 24/11: música para sempre (tira o prazo de 15 dias) — tem que bater com criar-pagamento.mjs */

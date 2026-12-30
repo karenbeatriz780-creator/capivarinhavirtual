@@ -160,7 +160,7 @@ function escolherTrecho(){
  au.pause();var tot=au.duration&&isFinite(au.duration)?au.duration:180,dur=30,ini=0,prev=null;
  var box=document.createElement('div');box.className='vid';box.id='esc';
  box.innerHTML='<div class="vid-c esc"><b>'+L('🎬 Baixar o clipe','🎬 Download the clip')+'</b><small>'+L('Escolha o tamanho e o trecho da música','Pick the length and the part of the song')+'</small>'+
-  '<div class="esc-ops"><button data-d="30" class="on">30 s</button><button data-d="60">1 min</button><button data-d="0">'+L('Completa','Full song')+'</button></div>'+
+  '<div class="esc-ops"><button data-d="15">15 s</button><button data-d="30" class="on">30 s</button><button data-d="60">1 min</button><button data-d="0">'+L('Completa','Full song')+'</button></div>'+
   '<div class="esc-tr" id="escTr"><div class="esc-onda" id="escOnda"></div><div class="esc-sel" id="escSel"></div></div>'+
   '<div class="esc-tm"><span id="escIni">0:00</span><span id="escDica">'+L('arraste pra escolher onde começa','drag to choose where it starts')+'</span><span id="escFim">0:30</span></div>'+
   '<button class="esc-ouvir" id="escOuvir">▶ '+L('Ouvir o trecho','Play this part')+'</button>'+
