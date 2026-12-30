@@ -51,6 +51,7 @@ export async function aplicarGT(map, txid, valorPix, e2e) {
     }
   });
   await S.setJSON('pedidos', db);
+  try { const { avisarConfirmadaGT } = await import('./_gtzap.mjs'); for (const p of ps) if (p.status === 'confirmado') await Promise.race([avisarConfirmadaGT(db.lista, p), new Promise((r) => setTimeout(r, 6000))]); } catch (e) { console.error('zap reserva confirmada:', e && e.message); }
   for (const p of ps) await avisoGT(p.status === 'confirmado' && (p.dados || {}).confirmadoPix && !(p.dados.pagosEfi || []).slice(0, -1).length ? '✅ RESERVA CONFIRMADA (Pix recebido)' : (p.dados || {}).alertaPix ? '⚠️ Pix recebido, mas a poltrona já é de outra reserva' : '💰 Pagamento recebido', p, '💵 Pix de agora: ' + brl(((p.dados.pagosEfi || []).slice(-1)[0] || {}).valor || 0));
   const m = getStore('efi-txid'); await m.setJSON(txid, Object.assign({}, map, { pago: true, pagoEm: Date.now() })).catch(() => {});
   return { ok: true, ids: ps.map((p) => p.id), status: ps.map((p) => p.status) };

@@ -19,7 +19,13 @@ const LINK_CRIAR = SITE + '/#/criar/musica';
 
 const LINK_LIVRO = SITE + '/#/livro';
 
+// 30/12 (Gusthavo): o mesmo número atende a Capivarinha (músicas) e a Gusthavo Tour (viagens) → primeiro pergunta o assunto
 export async function boasVindas(para) {
+  return enviarBotoes(para,
+    'Oi! 😊 Seja bem-vindo(a)!\n\nO que você deseja?\n\n🎵 *Música personalizada*: Capivarinha Love\n🚐 *Verificar minha viagem*: Gusthavo Tour',
+    [['ini:cap', '🎵 Música'], ['ini:viagem', '🚐 Minha viagem']]);
+}
+export async function menuCapivarinha(para) {
   return enviarBotoes(para,
     'Oi! 💗 Seja bem-vindo(a) à *Capivarinha Love*!\n\nO que você procura?\n\n' +
     '🎵 *Música personalizada*: com o nome e a história de quem você ama\n' +
@@ -292,6 +298,8 @@ export async function tratarBot(msg) {
   if (id === 'pg:txt') { await limpar(de); await pagouTexto(de); return true; }
   if (id === 'ini:humano') { await limpar(de); await loja().setJSON('humano_' + chaveNum(de), { em: Date.now() }).catch(() => {}); await enviarTexto(de, '💬 Certo! Um atendente vai te responder por aqui assim que possível. Pode deixar sua mensagem 💗'); try { const { avisar } = await import('./_meta.mjs'); await avisar('💬 Cliente pediu atendente no WhatsApp: ' + de); } catch (e) {} return true; }
   if (id === 'pg:nao') { await limpar(de); await enviarTexto(de, 'Tudo bem! 💗 Pra pagar, toque no link da sua prévia e gere o Pix. Depois é só voltar aqui e me dizer que já pagou.'); return true; }
+  if (id === 'ini:cap') { await limpar(de); await menuCapivarinha(de); return true; }
+  if (id === 'ini:viagem') { await limpar(de); const { minhaViagemZap } = await import('./_gtzap.mjs'); await minhaViagemZap(de); return true; }
   if (id === 'ini:minha') { await limpar(de); await procurar(de); return true; }
   if (id === 'ini:criar' || id === 'ini:zap' || id === 'ini:musica') { await limpar(de); await mandarLinkCriar(de); return true; }
   if (id === 'ini:livro') { await limpar(de); await mandarLinkLivro(de); return true; }
@@ -332,6 +340,7 @@ export async function tratarBot(msg) {
     }
   }
   // texto livre: entende os pedidos mais comuns
+  if (/\b(viagem|excurs[aã]o|excursao|reserva|poltrona|po[cç]o azul|lagoa|japon[eê]s|van|gusthavo tour|passagem)\b/.test(baixo)) { await limpar(de); const { minhaViagemZap } = await import('./_gtzap.mjs'); await minhaViagemZap(de); return true; }
   const sa = baixo.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   if (/(ja|eu) (paguei|pague|paguei ja|comprei|fiz o pix|fiz o pagamento|transferi|mandei o pix)|\bpaguei\b|\bpago\b|fiz (o )?pix|fiz (o )?pagamento|nao (recebi|chegou|veio|enviou|enviaram|mandou|mandaram|liberou|apareceu)|recebi nao|cade|cad[eê]|ainda nada|nada ainda|demorando|ta demorando|nao recebi|minha musica|a musica (nao|ainda)|enviar (a|minha) musica|mandar (a|minha) musica|(problema|erro|ajuda|duvida).{0,30}(pagamento|pix|compra|musica)|comprovante|pix (feito|pago|enviado)|(mandei|enviei|fiz|paguei) (o )?pix|transferi|ja fiz a musica|vcs nao|voces nao/.test(sa)) { await pagouTexto(de); return true; }
   if (/(minha|receber|cad[eê]|enviar?|mandar?|n[aã]o (chegou|recebi)).{0,25}m[uú]sica|j[aá] (comprei|paguei)|^paguei|fiz o pix|fiz o pagamento/.test(baixo)) { await procurar(de); return true; }
