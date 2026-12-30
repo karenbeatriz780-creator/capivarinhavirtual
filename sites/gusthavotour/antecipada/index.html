@@ -23,9 +23,10 @@ input{width:100%;padding:14px;border:2px solid #C9DBEF;border-radius:12px;font-s
 .tot{display:flex;justify-content:space-between;align-items:baseline;margin-top:14px;font-weight:700}.tot b{font-size:26px;color:#0B3D6B}
 .inf{font-size:13px;color:#4a5b70;margin-top:8px}
 .pd{text-align:center}.pd .ic{font-size:54px}.pd h2{margin:6px 0;color:#15803D}
+.dv{display:inline-block;margin-top:10px!important;background:#FFB347;color:#0B2A47!important;font-weight:800;padding:8px 14px;border-radius:999px;font-size:15px}
 .tm{text-align:center;font-weight:700;color:#B45309;background:#FFF7ED;border:1px solid #FDBA74;border-radius:12px;padding:8px;margin:8px 0}
 </style></head><body>
-<div class="top"><img src="../logo.png" alt="Gusthavo Tour"><h1>Entrada do Poço Azul</h1><p>Compra antecipada · <span data-dia>09/01</span> · Riachão – MA</p></div>
+<div class="top"><img src="../logo.png" alt="Gusthavo Tour"><h1>Entrada do Poço Azul</h1><p>Compra antecipada · Riachão – MA</p><p class="dv" id="dv"></p></div>
 <div class="card" id="c">
  <div class="val"><small>Entrada do Complexo Poço Azul · <span data-dia>09/01</span></small><b>R$ 90</b><small>por pessoa · entra sem fila e a pulseira fica reservada no seu nome</small></div>
  <form id="f" novalidate>
@@ -44,7 +45,7 @@ input{width:100%;padding:14px;border:2px solid #C9DBEF;border-radius:12px;font-s
 (function(){
 var $=function(i){return document.getElementById(i)},F='/.netlify/functions/pedidos-gtour';
 var q=location.search,DIA=/[?&]d=27\b/.test(q)?'27/12':/[?&]d=19\b/.test(q)?'19/12':/[?&]d=0602\b/.test(q)?'06/02':/[?&]d=0802\b/.test(q)?'08/02':'09/01',TRIP={'19/12':'18/12','27/12':'26/12','09/01':'08/01','06/02':'05/02','08/02':'07/02'}[DIA];
-[].forEach.call(document.querySelectorAll('[data-dia]'),function(el){el.textContent=DIA});document.title='Entrada do Poço Azul · '+DIA+' · Gusthavo Tour';
+[].forEach.call(document.querySelectorAll('[data-dia]'),function(el){el.textContent=DIA});var NM={'08/01':'Excursão de sexta 08/01','05/02':'Excursão de Carnaval · sexta 05/02','07/02':'Excursão de Carnaval · domingo 07/02','18/12':'Excursão de 18/12','26/12':'Excursão de 26/12'},LK={'08/01':'','05/02':'?d=0602','07/02':'?d=0802'};$('dv').textContent='🗓️ '+(NM[TRIP]||'Excursão '+TRIP)+' · entrada no dia '+DIA;document.title='Entrada do Poço Azul · '+DIA+' · Gusthavo Tour';
 function e(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function brl(v){return 'R$ '+Number(v||0).toLocaleString('pt-BR',{minimumFractionDigits:Number(v)%1?2:0,maximumFractionDigits:2})}
 var N=1,VAL={};
@@ -55,9 +56,9 @@ $('qm').onclick=function(){if(N>1){N--;campos()}};$('qp').onclick=function(){if(
 /* acha a reserva pelo WhatsApp → poltronas e quantidade */
 var tm=0;$('tel').addEventListener('input',function(){clearTimeout(tm);var t=this.value.replace(/\D/g,'');if(t.length<10){$('rs').innerHTML='';return}tm=setTimeout(function(){
  fetch(F+'?minhas=1&tel='+t,{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){var L=((j&&j.reservas)||[]).filter(function(x){return x.data===TRIP});
-  if(!L.length){$('rs').innerHTML='<div class="rs no">Não achei reserva da excursão de '+TRIP+' nesse WhatsApp. Tudo bem: preencha a poltrona, se souber.</div>';return}
+  if(!L.length){var O=((j&&j.reservas)||[]).filter(function(x){return x.data&&x.data!==TRIP&&LK[x.data]!==undefined});if(O.length){$('rs').innerHTML='<div class="rs no">⚠️ Sua reserva é da <b>'+e(NM[O[0].data]||O[0].data)+'</b>, não da '+e(NM[TRIP]||TRIP)+'. <a href="./'+LK[O[0].data]+'" style="color:#9A3412;font-weight:800">Abrir a entrada certa →</a></div>';return}$('rs').innerHTML='<div class="rs no">Não achei reserva da '+e(NM[TRIP]||'excursão de '+TRIP)+' nesse WhatsApp. Tudo bem: preencha a poltrona, se souber.</div>';return}
   var ass=L.map(function(x){return x.assentos}).filter(Boolean).join(', '),n=ass.split(/[^0-9]+/).filter(Boolean).length;
-  $('rs').innerHTML='<div class="rs">✅ Achei sua reserva: '+e(L[0].van)+' · poltrona(s) <b>'+e(ass)+'</b></div>';if(!$('pol').value)$('pol').value=ass;if(n>1&&N===1){N=Math.min(8,n);campos()}}).catch(function(){})},500)});
+  $('rs').innerHTML='<div class="rs">✅ Achei sua reserva: <b>'+e(NM[TRIP]||TRIP)+'</b> · '+e(L[0].van)+' · poltrona(s) <b>'+e(ass)+'</b></div>';if(!$('pol').value)$('pol').value=ass;if(n>1&&N===1){N=Math.min(8,n);campos()}}).catch(function(){})},500)});
 $('f').addEventListener('submit',function(ev){ev.preventDefault();var b=$('go');$('er').textContent='';
  var pes=[];for(var i=0;i<N;i++){var v=VAL[i]||{};pes.push({nome:v.nome||'',cpf:v.cpf||''})}
  b.disabled=true;b.textContent='Gerando…';
@@ -66,7 +67,7 @@ $('f').addEventListener('submit',function(ev){ev.preventDefault();var b=$('go');
   if(j.jaPago){$('c').innerHTML='<div class="pd"><div class="ic">✅</div><h2>Entrada já paga</h2><p>'+e(j.nomes.join(', '))+' já está com a entrada de '+DIA+' confirmada.</p></div>';return}
   var svg='';try{svg=QRCodeGen.toSVG(j.pix,{ec:'M',quiet:2})}catch(_){}
   var fim=Date.now()+10*60000;
-  $('c').innerHTML='<div class="val"><small>'+j.qtd+' entrada(s) · '+DIA+'</small><b>'+brl(j.valor)+'</b></div><div class="ok">🎟️ '+e(j.nomes.join(', '))+(j.jaPagos&&j.jaPagos.length?'<br><small>Já pagas antes: '+e(j.jaPagos.join(', '))+'</small>':'')+'</div>'+
+  $('c').innerHTML='<div class="val"><small>'+j.qtd+' entrada(s) · '+e(NM[TRIP]||'')+' · entrada '+DIA+'</small><b>'+brl(j.valor)+'</b></div><div class="ok">🎟️ '+e(j.nomes.join(', '))+(j.jaPagos&&j.jaPagos.length?'<br><small>Já pagas antes: '+e(j.jaPagos.join(', '))+'</small>':'')+'</div>'+
    '<div class="tm" id="tm">⏱️ Pague em até 10:00</div><div class="qr">'+svg+'</div><div class="cc" id="cc">'+e(j.pix)+'</div><button class="bt" id="cp">📋 Copiar Pix copia e cola</button>'+
    '<p class="st">'+(j.efi?'Pix automático: assim que pagar, a confirmação aparece aqui e chega no seu WhatsApp.':'Pix em nome de GUSTHAVO TOUR. Depois de pagar, mande o comprovante no WhatsApp (94) 99115-6831.')+'</p>';
   var it=setInterval(function(){var r=Math.max(0,fim-Date.now()),m=Math.floor(r/60000),s=Math.floor(r%60000/1000);var el=$('tm');if(el)el.textContent=r?'⏱️ Pague em até '+m+':'+('0'+s).slice(-2):'⏱️ O tempo acabou. Toque em voltar e gere de novo.';if(!r)clearInterval(it)},1000);

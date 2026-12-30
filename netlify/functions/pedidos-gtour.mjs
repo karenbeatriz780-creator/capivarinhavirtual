@@ -338,7 +338,7 @@ export default async (req) => {
       let x = A.lista.find((y) => y.cpf === pp.cpf && (y.dia || '19/12') === dia && y.status !== 'cancelado');
       if (x && x.status === 'pago') { ja.push(x); continue; }
       if (!x) { A.seq = (A.seq || 0) + 1; x = { id: 'AC' + String(A.seq).padStart(3, '0'), cpf: pp.cpf, valor: ANT_VALOR, item: 'Entrada Complexo Poço Azul', dia, status: 'pendente', criado: Date.now() }; A.lista.push(x); }
-      Object.assign(x, { nome: pp.nome, tel: tel || x.tel || '', poltrona: pol || x.poltrona || assRes || '', reserva: reserva || x.reserva || '', grp });
+      Object.assign(x, { nome: pp.nome, tel: tel || x.tel || '', poltrona: pol || x.poltrona || assRes || '', reserva: reserva || x.reserva || '', grp, viagem: dtV, van: rs[0] ? String(VANS[vanDe(rs[0].dados.van)].nome || '').replace(/ · \d\d\/\d\d$/, '') : (x.van || '') });
       novos.push(x);
     }
     await S.setJSON('antecipadas', A);

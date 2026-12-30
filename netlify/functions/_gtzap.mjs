@@ -179,7 +179,7 @@ export async function avisarEntradaGT(ids) {
   if (!xs.length) return 'sem';
   const x0 = xs[0], dia = x0.dia || '', nomes = xs.map((x) => x.nome).join(', ');
   const pagosDia = ((A && A.lista) || []).filter((x) => x.dia === dia && x.status === 'pago').length;
-  const adm = '🎟️ *ENTRADA ANTECIPADA PAGA* (Pix automático)\n\n👥 ' + xs.length + ' entrada(s): ' + nomes + '\n📱 ' + (x0.tel || '—') + (x0.tel ? '\nhttps://wa.me/55' + x0.tel : '') + (x0.reserva ? '\n🚐 Reserva ' + x0.reserva + (x0.poltrona ? ' · poltrona(s) ' + x0.poltrona : '') : (x0.poltrona ? '\n💺 Poltrona(s) ' + x0.poltrona : '\n⚠️ Não achei reserva nesse WhatsApp')) + '\n💰 ' + brl(xs.length * (x0.valor || 90)) + ' · dia ' + dia + '\n📊 Entradas pagas do dia ' + dia + ': ' + pagosDia;
+  const adm = '🎟️ *ENTRADA ANTECIPADA PAGA* (Pix automático)\n\n👥 ' + xs.length + ' entrada(s): ' + nomes + '\n📱 ' + (x0.tel || '—') + (x0.tel ? '\nhttps://wa.me/55' + x0.tel : '') + (x0.reserva ? '\n🚐 Reserva ' + x0.reserva + (x0.poltrona ? ' · poltrona(s) ' + x0.poltrona : '') : (x0.poltrona ? '\n💺 Poltrona(s) ' + x0.poltrona : '\n⚠️ Não achei reserva nesse WhatsApp')) + '\n🗓️ Excursão de ' + (x0.viagem || '?') + ' · entrada do dia ' + dia + (x0.van ? ' · ' + x0.van : '') + '\n💰 ' + brl(xs.length * (x0.valor || 90)) + '\n📊 Entradas pagas do dia ' + dia + ': ' + pagosDia;
   if (!(await zap().get('gtentadm_' + x0.id, { type: 'json' }).catch(() => null))) { await zap().setJSON('gtentadm_' + x0.id, { em: Date.now() }).catch(() => {}); for (const n of ['5591988039960', '5594991156831']) await enviarTexto(n, adm).catch(() => {}); }
   const para = numZap(x0.tel); if (!para) return 'sem';
   if (await zap().get('gtent_' + x0.id, { type: 'json' }).catch(() => null)) return 'ja';
