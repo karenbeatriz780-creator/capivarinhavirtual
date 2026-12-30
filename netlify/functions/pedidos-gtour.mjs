@@ -21,7 +21,7 @@ const VANS = { '1': { total: 15, fixos: [1, 2], nome: 'Van 1 · 15 lugares', dat
   // 2ª saída: 26/12 → 27/12 (confirmada em 12/12)
   '5': { total: 20, fixos: [1, 2], nome: 'Van 1 · 20 lugares · 26/12', data: '26/12' } /* 24/12: era de 15, virou de 20 com a mesma numeração */, '6': { total: 20, fixos: [], nome: 'Van 2 · 20 lugares · 26/12', data: '26/12' }, '7': { total: 20, fixos: [], nome: 'Van 3 · 20 lugares · 26/12', data: '26/12' },
   // Carolina · Poço Azul 08/01 (sexta 19h → sábado no complexo): 4 vans de 20; organização nas poltronas 1 e 2 da Van 1
-  '12': { total: 20, fixos: [1, 2], nome: 'Van 1 · 20 lugares · 08/01', data: '08/01' }, '13': { total: 20, fixos: [], nome: 'Van 2 · 20 lugares · 08/01', data: '08/01' }, '14': { total: 20, fixos: [], nome: 'Van 3 · 20 lugares · 08/01', data: '08/01' }, '15': { total: 20, fixos: [], nome: 'Van 4 · 20 lugares · 08/01', data: '08/01' }, '16': { total: 18, fixos: [], nome: 'Van Executiva · 18 lugares · 08/01', vip: 349, vipCanaa: 399, data: '08/01' },
+  '12': { total: 20, fixos: [1, 2], nome: 'Van 1 · 20 lugares · 08/01', data: '08/01' }, '13': { total: 20, fixos: [], nome: 'Van 2 · 20 lugares · 08/01', data: '08/01' }, '14': { total: 20, fixos: [], nome: 'Van 3 · 20 lugares · 08/01', data: '08/01' }, '15': { total: 20, fixos: [], nome: 'Van Canaã · 20 lugares · 08/01', data: '08/01' }, '16': { total: 18, fixos: [], nome: 'Van Executiva · 18 lugares · 08/01', vip: 349, vipCanaa: 399, data: '08/01' },
   // 30/12 Carnaval 2027: Poço Azul bate e volta 05/02 (sex→sáb) e 07/02 (dom→seg) · Lagoa do Japonês 06/02 (sáb → volta seg à noite)
   '17': { total: 20, fixos: [1, 2], nome: 'Van 1 · 20 lugares · 05/02', data: '05/02' }, '18': { total: 20, fixos: [], nome: 'Van 2 · 20 lugares · 05/02', data: '05/02' },
   '19': { total: 20, fixos: [1, 2], nome: 'Van 1 · 20 lugares · 07/02', data: '07/02' }, '20': { total: 20, fixos: [], nome: 'Van 2 · 20 lugares · 07/02', data: '07/02' },
@@ -562,6 +562,14 @@ export default async (req) => {
   const dados = {}; Object.entries(b.dados || {}).slice(0, 20).forEach(([k, v]) => { dados[limpa(k, 20)] = limpa(v, 300); });
   if (vanDe(dados.van) === '16' && /^cana/i.test(String(dados.cidade || dados.emb || ''))) dados.bonusFoto = 'Sim · bônus da Van Executiva (sai de Canaã)'; // 30/12
   const filled = Object.values(dados).filter(Boolean).length; if (filled < 2) return json({ erro: 'Preencha os dados.' }, 400);
+  { // 30/12 (Gusthavo): Van Canaã (15) só pra quem embarca em Canaã; quem embarca em Canaã vai na Van Canaã ou na Executiva; Executiva só Canaã, Parauapebas e Marabá
+    const vv = vanDe(dados.van), ce = String(dados.cidade || dados.emb || ''), ca = /^cana/i.test(ce);
+    if (VANS[vv] && VANS[vv].data === '08/01') {
+      if (vv === '15' && !ca) return json({ erro: 'A Van Canaã é só para quem embarca em Canaã dos Carajás. Escolha outra van.' }, 400);
+      if (ca && vv !== '15' && vv !== '16') return json({ erro: 'Quem embarca em Canaã vai na Van Canaã ou na Van Executiva.' }, 400);
+      if (vv === '16' && ce && !ca && !/^(parauapebas|marab)/i.test(ce)) return json({ erro: 'A Van Executiva sai de Canaã, Parauapebas e Marabá.' }, 400);
+    }
+  }
   // 30/12: o site manda de novo a mesma reserva (internet caiu / demorou) → devolve a que já foi criada, com o Pix, sem duplicar
   if (dados.ck) {
     const ja = db.lista.find((x) => x.status === 'novo' && x.dados && x.dados.ck === dados.ck && Date.now() - new Date(x.em).getTime() < 3600000);
