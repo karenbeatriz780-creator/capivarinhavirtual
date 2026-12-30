@@ -33,7 +33,7 @@ export const linkReserva = (p) => SITE_GT + 'reserva/?r=' + p.id + '-' + String(
 const nome1 = (p) => String((p.dados || {}).nome || '').trim().split(/\s+/)[0] || 'tudo bem';
 
 // ---------- modelos (aprovação da Meta) ----------
-const M_CONF = 'gt_reserva_confirmada_v2', M_COB = 'gt_segunda_parcela_v1';
+const M_CONF1 = 'gt_reserva_confirmada_v1', M_CONF = 'gt_reserva_confirmada_v2', M_COB = 'gt_segunda_parcela_v1';
 const MODELOS = {
   [M_CONF]: {
     name: M_CONF, language: 'pt_BR', category: 'UTILITY',
@@ -53,7 +53,7 @@ const MODELOS = {
   }
 };
 // 'APPROVED' | 'PENDING' | 'REJECTED' | 'erro' — cria se não existir; confere no máximo a cada 15 min
-export async function statusModeloGT(nome, forcar) {
+export async function statusModeloGT(nome, forcar, soConsulta) {
   const k = 'modelo_' + nome, c = await zap().get(k, { type: 'json' }).catch(() => null);
   if (!forcar && c && (c.status === 'APPROVED' ? Date.now() - c.em < 6 * 3600e3 : Date.now() - c.em < 15 * 60e3)) return c.status;
   const token = (process.env.WHATSAPP_TOKEN || '').trim(); let status = 'erro', motivo = '';
@@ -63,6 +63,7 @@ export async function statusModeloGT(nome, forcar) {
     const t = (g.data || []).find((x) => x.name === nome);
     if (t) { status = t.status; motivo = t.rejected_reason && t.rejected_reason !== 'NONE' ? t.rejected_reason : ''; }
     else if (g.error) throw new Error(g.error.message);
+    else if (soConsulta || !MODELOS[nome]) status = 'sem';
     else {
       const cr = await (await fetch('https://graph.facebook.com/' + VERSAO + '/' + w + '/message_templates', { method: 'POST', headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' }, body: JSON.stringify(MODELOS[nome]) })).json();
       if (cr.error) throw new Error(cr.error.error_user_msg || cr.error.message);
@@ -108,6 +109,8 @@ export async function avisarConfirmadaGT(lista, p) {
       '\n\n🔗 Ver minha reserva: ' + linkReserva(p) + (grupo ? '\n👥 Grupo da excursão: ' + grupo : '') +
       '\n\n📸 Siga nosso Instagram: ' + INSTA + '\n💬 Dúvidas: fale com a Gusthavo Tour no ' + FONE);
     via = 'texto';
+  } else if ((await statusModeloGT(M_CONF)) !== 'APPROVED' && (await statusModeloGT(M_CONF1, false, true)) === 'APPROVED') { // 30/12: o v1 já aprovado (botão abre o Pix/reserva) enquanto o v2 não sai
+    ok = await chamarModelo(para, M_CONF1, [nome1(p), viagemDe(p), poltronas(ps), brl(pago), fal >= 1 ? brl(fal) : 'nada, tudo pago'], chave); via = 'modelo v1';
   } else if ((await statusModeloGT(M_CONF)) === 'APPROVED') {
     ok = await chamarModelo(para, M_CONF, [nome1(p), viagemDe(p), poltronas(ps), brl(pago), fal >= 1 ? brl(fal) : 'nada, tudo pago'], p.id + '-' + String(d.tel || '').replace(/\D/g, '').slice(-4)); via = 'modelo';
   } else return 'espera';
