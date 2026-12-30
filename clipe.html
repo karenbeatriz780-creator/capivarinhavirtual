@@ -197,7 +197,11 @@ function gerarVideo(DURq,INI){
  try{ac.resume&&ac.resume()}catch(e){}
  var MAXF=pc?900:720;function reduz(img,m){var k=Math.min(1,m/Math.max(img.width||1,img.height||1)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.width*k));c.height=Math.max(1,Math.round(img.height*k));c.getContext('2d').drawImage(img,0,0,c.width,c.height);img.src='';return c}
  function fotosUmaPorVez(){var out=[];return FOTOS.reduce(function(p,u){return p.then(function(){return carregaImg(u).then(function(im){out.push(reduz(im,MAXF))})})},Promise.resolve()).then(function(){return out})}
- Promise.all([fotosUmaPorVez(),fetch(au.src).then(function(r){return r.arrayBuffer()}).then(function(b){return new Promise(function(ok,er){ac.decodeAudioData(b,ok,er)})})]).then(function(r){
+ /* 30/12: baixa a música INTEIRA (sem cache: o player do celular guarda só pedaços e o vídeo saía com 4 s) e mantém a tela acesa enquanto grava */
+ var wl=null;try{if(navigator.wakeLock)navigator.wakeLock.request('screen').then(function(w){wl=w}).catch(function(){})}catch(e){}
+ var durAu=au.duration&&isFinite(au.duration)?au.duration:0;
+ function baixaAudio(n){var u=au.src+(au.src.indexOf('?')>=0?'&':'?')+'inteira='+Date.now();return fetch(u,{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('audio');return r.arrayBuffer()}).then(function(b){return new Promise(function(ok,er){ac.decodeAudioData(b,ok,er)})}).then(function(ab){if(durAu>20&&ab.duration<durAu*0.9&&n>0)return baixaAudio(n-1);return ab})}
+ Promise.all([fotosUmaPorVez(),baixaAudio(2)]).then(function(r){
   if(cancel)return;var ab=r[1];
   var fs=r[0];
   var fundos=fs.map(function(im){var p=document.createElement('canvas');p.width=45;p.height=80;var q=p.getContext('2d'),k=Math.max(45/im.width,80/im.height)*1.1;q.drawImage(im,(45-im.width*k)/2,(80-im.height*k)/2,im.width*k,im.height*k);
@@ -234,7 +238,7 @@ function gerarVideo(DURq,INI){
    var cy=by+170,cx=Wv/2;x.fillStyle='#fff';x.beginPath();x.arc(cx,cy,52,0,7);x.fill();x.fillStyle='#120a10';x.fillRect(cx-17,cy-22,12,44);x.fillRect(cx+5,cy-22,12,44);
    if(DED){x.fillStyle='rgba(255,255,255,.9)';x.font='italic 26px Georgia, serif';x.textAlign='center';var linha=DED.length>60?DED.slice(0,58)+'…':DED;x.fillText(linha,Wv/2,cy+120);x.textAlign='left'}
    $('vidB').style.width=Math.min(100,t/DUR*100)+'%';raf=requestAnimationFrame(quadro)}
-  rec.onstop=function(){cancelAnimationFrame(raf);try{localStorage.removeItem('clipe_gerando')}catch(e){}try{src.stop()}catch(e){}try{ac.close()}catch(e){}
+  rec.onstop=function(){cancelAnimationFrame(raf);try{wl&&wl.release()}catch(e){}try{localStorage.removeItem('clipe_gerando')}catch(e){}try{src.stop()}catch(e){}try{ac.close()}catch(e){}
    if(cancel)return;var tp=((rec&&rec.mimeType)||mime||'video/webm').split(';')[0],ext=tp.indexOf('mp4')>=0?'mp4':'webm',blob=new Blob(pedacos,{type:tp});
    var nome=L('musica-','song-')+(D.para||'presente').toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.'+ext,file=null;try{file=new File([blob],nome,{type:tp})}catch(e){}
    txt('vidT',L('✅ Seu vídeo está pronto!','✅ Your video is ready!'));txt('vidS',ext==='mp4'?L('Toque abaixo para salvar ou postar no Status.','Tap below to save or post it.'):L('Toque abaixo para salvar. Se o WhatsApp não aceitar, abra este link no Chrome atualizado.','Tap below to save it.'));
