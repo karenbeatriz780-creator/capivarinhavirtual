@@ -503,19 +503,23 @@ html.wzlock,html.wzlock body{overflow:hidden!important;overscroll-behavior:none}
 .vc.esg{opacity:.55;filter:grayscale(.6);cursor:not-allowed;position:relative}
 .vc.esg:after{content:"LOTADA";position:absolute;top:10px;right:10px;background:#d14343;color:#fff;font:900 11px Inter,system-ui,sans-serif;letter-spacing:.08em;padding:4px 8px;border-radius:999px}
 .vc.esg small{color:#d14343!important;font-weight:800}
-/* 30/12 aceite antes do Pix */
-.ace{margin:16px 0 6px;border:2px solid #F5C26B;background:#FFF8EC;border-radius:18px;padding:14px 14px 12px;color:#0B2A47;font-size:14px;line-height:1.4}
-.ace.on{border-color:#1aa36b;background:#F0FBF5}
-.aceh{margin:0 0 10px;font-weight:900;font-size:16px}
-.acg{display:grid;grid-template-columns:1fr 1fr;gap:10px}.acg b{display:block;margin-bottom:4px}.acg ul{margin:0;padding:0 0 0 16px}.acg li{margin:2px 0;font-size:13px}
-@media(max-width:520px){.acg{grid-template-columns:1fr}}
-.acew{margin:10px 0 0;background:#FDECEC;border:1px solid #F3B4B4;color:#8a1f1f;border-radius:12px;padding:9px 11px;font-size:13.5px}
-.acep{margin-top:10px}.acep summary{cursor:pointer;font-weight:800}.acep ul{margin:6px 0 0;padding-left:18px}.acep li{margin:3px 0;font-size:13px}
-.acek{display:flex;gap:10px;align-items:flex-start;margin-top:12px;background:#fff;border:2px solid #C9DBEF;border-radius:14px;padding:12px;cursor:pointer;font-weight:600}
-.acek input{width:24px;height:24px;flex:none;margin:0;accent-color:#1aa36b}
-.ace.on .acek{border-color:#1aa36b}
+/* 30/12 aceite antes do Pix (v2) */
+.ace,.ace *{box-sizing:border-box;min-width:0}
+.ace{width:100%;max-width:100%;overflow:hidden;margin:14px 0 6px;border:1.5px solid #DCE6F0;background:#fff;border-radius:16px;padding:14px;color:#0B2A47;font-size:14px;line-height:1.4;box-shadow:0 4px 14px -8px rgba(11,42,71,.25)}
+.ace.on{border-color:#1aa36b}
+.ac1{display:flex;gap:10px;align-items:flex-start}.aci{font-size:22px;line-height:1}.ac1 b{display:block;font-size:15px}.ac1 small{display:block;color:#5b6b7c;font-size:13px;margin-top:2px}.ac1 small b{display:inline;font-size:13px;color:#b42318}
+.acv{display:inline-flex;align-items:center;gap:4px;margin:8px 0 0 32px;padding:0;border:0;background:none;color:#0B6BCB;font:700 13.5px Inter,system-ui,sans-serif;cursor:pointer}
+.acv span{display:inline-block;transition:transform .2s}.acv.on span{transform:rotate(180deg)}
+.acd{margin-top:10px;border-top:1px solid #EEF2F6;padding-top:10px;max-height:46vh;overflow:auto;-webkit-overflow-scrolling:touch}
+.acg{display:grid;grid-template-columns:1fr;gap:8px}.acg b{display:block;margin-bottom:3px;font-size:13.5px}.acg ul,.acp ul{margin:0;padding:0 0 0 18px}.acg li,.acp li{margin:2px 0;font-size:12.5px;color:#334a5e}
+.acp{margin-top:10px}.acp>b{display:block;font-size:13.5px;margin-bottom:3px}
+.acew{margin:8px 0 0;background:#FDF1F1;color:#8a1f1f;border-radius:10px;padding:8px 10px;font-size:12.5px}
+.acek{display:flex!important;flex-direction:row!important;gap:10px;align-items:center;margin:12px 0 0!important;padding:12px!important;background:#F6F9FC;border:1.5px solid #DCE6F0;border-radius:12px;cursor:pointer;font-weight:700;font-size:13.5px;width:100%}
+.acek input{-webkit-appearance:checkbox!important;appearance:auto!important;width:22px!important;height:22px!important;min-width:22px!important;max-width:22px!important;flex:0 0 22px!important;margin:0!important;padding:0!important;accent-color:#1aa36b;border:0!important;box-shadow:none!important}
+.acek span{flex:1 1 auto}
+.ace.on .acek{background:#EEFAF3;border-color:#1aa36b}
 .blk{opacity:.5!important;filter:grayscale(.5)}
-.ace.sh{animation:aceSh .5s}@keyframes aceSh{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.ace.sh{animation:aceSh .5s}@keyframes aceSh{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
 /* 30/12 vídeo da van */
 .vvb{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:10px 0 12px;padding:13px;border-radius:14px;border:2px dashed #9FC3E6;background:#F2F8FF;color:#0B3D6B;font:800 15px Inter,system-ui,sans-serif;cursor:pointer}
 .vvb small{background:#0B3D6B;color:#fff;border-radius:999px;padding:2px 8px;font-size:11px;font-weight:800}
@@ -526,6 +530,8 @@ html.wzlock,html.wzlock body{overflow:hidden!important;overscroll-behavior:none}
 .vvc video{width:100%;max-height:72vh;border-radius:12px;background:#000;display:block}
 .vvc small{display:block;margin-top:8px;color:#5b6b7c;font-size:12.5px}
 .vvx{position:absolute;right:-6px;top:-10px;width:38px;height:38px;border-radius:50%;border:0;background:#fff;box-shadow:0 4px 14px rgba(0,0,0,.35);font-size:24px;line-height:1;cursor:pointer;color:#0B2A47}
+.acd{max-height:none!important;overflow:visible!important}
+html,body{overflow-x:clip;max-width:100%}
 </style></head>
 <body>
 <header class="hd" id="hd"><div class="wrap hdw"><a href="#topo" class="lg"><img src="logo.png" alt="Gusthavo Tour" width="480" height="325"></a>
@@ -696,11 +702,11 @@ html.wzlock,html.wzlock body{overflow:hidden!important;overscroll-behavior:none}
 <div class="rcpg"><div class="rs50"><small id="sinl">1ª parcela (50%) · pagar agora</small><b id="sin">R$ 0</b></div><div class="rs2" id="rs2" hidden><small>2ª parcela (50%) · antes da viagem</small><b id="sin2">R$ 0</b></div></div>
 <p class="rcs" id="rcs" hidden></p>
 <div hidden><span id="qtd"></span><div id="rsfx"><b id="fxv"></b></div></div></div>
-<div class="ace" id="ace"><p class="aceh">⚠️ Leia antes de gerar o Pix</p>
-<div class="acg"><div><b>✅ Incluso</b><ul id="aceI"></ul></div><div><b>❌ Não incluso</b><ul id="aceN"></ul></div></div>
-<p class="acew" id="aceW"></p>
-<details class="acep" open><summary>Política de cancelamento e reembolso</summary><ul><li>Você pode <b>cancelar em até 24 horas</b> depois da reserva e recebe o valor de volta, desde que faltem mais de 7 dias para a viagem.</li><li>Depois das primeiras 24 horas, <b>não devolvemos o valor pago</b>, mas você pode <b>remarcar</b> para uma próxima viagem ao mesmo destino (em até 6 meses) ou <b>passar a vaga</b> para outra pessoa.</li><li>Faltando <b>7 dias ou menos</b>, não é possível cancelar, remarcar nem transferir.</li><li>Quem <b>não comparecer</b> no horário e local de embarque, sem avisar, perde o valor pago.</li></ul></details>
-<label class="acek"><input type="checkbox" id="aceOk"><span>Li o que está incluso e o que <b>não</b> está incluso e <b>concordo</b> com a política de cancelamento e reembolso.</span></label></div>
+<div class="ace" id="ace"><div class="ac1"><span class="aci">📋</span><div><b>Termos da viagem</b><small id="aceS">O que está incluso e política de cancelamento</small></div></div>
+<button type="button" class="acv" id="acv">Ver detalhes <span>⌄</span></button>
+<div class="acd" id="acd" hidden><div class="acg"><div><b>✅ Incluso</b><ul id="aceI"></ul></div><div><b>❌ Não incluso</b><ul id="aceN"></ul></div></div><p class="acew" id="aceW"></p>
+<div class="acp"><b>Política de cancelamento e reembolso</b><ul><li>Você pode <b>cancelar em até 24 horas</b> depois da reserva e recebe o valor de volta, desde que faltem mais de 7 dias para a viagem.</li><li>Depois das primeiras 24 horas, <b>não devolvemos o valor pago</b>, mas você pode <b>remarcar</b> para uma próxima viagem ao mesmo destino (em até 6 meses) ou <b>passar a vaga</b> para outra pessoa.</li><li>Faltando <b>7 dias ou menos</b>, não é possível cancelar, remarcar nem transferir.</li><li>Quem <b>não comparecer</b> no horário e local de embarque, sem avisar, perde o valor pago.</li></ul></div></div>
+<label class="acek"><input type="checkbox" id="aceOk"><span>Li e concordo com os termos da viagem e a política de cancelamento.</span></label></div>
 <div class="acb"><button class="bt bt-p" data-m="zap"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 4 4-4 4-4-4z"/><path d="m3 12 4-4 4 4-4 4zM13 12l4-4 4 4-4 4zM12 13l4 4-4 4-4-4z"/></svg>Reservar e gerar o Pix</button></div>
 <p class="acn">O Pix aparece na hora. Depois de pagar, toque em <b>Já paguei</b> e envie o comprovante no WhatsApp.</p>
 <p class="msg" id="msg" role="status"></p></div><div class="wzn" id="wzn"><p class="msg" id="wzm" role="status"></p><div class="wznr"><div class="wzs" id="wzs"></div><button type="button" class="wzc" id="wzc">Continuar</button></div></div>
@@ -1209,11 +1215,11 @@ $('#fa').addEventListener('submit',function(e){e.preventDefault();var pr=e.targe
  function fill(){var lg=typeof LGD==='function'&&LGD(DT),I,N,W;
   if(lg){I=['Transporte ida e volta','Entrada na lagoa nos 2 dias','Área reservada para acampar','Guia acompanhando o grupo','Sessão fotográfica','Água'];N=['Barraca (cada um leva a sua)','Alimentação','Passeios no local (barco, stand up, tirolesa, quadriciclo) e chalé'];W=''}
   else{I=['Transporte ida e volta em van com ar-condicionado','Traslado até o Complexo Poço Azul','Água mineral','Guia acompanhando o grupo'];N=['<b>Entrada do Complexo Poço Azul</b> (R$ 90 antecipada com a gente ou R$ 100 na hora)','Alimentação e bebidas','Passeios pagos à parte no complexo','Fotos e drone (opcional, à parte)','Despesas pessoais'];W='🎟️ Atenção: a <b>entrada do Complexo Poço Azul NÃO está inclusa</b> no valor da viagem. Ela é paga à parte.'}
-  $('#aceI').innerHTML=I.map(function(x){return '<li>'+x+'</li>'}).join('');$('#aceN').innerHTML=N.map(function(x){return '<li>'+x+'</li>'}).join('');var w=$('#aceW');w.innerHTML=W;w.hidden=!W}
+  $('#aceI').innerHTML=I.map(function(x){return '<li>'+x+'</li>'}).join('');$('#aceN').innerHTML=N.map(function(x){return '<li>'+x+'</li>'}).join('');var w=$('#aceW');w.innerHTML=W;w.hidden=!W;$('#aceS').innerHTML=lg?'Entrada da lagoa inclusa · barraca e alimentação à parte':'A <b>entrada do Poço Azul não está inclusa</b> (paga à parte)'}
  function st(){var c=$('#wzc'),last=c&&c.classList.contains('pix');if(c)c.classList.toggle('blk',last&&!ok.checked);var z=$('[data-m=zap]');if(z)z.classList.toggle('blk',!ok.checked);$('#ace').classList.toggle('on',ok.checked)}
  function barra(e){var c=e.target.closest&&e.target.closest('[data-m=zap],#wzc');if(!c)return;if(c.id==='wzc'&&!c.classList.contains('pix'))return;fill();if(ok.checked)return;e.preventDefault();e.stopImmediatePropagation();var a=$('#ace');a.classList.remove('sh');void a.offsetWidth;a.classList.add('sh');a.scrollIntoView({behavior:'smooth',block:'center'});if(typeof toast==='function')toast('Marque "concordo" para gerar o Pix')}
  document.addEventListener('click',barra,true);var fr=$('#fr');if(fr)fr.addEventListener('submit',function(e){if(!ok.checked){e.preventDefault();e.stopImmediatePropagation()}},true);
- ok.addEventListener('change',st);$$('.dt').forEach(function(b){b.addEventListener('click',function(){setTimeout(fill,0)})});fill();st();setInterval(st,500)})();
+ ok.addEventListener('change',st);$('#acv').onclick=function(){var d=$('#acd'),o=d.hidden;d.hidden=!o;this.classList.toggle('on',o);this.firstChild.textContent=o?'Ver menos ':'Ver detalhes '};$$('.dt').forEach(function(b){b.addEventListener('click',function(){setTimeout(fill,0)})});fill();st();setInterval(st,500)})();
 
 /* 30/12: vídeo de exemplo da van escolhida */
 (function(){var b=$('#vvb');if(!b)return;var ex=function(){return typeof VIPV!=='undefined'&&VIPV[VAN]};
