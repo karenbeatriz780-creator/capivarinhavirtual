@@ -12,7 +12,7 @@ button,.bt{display:block;width:100%;padding:14px;border:0;border-radius:12px;bac
 (function(){var k=new URLSearchParams(location.search).get('k')||'',c=document.getElementById('c');
 function e(s){return String(s==null?'':s).replace(/[&<>"]/g,function(x){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[x]})}
 function brl(v){return 'R$ '+Number(v||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}
-function info(j){var lg=/lagoa/i.test(j.viagem||'')||j.data==='25/03',dt=String(j.data||''),ent=dt==='08/01'?'09':'';
+function info(j){var lg=/lagoa/i.test(j.viagem||'')||j.data==='25/03'||j.data==='06/02',dt=String(j.data||''),ent=dt==='08/01'?'09':'';
  var inc=lg?['Transporte ida e volta','Entrada na lagoa nos 2 dias','Área reservada para acampar','Guia acompanhando o grupo','Sessão fotográfica','Água']:['Transporte ida e volta em van com ar-condicionado','Traslado até o Complexo Poço Azul','Água mineral','Guia acompanhando o grupo','Acompanhamento do grupo do início ao fim'];
  var nao=lg?['Barraca (cada um leva a sua)','Alimentação','Passeios no local (barco, stand up, tirolesa, quadriciclo) e chalé']:['Entrada do Complexo Poço Azul: <b>R$ 90</b> comprando antecipado com a gente (entra sem fila, pulseira reservada)'+(ent?' · <a href="../antecipada/?d='+ent+'">comprar aqui</a>':'')+' · ou R$ 100 na hora','Alimentação e bebidas','Passeios pagos à parte no complexo','Fotos profissionais e drone (à parte'+(dt?', <a href="../fotos-passeio/?dt='+encodeURIComponent(dt)+'">ver pacotes</a>':'')+')','Despesas pessoais'];
  var li=function(a){return '<ul>'+a.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul>'};
