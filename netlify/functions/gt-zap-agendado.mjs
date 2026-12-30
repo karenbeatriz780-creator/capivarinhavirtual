@@ -8,10 +8,10 @@ import { avisarConfirmadaGT, cobrarSegundaGT, dataDe, diaDe, statusModeloGT } fr
 export const config = { schedule: '*/10 * * * *' };
 const OK = ['confirmado', 'concluido'];
 
-export default async () => {
+export async function rodarGT(lim1 = 20, lim2 = 40) {
   const zap = getStore('whatsapp');
   const pausa = await zap.get('gt_pausa', { type: 'json' }).catch(() => null);
-  if (pausa && Date.now() < pausa.ate) return new Response('pausa');
+  if (pausa && Date.now() < pausa.ate) return { feitos: 0, res: ['pausa'] };
   await statusModeloGT('gt_reserva_confirmada_v2').catch(() => {}); await statusModeloGT('gt_segunda_parcela_v1').catch(() => {});
   const db = await getStore({ name: 'gtour', consistency: 'strong' }).get('pedidos', { type: 'json' }).catch(() => null);
   const lista = (db && db.lista) || [];
@@ -21,7 +21,7 @@ export default async () => {
   const parar = async (r) => { if (r === 'erro') { await zap.setJSON('gt_pausa', { ate: Date.now() + 30 * 60e3 }).catch(() => {}); return true; } return false; };
   // 1) confirmadas
   for (const p of lista) {
-    if (feitos >= 20) break;
+    if (feitos >= lim1) break;
     if (!OK.includes(p.status)) continue;
     const dia = diaDe(dataDe(p), agora); if (!dia || dia < hojeIni) continue;
     const r = await avisarConfirmadaGT(lista, p); res.push(p.id + ':' + r);
@@ -31,7 +31,7 @@ export default async () => {
   // 2) 2ª parcela no dia da viagem, das 7h às 20h
   if (horaBelem >= 7 && horaBelem < 20) {
     for (const p of lista) {
-      if (feitos >= 40) break;
+      if (feitos >= lim2) break;
       if (!OK.includes(p.status) || diaDe(dataDe(p), agora) !== hojeIni) continue;
       const r = await cobrarSegundaGT(lista, p); res.push(p.id + ':cob:' + r);
       if (r === 'ok') feitos++;
@@ -39,5 +39,6 @@ export default async () => {
     }
   }
   console.log('gt-zap:', res.filter((x) => !/:ja$|:sem$/.test(x)).join(' '));
-  return new Response('ok ' + feitos);
-};
+  return { feitos, res };
+}
+export default async () => { const r = await rodarGT(); return new Response('ok ' + r.feitos); };
