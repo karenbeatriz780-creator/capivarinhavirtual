@@ -11,6 +11,8 @@ export async function ehParaSempre(g) {
   if (g.paraSempre) return true;
   // 📖 12/12 (regra do Gusthavo): música de LIVRO é permanente — o prazo de 15 dias vale só pras músicas avulsas
   if (g.livro) return true;
+  // 🎁 29/12 (Gusthavo): as 2 músicas de bônus (as outras 2 do pacote de 4 e a grátis de indicação) nunca expiram — evita reclamação
+  if (g.dobroDe || g.bonusDe) return true;
   // clipe + retrato (na hora do Pix ou no combo especial) também deixa pra sempre (24/11)
   const ex = g.extrasPix || [];
   if (g.especial || (ex.indexOf('clipe') >= 0 && ex.indexOf('quadro') >= 0)) return true;
