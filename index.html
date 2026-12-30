@@ -9862,7 +9862,14 @@ function pnlCampLigar(body){
 
 /* 🚐 Excursão: anúncio da Gusthavo Tour na conta própria (Gusthavotuor), Instagram @gusthavo_rodee, só Parauapebas e Marabá */
 var _pnlTr=null, _pnlTrCarr=false;
-var TOUR_TEXTO='🌊 Bate e volta para o POÇO AZUL + ENCANTO AZUL – Carolina (MA)\n📅 18/12 (sexta à noite) → volta 19/12 à tarde\n🚐 Van confortável com ar · água mineral · translado incluso\n📍 Parauapebas, Curionópolis e Eldorado: R$ 295\n📍 Marabá: R$ 275\n💑 Desconto para casal e grupo\nSó 13 vagas! Reserve com 50% no Pix 👇';
+/* 30/12 (Gusthavo): texto do anúncio montado pelas cidades marcadas (preço, horário e ponto de cada uma, incluso e não incluso) */
+var TOUR_CID={'Canaã dos Carajás':['19h00','em frente ao Supermercado Mateus',349],'Parauapebas':['19h00','em frente à Marcovel',295],'Curionópolis':['19h45','na rodovia',295],'Eldorado do Carajás':['20h30','na rodovia',295],'Marabá':['22h00','em frente ao posto do KM 06',285]};
+function tourTextoDe(cs){cs=(cs&&cs.length?cs:Object.keys(TOUR_CID));var um=cs.length===1?cs[0]:'',mn=Math.min.apply(null,cs.map(function(c){return (TOUR_CID[c]||[0,0,295])[2]}));
+ return '🌊 Bate e volta para o Complexo Poço Azul – Riachão (MA)'+(um?'\n🚐 Saindo de '+um+'!':'')+'\n📅 Sexta, 08/01, à noite → volta sábado, 09/01\n\n'+cs.map(function(c){var x=TOUR_CID[c]||['','',295];return '📍 '+c+': '+x[0]+', '+x[1]+' · R$ '+x[2]}).join('\n')+
+ '\n\n✅ Incluso: transporte ida e volta em van com ar, traslado até o complexo, água mineral e guia acompanhando o grupo\n❌ Não incluso: entrada do complexo (R$ 90 comprando antecipado com a gente), alimentação e despesas pessoais\n📸 Sessão de fotos opcional: individual R$ 25 · casal R$ 40 · combo com drone R$ 75\n⭐ Van Executiva com fotos e bebidas inclusas: R$ 349'+(cs.indexOf('Canaã dos Carajás')>=0?' (saindo de Canaã, R$ 399)':'')+
+ '\n\n💳 Garanta sua vaga com 50% no Pix, direto no site, e escolha sua poltrona.\nVagas limitadas! 👉 Toque em Reservar.'}
+function tourCamposDe(cs){var um=cs.length===1?cs[0]:'';return {texto:tourTextoDe(cs),titulo:'Poço Azul · 08/01 · '+(um?'saindo de '+um:'Vagas limitadas'),nome:'Poço Azul 08/01'+(um?' · '+um:''),zap:'Oi! Quero saber da excursão pro Poço Azul dia 08/01'+(um?' saindo de '+um:'')+' 🌊'}}
+var TOUR_TEXTO=tourTextoDe();
 function pnlTourHtml(){
   var d=_pnlTr||{};
   if(!_pnlTr) return '<div class="dsh-card gst-card robo"><div class="dsh-t">🚐 Excursão · Gusthavo Tour</div><div class="dsh-nota">Carregando a conta de anúncios e o Instagram…</div></div>';
@@ -9878,15 +9885,15 @@ function pnlTourHtml(){
       '<div class="na-blk"><b>📲 Para onde a pessoa vai</b><div class="na-pos">'+
         '<label class="na-ck"><input type="radio" name="trDest" value="zap"> Direto pro WhatsApp (94) 99115-6831</label>'+
         '<label class="na-ck"><input type="radio" name="trDest" value="site" checked> Site da excursão (escolhe a poltrona e paga o Pix)</label></div>'+
-        '<label style="margin-top:.4rem">Mensagem que já chega pronta no WhatsApp<input type="text" id="trZapMsg" maxlength="200" value="Oi! Quero saber da excursão pro Poço Azul dia 18/12 🌊"></label></div>'+
+        '<label style="margin-top:.4rem">Mensagem que já chega pronta no WhatsApp<input type="text" id="trZapMsg" maxlength="200" value="Oi! Quero saber da excursão pro Poço Azul dia 08/01 🌊"></label></div>'+
       '<div class="na-blk" id="trPostB"><b>📌 Usar um post que já está no Instagram</b> <small>(mantém as curtidas e os comentários)</small><div id="trPostSel" class="na-info">Nenhum post escolhido · o anúncio usa os vídeos abaixo.</div><button type="button" class="cmp-bt" id="trPostVer">📲 Ver meus posts</button><div id="trPostL" class="trpl"></div></div>'+
       '<div class="na-blk"><b>🎬 Vídeos do anúncio</b> <small>com a sua voz</small><input type="hidden" name="trMid" value="video">'+
         '<div id="trVidL"><label>🎬 Vídeo do Feed (4:5 · 1080×1350)<input type="file" id="trVideoF" accept="video/*"><small id="trVInfoF" class="na-info"></small></label>'+
         '<label>🎬 Vídeo do Reels/Stories (9:16 · 1080×1920)<input type="file" id="trVideoV" accept="video/*"><small id="trVInfoV" class="na-info"></small></label>'+
         '<small class="na-info">Se mandar só um, ele vai em todos os lugares.</small></div></div>'+
-      '<label>Nome (só pra você)<input type="text" id="trNome" maxlength="50" value="Carolina 18/12"></label>'+
+      '<label>Nome (só pra você)<input type="text" id="trNome" maxlength="50" value="Poço Azul 08/01"></label>'+
       '<label>Texto do anúncio<textarea id="trTexto" rows="8">'+esc(TOUR_TEXTO)+'</textarea></label>'+
-      '<label>Título<input type="text" id="trTitulo" maxlength="80" value="Poço Azul · 18/12 · Só 13 vagas"></label>'+
+      '<label>Título<input type="text" id="trTitulo" maxlength="80" value="Poço Azul · 08/01 · Vagas limitadas"></label>'+
       '<div class="robo-g"><label>Orçamento (R$/dia)<input type="number" id="trOrc" min="6" step="1" value="25"></label><label>Termina em (vazio = sem prazo)<input type="date" id="trFim" value=""></label><label>Raio (km)<input type="number" id="trRaio" min="17" max="80" value="25"></label></div>'+
       '<div class="robo-g"><label>Idade mínima<input type="number" id="trIMin" min="18" max="64" value="20"></label><label>Idade máxima<input type="number" id="trIMax" min="19" max="65" value="50"></label><input type="hidden" id="trCid" value="Parauapebas, Canaã dos Carajás, Curionópolis, Eldorado do Carajás, Marabá"></div>'+
       '<div class="na-blk"><b>📍 Cidades onde o anúncio aparece</b> <small>(+ raio em volta de cada uma)</small><div class="na-pos">'+['Canaã dos Carajás','Parauapebas','Curionópolis','Eldorado do Carajás','Marabá'].map(function(c){ return '<label class="na-ck"><input type="checkbox" data-trcid="'+c+'" checked> '+c+'</label>'; }).join('')+'</div></div>'+
@@ -9913,7 +9920,7 @@ function pnlTourLigar(){
     var st=el('trSt'); pa.disabled=true; st.textContent='Desligando os anúncios de arte…';
     post('/.netlify/functions/admin-tour-anuncio',{acao:'pausarArtes',conta:(el('trContaM').value||el('trConta').value||'').replace(/\D/g,'')}).then(function(d){ pa.disabled=false; st.textContent=d.pausados&&d.pausados.length?'✅ Desliguei: '+d.pausados.join(' | ')+'. Agora só o vídeo roda.':'Nenhum anúncio de arte ligado. Só o vídeo está rodando.'; }).catch(function(e){ pa.disabled=false; st.textContent='⚠️ '+e.message; });
   };
-  [].forEach.call(document.querySelectorAll('[data-trcid]'),function(x){ x.onchange=function(){ el('trCid').value=[].map.call(document.querySelectorAll('[data-trcid]:checked'),function(y){ return y.getAttribute('data-trcid'); }).join(', '); }; });
+  [].forEach.call(document.querySelectorAll('[data-trcid]'),function(x){ x.addEventListener('change',function(){ var cs=[].map.call(document.querySelectorAll('[data-trcid]:checked'),function(y){ return y.dataset.trcid; }),f=tourCamposDe(cs); el('trTexto').value=f.texto; el('trTitulo').value=f.titulo; el('trNome').value=f.nome; if(el('trZapMsg'))el('trZapMsg').value=f.zap; if(cs.length===1&&cs[0]==='Marabá'&&el('trRaio'))el('trRaio').value=30; }); x.onchange=function(){ el('trCid').value=[].map.call(document.querySelectorAll('[data-trcid]:checked'),function(y){ return y.getAttribute('data-trcid'); }).join(', '); }; });
   var pv=el('trPostVer'); if(pv) pv.onclick=function(){
     var ig=(el('trIgM').value||el('trIg').value||'').replace(/\D/g,''), lw=el('trPostL');
     if(!pedirSenhaAdmin()) return;
