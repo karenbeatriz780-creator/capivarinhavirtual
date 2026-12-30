@@ -229,12 +229,12 @@ export default async (req) => {
       const k = String(u.searchParams.get('pix')).slice(0, 30); let achou = null, dono = null;
       db.lista.forEach((p) => (p.links || []).forEach((l) => { if (l.k === k) { achou = l; dono = p; } }));
       if (!achou && /^RGT\d+$/i.test(k)) { // 26/12: botão "Pagamento" da poltrona sem link gerado no painel → Pix do que falta
-        const p = db.lista.find((x) => x.id === k.slice(1).toUpperCase() && OK.includes(x.status)), dx = (p && p.dados) || {};
-        const tD = numBR(dx.total), rD = (String(dx.pago || '').trim() ? numBR(dx.pago) : (numBR(String(dx.sinal || '').replace(/\(.*\)/, '')) || tD / 2)), fD = !p || p.status === 'concluido' ? 0 : Math.round(Math.max(0, tD - rD) * 100) / 100;
+        const p = db.lista.find((x) => x.id === k.slice(1).toUpperCase() && (OK.includes(x.status) || x.status === 'novo')), dx = (p && p.dados) || {}; // 30/12: pedido do site ainda não pago também pode receber o link
+        const tD = numBR(dx.total), rD = (String(dx.pago || '').trim() ? numBR(dx.pago) : p && p.status === 'novo' ? 0 : (numBR(String(dx.sinal || '').replace(/\(.*\)/, '')) || tD / 2)), fD = !p || p.status === 'concluido' ? 0 : Math.round(Math.max(0, tD - rD) * 100) / 100;
         if (fD >= 1) { achou = { valor: fD, pix: brcode(fD, p.id + 'R', PIX_GT), cartao: '' }; dono = p; }
       }
       if (!achou && /^HGT\d+$/i.test(k)) { // 29/12: cliente não pagou nada → Pix da 1ª metade (50%)
-        const p = db.lista.find((x) => x.id === k.slice(1).toUpperCase() && OK.includes(x.status)), dx = (p && p.dados) || {};
+        const p = db.lista.find((x) => x.id === k.slice(1).toUpperCase() && (OK.includes(x.status) || x.status === 'novo')), dx = (p && p.dados) || {};
         const tD = numBR(dx.total), rD = String(dx.pago || '').trim() ? numBR(dx.pago) : 0, hD = !p || p.status === 'concluido' ? 0 : Math.round(Math.max(0, tD / 2 - rD) * 100) / 100;
         if (hD >= 1) { achou = { valor: hD, pix: brcode(hD, p.id + 'H', PIX_GT), cartao: '', rot: '1ª metade (50%)', totG: tD, bruto: tD, desc: 0 }; dono = p; }
       }
@@ -529,6 +529,15 @@ export default async (req) => {
   if (!TIPOS.includes(b.tipo)) return json({ erro: 'Tipo inválido' }, 400);
   const dados = {}; Object.entries(b.dados || {}).slice(0, 20).forEach(([k, v]) => { dados[limpa(k, 20)] = limpa(v, 300); });
   const filled = Object.values(dados).filter(Boolean).length; if (filled < 2) return json({ erro: 'Preencha os dados.' }, 400);
+  // 30/12: o site manda de novo a mesma reserva (internet caiu / demorou) → devolve a que já foi criada, com o Pix, sem duplicar
+  if (dados.ck) {
+    const ja = db.lista.find((x) => x.status === 'novo' && x.dados && x.dados.ck === dados.ck && Date.now() - new Date(x.em).getTime() < 3600000);
+    if (ja) {
+      const v0 = Math.round(numBR(String(ja.dados.sinal || '').replace(/\(.*\)/, '')) * 100) / 100; let ex0 = v0 >= 1 ? { valor: v0, pix: brcode(v0, ja.id, PIX_GT) } : {};
+      if (ex0.pix) { try { const c = await cobGT([ja.id], v0, 'Gusthavo Tour ' + ja.id, { parte: 'reserva' }); ex0 = { valor: v0, pix: c.payload, txid: c.txid, efi: true }; } catch (e) {} }
+      return json({ ok: true, protocolo: ja.id, ocupados: ocupados(db, vanDe(ja.dados.van), false, true), repetido: true, ...ex0 });
+    }
+  }
   if (dados.cupom) { const c = cupomOk(dados.cupom); if (!c) return json({ erro: 'Cupom inválido. Tire o cupom ou confira o código.' }, 400); if (cupomUsado(db, c)) return json({ erro: 'O cupom ' + c + ' já foi usado. Tire o cupom para continuar.' }, 409); dados.cupom = c; }
   const van = vanDe(dados.van); dados.van = van;
   const quer = [...new Set(nums(dados.assentos, van))];
