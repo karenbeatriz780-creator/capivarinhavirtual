@@ -1070,7 +1070,7 @@ $('#fr').addEventListener('submit',function(e){e.preventDefault();var f=e.target
  var bt=f.querySelector('[data-m=zap]'),tx=bt.innerHTML;bt.disabled=true;bt.textContent='Enviando…';
  fetch('/.netlify/functions/pedidos-gtour',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tipo:'res',veiculo:SEL.length+' poltrona(s)',dados:{van:VAN,assentos:pl,total:brl(tt),sinal:brl(sinal)+(PG==='total'?' (total)':' (50%)'),nome:d.nome,tel:d.tel,emb:d.emb,acomp:d.acomp,telAcomp:d.telAcomp,pax:d.pax,extras:fxTxt(),cupom:cupD()?CUP:'',desconto:cupD()?brl(cupD()):'',viagem:(LGM?'Lagoa do Japonês · ':'Complexo Poço Azul · ')+DT}})})
  .then(function(r){return r.json()}).catch(function(){return {ok:false}}).then(function(j){if(j&&j.erro){if(/cupom/i.test(j.erro)){CUP='';var cm0=$('#cupm');if(cm0){cm0.dataset.err='1';cm0.className='cupm e';cm0.textContent=j.erro}upd()}if(j.ocupados){OC=j.ocupados;SEL=SEL.filter(function(n){return OC.indexOf(n)<0});draw();upd()}$('#msg').textContent=j.erro;$('#msg').className='msg e';bt.disabled=false;bt.innerHTML=tx;return}
-  var pr=j&&j.ok&&j.protocolo,url='https://wa.me/'+ZAP+'?text='+encodeURIComponent(m+(pr?'\nProtocolo: '+pr:''));
+  var pr=j&&j.ok&&j.protocolo,url='https://wa.me/'+ZAP+'?text='+encodeURIComponent((m+(pr?'\nProtocolo: '+pr:'')).replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F\u200D] ?/gu,''));
   bt.disabled=false;bt.innerHTML=tx;
   if(!(j&&j.ok&&j.pix)){$('#msg').innerHTML='✅ Reserva '+(pr?'<b>'+pr+'</b> ':'')+'enviada! Finalize no WhatsApp. <a href="'+url+'">Abrir o WhatsApp</a>';$('#msg').className='msg ok';SEL=[];draw();upd();location.href=url;return}
   /* 27/12: o próprio site gera o Pix → copiar → pagar → "Já paguei" → enviar comprovante no WhatsApp (mensagem pronta) */

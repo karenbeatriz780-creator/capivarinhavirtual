@@ -28,6 +28,12 @@ export async function avisoGT(titulo, p, extra) {
     await Promise.race([Promise.all(ns.map((n) => enviarTexto(n, txt))), new Promise((r) => setTimeout(r, 6000))]);
   } catch (e) { console.error('aviso GT:', e && e.message); }
 }
+// 30/12: os avisos vão pra uma função em segundo plano (a reserva/o Pix respondem na hora, sem esperar o WhatsApp)
+export async function avisoGTbg(titulo, p, extra, cliente) {
+  try {
+    await Promise.race([fetch('https://capivarinhalove.com.br/.netlify/functions/gt-aviso-background', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ titulo, id: p.id, extra: extra || '', cliente: !!cliente }) }), new Promise((r) => setTimeout(r, 2500))]);
+  } catch (e) { console.error('aviso GT bg:', e && e.message); }
+}
 // lança o Pix nas reservas (dividido pelo que falta em cada uma) — não lança 2x o mesmo txid
 export async function aplicarGT(map, txid, valorPix, e2e) {
   const S = getStore({ name: 'gtour', consistency: 'strong' });
@@ -54,8 +60,7 @@ export async function aplicarGT(map, txid, valorPix, e2e) {
     }
   });
   await S.setJSON('pedidos', db);
-  try { const { avisarConfirmadaGT } = await import('./_gtzap.mjs'); for (const p of ps) if (p.status === 'confirmado') await Promise.race([avisarConfirmadaGT(db.lista, p), new Promise((r) => setTimeout(r, 6000))]); } catch (e) { console.error('zap reserva confirmada:', e && e.message); }
-  for (const p of ps) await avisoGT(p.status === 'confirmado' && (p.dados || {}).confirmadoPix && !(p.dados.pagosEfi || []).slice(0, -1).length ? '✅ RESERVA CONFIRMADA (Pix recebido)' : (p.dados || {}).alertaPix ? '⚠️ Pix recebido, mas a poltrona já é de outra reserva' : '💰 Pagamento recebido', p, '💵 Pix de agora: ' + brl(((p.dados.pagosEfi || []).slice(-1)[0] || {}).valor || 0));
+  for (const p of ps) await avisoGTbg(p.status === 'confirmado' && (p.dados || {}).confirmadoPix && !(p.dados.pagosEfi || []).slice(0, -1).length ? '✅ RESERVA CONFIRMADA (Pix recebido)' : (p.dados || {}).alertaPix ? '⚠️ Pix recebido, mas a poltrona já é de outra reserva' : '💰 Pagamento recebido', p, '💵 Pix de agora: ' + brl(((p.dados.pagosEfi || []).slice(-1)[0] || {}).valor || 0), p.status === 'confirmado');
   const m = getStore('efi-txid'); await m.setJSON(txid, Object.assign({}, map, { pago: true, pagoEm: Date.now() })).catch(() => {});
   return { ok: true, ids: ps.map((p) => p.id), status: ps.map((p) => p.status) };
 }

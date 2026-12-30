@@ -13,7 +13,7 @@
 //  POST {acao:'assentos', van, bloq, fixos} → também dá para liberar/mudar as poltronas fixas da organização
 import { getStore } from '@netlify/blobs';
 import { brcode } from './_pixmanual.mjs';
-import { cobGT, conferirGT, avisoGT } from './_gtpix.mjs';
+import { cobGT, conferirGT, avisoGT, avisoGTbg } from './_gtpix.mjs';
 const PIX_GT = { chave: 'e3a554e8-5274-4e3b-9f08-48772164cac2', nome: 'GUSTHAVO TOUR', cidade: 'PARAUAPEBAS' }; // chave Pix da conta Nubank CNPJ (passada pelo Gusthavo em 08/12)
 const json = (o, s) => new Response(JSON.stringify(o), { status: s || 200, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
 const TIPOS = ['res'];
@@ -547,6 +547,6 @@ export default async (req) => {
   const vPix = Math.round(numBR(String(dados.sinal || '').replace(/\(.*\)/, '')) * 100) / 100;
   let extra = vPix >= 1 && vPix <= 20000 ? { valor: vPix, pix: brcode(vPix, id, PIX_GT) } : {};
   if (extra.pix) { try { const c = await cobGT([id], vPix, 'Gusthavo Tour ' + id, { parte: 'reserva' }); extra = { valor: vPix, pix: c.payload, txid: c.txid, efi: true }; const p0 = db.lista.find((x) => x.id === id); if (p0) { p0.dados.efiTx = c.txid; await S.setJSON('pedidos', db); } } catch (e) { console.error('gtour efi:', e && e.message); } }
-  { const pN = db.lista.find((x) => x.id === id); if (pN) await avisoGT('🆕 NOVA RESERVA pelo site (aguardando o Pix)', pN, extra.valor ? '💵 Pix gerado: ' + brl(extra.valor) : ''); }
+  { const pN = db.lista.find((x) => x.id === id); if (pN) await avisoGTbg('🆕 NOVA RESERVA pelo site (aguardando o Pix)', pN, extra.valor ? '💵 Pix gerado: ' + brl(extra.valor) : ''); }
   return json({ ok: true, protocolo: id, ocupados: ocupados(db, van, false, true), ...extra });
 };
