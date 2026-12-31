@@ -53,6 +53,9 @@ function campos(){var h='';for(var i=0;i<N;i++){var v=VAL[i]||{};h+='<div class=
  $('ps').innerHTML=h;$('qv').textContent=N;$('tt').textContent=brl(N*90);$('go').textContent='Gerar Pix de '+brl(N*90);
  [].forEach.call($('ps').querySelectorAll('input'),function(x){x.oninput=function(){if(x.dataset.k==='cpf'){var d=x.value.replace(/\D/g,'').slice(0,11);x.value=d.replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2')}(VAL[x.dataset.i]=VAL[x.dataset.i]||{})[x.dataset.k]=x.value}})}
 $('qm').onclick=function(){if(N>1){N--;campos()}};$('qp').onclick=function(){if(N<8){N++;campos()}};campos();
+/* 31/12: veio do "Minha reserva" → já preenche WhatsApp, poltronas e nomes de quem falta comprar */
+(function(){var P=new URLSearchParams(location.search),nm=(P.get('n')||'').split('|').map(function(x){return x.trim()}).filter(Boolean).slice(0,8),tl=(P.get('tel')||'').replace(/\D/g,''),pl=(P.get('pol')||'').replace(/[^0-9,]/g,'');
+ if(nm.length){N=nm.length;nm.forEach(function(x,i){VAL[i]={nome:x}});campos()}if(pl)$('pol').value=pl.split(',').join(', ');if(tl.length>=10){var t=$('tel');t.value=tl;t.dispatchEvent(new Event('input'))}})();
 /* acha a reserva pelo WhatsApp → poltronas e quantidade */
 var tm=0;$('tel').addEventListener('input',function(){clearTimeout(tm);var t=this.value.replace(/\D/g,'');if(t.length<10){$('rs').innerHTML='';return}tm=setTimeout(function(){
  fetch(F+'?minhas=1&tel='+t,{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){var L=((j&&j.reservas)||[]).filter(function(x){return x.data===TRIP});

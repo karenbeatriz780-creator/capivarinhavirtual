@@ -540,6 +540,17 @@ html,body{overflow-x:clip;max-width:100%}
 .g5 .seat{min-height:48px;padding:4px 2px}
 .g5 .seat small.nm{font-size:9px}
 .vc.vmi b{color:#0B3D6B}
+/* 31/12 minha reserva: passageiros + entrada antecipada */
+.cmc{border:1.5px solid #DCE6F0;border-radius:16px;background:#fff;overflow:hidden;margin:10px 0;box-shadow:0 6px 18px -12px rgba(11,42,71,.35)}
+.cmc>.cmi{margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+.cmp{border-top:1px dashed #DCE6F0;padding:12px 14px 14px;background:#F8FBFF;text-align:left}
+.cmpt{margin:0 0 8px;font-weight:900;color:#0B2A47;font-size:14.5px}
+.cmpr{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;background:#fff;border:1px solid #E6EEF6;border-radius:10px;margin:6px 0;font-size:13.5px;color:#0B2A47}
+.cmpr i{font-style:normal;font-weight:800;font-size:12.5px;white-space:nowrap;padding:4px 8px;border-radius:999px}
+.cmpr i.ok{background:#E8F8EF;color:#0f7a45}.cmpr i.pd{background:#FFF4E5;color:#B54708}
+.cmpw{margin:10px 0 8px;font-size:13px;color:#5b3a0e;background:#FFF8EC;border:1px solid #F5D9A8;border-radius:10px;padding:9px 11px;line-height:1.45}
+.cmpb{display:block;text-align:center;padding:14px;border-radius:14px;background:linear-gradient(135deg,#FFB347,#F26B0F);color:#fff!important;font-weight:900;text-decoration:none;box-shadow:0 10px 22px -10px rgba(242,107,15,.8)}
+.cmok{margin:10px 0 0;font-weight:800;color:#0f7a45;font-size:13.5px}
 </style></head>
 <body>
 <header class="hd" id="hd"><div class="wrap hdw"><a href="#topo" class="lg"><img src="logo.png" alt="Gusthavo Tour" width="480" height="325"></a>
@@ -1066,7 +1077,15 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
  var go=function(){var t=$('#cmt').value.replace(/[^0-9]/g,''),r=$('#cmr');if(t.length<10){r.innerHTML='<p class="cme">Digite o WhatsApp completo, com DDD.</p>';return}r.innerHTML='<p class="cmm">Procurando…</p>';
   fetch('/.netlify/functions/pedidos-gtour?minhas=1&tel='+t,{cache:'no-store'}).then(function(x){return x.json()}).then(function(j){var L=(j&&j.reservas)||[];if(!L.length){r.innerHTML='<p class="cme">Nenhuma reserva com esse WhatsApp. Confira o número.</p>';return}
    var ST={novo:'⏳ Aguardando confirmação do Pix',confirmado:'✅ Confirmada',concluido:'✅ Quitada'};
-   r.innerHTML=L.map(function(x){return '<a class="cmi" href="comprovante/?p='+encodeURIComponent(x.id)+'&t='+x.tel4+'"><b>'+es(x.viagem||'Excursão')+(x.data&&String(x.viagem).indexOf(x.data)<0?' · '+es(x.data):'')+'</b><span>'+es(x.van)+' · poltrona(s) '+es(x.assentos)+' · protocolo '+es(x.id)+'</span><span class="cms">'+(ST[x.status]||es(x.status))+(x.falta>=1&&x.status!=='novo'?' · falta '+brl2(x.falta):'')+'</span><em>Ver comprovante e pagamento →</em></a>'}).join('')}).catch(function(){r.innerHTML='<p class="cme">Não consegui consultar agora. Tente de novo.</p>'})};
+   /* 31/12 (Gusthavo): passageiros ligados ao número + entrada antecipada do Poço Azul de cada um */
+   var DL={'09/01':'','06/02':'0602','08/02':'0802'};
+   r.innerHTML=(L.length>1||(L[0].pax||[]).length>1?'<p class="cmm">Achei <b>'+L.length+' reserva'+(L.length>1?'s':'')+'</b> ligada'+(L.length>1?'s':'')+' a esse número.</p>':'')+L.map(function(x){var h='<div class="cmc"><a class="cmi" href="comprovante/?p='+encodeURIComponent(x.id)+'&t='+x.tel4+'"><b>'+es(x.viagem||'Excursão')+(x.data&&String(x.viagem).indexOf(x.data)<0?' · '+es(x.data):'')+'</b><span>'+es(x.van)+' · poltrona(s) '+es(x.assentos)+' · protocolo '+es(x.id)+'</span><span class="cms">'+(ST[x.status]||es(x.status))+(x.falta>=1&&x.status!=='novo'?' · falta '+brl2(x.falta):'')+'</span><em>Ver comprovante e pagamento →</em></a>';
+    var P=x.pax||[];if(x.diaEnt&&P.length&&x.status!=='novo'){var pend=P.filter(function(p){return p.ent!=='ok'});
+     h+='<div class="cmp"><p class="cmpt">🎟️ Entrada do Complexo Poço Azul · dia '+es(x.diaEnt)+'</p>'+P.map(function(p){return '<div class="cmpr"><span>🪑 <b>'+p.n+'</b> · '+es(p.nome)+'</span>'+(p.ent==='ok'?'<i class="ok">✅ Entrada garantida</i>':p.ent==='pix'?'<i class="pd">⏳ Pix gerado, falta pagar</i>':'<i class="pd">⏳ Entrada pendente</i>')+'</div>'}).join('');
+     if(pend.length){var u='antecipada/'+(DL[x.diaEnt]?'?d='+DL[x.diaEnt]+'&':'?')+'tel='+t+'&n='+encodeURIComponent(pend.map(function(p){return p.nome}).join('|'))+'&pol='+pend.map(function(p){return p.n}).join(',');
+      h+='<p class="cmpw">'+(pend.length===P.length?'Você ainda <b>não comprou a entrada antecipada</b>.':'Falta a entrada de <b>'+pend.length+' pessoa'+(pend.length>1?'s':'')+'</b>.')+' A entrada do Poço Azul <b>não está inclusa</b> na passagem. Comprando com a gente sai <b>R$ 90</b> (na hora, R$ 100) e você já chega com a pulseira garantida.</p><a class="cmpb" href="'+u+'">🎟️ Comprar entrada antecipada · R$ 90'+(pend.length>1?' cada':'')+' →</a>'}
+     else h+='<p class="cmok">🎉 Todas as entradas garantidas! É só chegar e curtir.</p>';h+='</div>'}
+    return h+'</div>'}).join('')}).catch(function(){r.innerHTML='<p class="cme">Não consegui consultar agora. Tente de novo.</p>'})};
  $('#cmgo').onclick=go;$('#cmt').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();go()}})})();
 var PG='50';var FX={cmb:0,ind:0,cas:0,dr:0},FXP={cmb:75,ind:25,cas:40,dr:50},FXN={cmb:'Combo câmera + drone',ind:'Sessão fotográfica 1 pessoa',cas:'Sessão fotográfica casal',dr:'Drone'};function fxVip(){var oe=$('[name=emb]')&&$('[name=emb]').selectedOptions[0],v=VAN==='16'&&!!oe&&oe.dataset.c==='Canaã dos Carajás'; /* 30/12: na Executiva só quem sai de Canaã ganha a sessão de fotos (bônus, sem anunciar); os outros escolhem normal */['ind','cas','cmb'].forEach(function(k){var o=$('.fxo[data-fx="'+k+'"]');if(o){o.hidden=v;if(v&&FX[k]){FX[k]=0;o.classList.remove('on');o.querySelector('i').textContent='0'}}});var d=$('#fxdr');if(d){d.hidden=!v;if(!v&&FX.dr){FX.dr=0;d.classList.remove('on');d.querySelector('i').textContent='0'}}var n=$('#fxvip');if(n)n.hidden=true}
 function fxT(){return LGD(DV[VAN])?0:FX.cmb*75+FX.ind*25+FX.cas*40+FX.dr*50}function fxTxt(){if(LGD(DV[VAN]))return '';return ['cmb','ind','cas','dr'].filter(function(k){return FX[k]>0}).map(function(k){return FXN[k]+' ×'+FX[k]+' ('+brl(FX[k]*FXP[k])+')'}).join(' · ')}var CUP='';/* 31/12 (Gusthavo): cupom vale em todas as cidades · R$ 10 por poltrona + R$ 5 em cada sessão de fotos */function cupP(){if(!CUP||LGD(DV[VAN]))return 0;return 10*SEL.length}function cupF(){if(!CUP||LGD(DV[VAN]))return 0;return 5*(FX.ind+FX.cas+FX.cmb)}function cupD(){return cupP()+cupF()}
