@@ -101,6 +101,33 @@ export function textoLotacao(db, so) {
     return NM[x.data] + '\n👥 Reservadas: ' + (x.conf + x.mao) + ' de ' + x.cap + ' pessoas' + (x.mao ? ' (' + x.mao + ' marcadas à mão)' : '') + '\n🪑 Restam: ' + x.livres + ' vagas' + (x.pend ? ' · ⏳ ' + x.pend + ' aguardando Pix' : '') + '\n📊 Lotação: ' + barra + ' ' + x.pct + '%' + (cid ? '\n📍 Por cidade:\n' + cid : '');
   }).join('\n\n');
 }
+// 31/12 (Gusthavo): resumo do dia → compras novas confirmadas hoje, por van e por poltrona, + lotação geral
+export function compraEm(p) { const d = p.dados || {}; const t = Date.parse(d.confirmadoPix || d.confirmadoEm || p.em || ''); return isNaN(t) ? 0 : t; }
+export function textoResumoDia(db, desde, ate) {
+  const NM = { '08/01': '🌊 Poço Azul · 08/01', '05/02': '🌊 Poço Azul · Carnaval 05/02', '07/02': '🌊 Poço Azul · Carnaval 07/02', '06/02': '🏕️ Lagoa do Japonês · Carnaval 06/02', '25/03': '🏕️ Lagoa do Japonês · Semana Santa 25/03' };
+  const ORD = ['08/01', '05/02', '06/02', '07/02', '25/03'];
+  let tc = 0, tp = 0, pend = 0; const blocos = [];
+  ORD.forEach((dt) => {
+    const vs = Object.keys(VANS).filter((v) => VANS[v].data === dt); const lin = []; let c = 0, n = 0; const cid = {};
+    vs.forEach((v) => {
+      const ps = db.lista.filter((p) => daVan(p, v) && OK.includes(p.status) && compraEm(p) >= desde && compraEm(p) < ate);
+      db.lista.forEach((p) => { if (daVan(p, v) && p.status === 'novo' && compraEm(p) >= desde && compraEm(p) < ate) pend++; });
+      if (!ps.length) return;
+      const pol = []; const nomes = [];
+      ps.forEach((p) => { const a = nums(p.dados && p.dados.assentos, v); pol.push(...a); nomes.push(String((p.dados && p.dados.nome) || '').trim().split(/\s+/)[0] || p.id);
+        const ci = String((p.dados && (p.dados.cidade || p.dados.emb)) || 'Sem cidade').split('·')[0].trim() || 'Sem cidade'; cid[ci] = (cid[ci] || 0) + a.length; });
+      pol.sort((a, b) => a - b); c += ps.length; n += pol.length;
+      const nm = String(VANS[v].nome).split(' · ')[0];
+      lin.push((v === '16' ? '⭐ ' : v === '23' ? '🚌 ' : '🚐 ') + nm + ': ' + ps.length + (ps.length > 1 ? ' compras' : ' compra') + ' · ' + pol.length + (pol.length > 1 ? ' poltronas' : ' poltrona') + (pol.length ? ' (nº ' + pol.join(', ') + ')' : '') + '\n      ' + nomes.join(', '));
+    });
+    if (!lin.length) return;
+    tc += c; tp += n;
+    const ct = Object.entries(cid).sort((a, b) => b[1] - a[1]).map(([k, x]) => k + ' ' + x).join(' · ');
+    blocos.push(NM[dt] + '\n' + lin.join('\n') + '\n   ➜ ' + c + (c > 1 ? ' compras' : ' compra') + ' · ' + n + (n > 1 ? ' poltronas' : ' poltrona') + (ct ? '\n   📍 ' + ct : ''));
+  });
+  const cab = '🛒 Hoje: ' + tc + (tc === 1 ? ' compra' : ' compras') + ' · ' + tp + (tp === 1 ? ' poltrona vendida' : ' poltronas vendidas') + (pend ? '\n⏳ ' + pend + (pend === 1 ? ' pedido gerou Pix e ainda não pagou' : ' pedidos geraram Pix e ainda não pagaram') : '');
+  return cab + '\n\n' + (blocos.length ? blocos.join('\n\n') : 'Nenhuma compra nova confirmada hoje.') + '\n\n📊 Lotação total\n\n' + textoLotacao(db);
+}
 export default async (req) => {
   const S = getStore({ name: 'gtour', consistency: 'strong' }), u = new URL(req.url); // strong: sem isso, logo depois de salvar o painel lia a versão antiga (a troca parecia não acontecer)
   const senha = (process.env.ADMIN_SENHA || '').trim(), adm = senha && (req.headers.get('x-admin-key') || '') === senha;
@@ -470,6 +497,7 @@ export default async (req) => {
     if (conflito.length && !b.forcar) return json({ erro: 'A poltrona ' + conflito.join(', ') + ' já está ocupada.', conflito }, 409);
     bloqDe(db, van); db.bloqs[van] = db.bloqs[van].filter((n) => !quer.includes(n)); if (van === '1') db.bloq = db.bloqs['1'];
     dados.assentos = quer.sort((a, c) => a - c).join(', ');
+    if (!dados.confirmadoEm && !dados.confirmadoPix) dados.confirmadoEm = new Date().toISOString(); // 31/12: hora da compra p/ o resumo do dia
     p.dados = dados; p.status = 'confirmado'; p.veiculo = VANS[van].nome + ' · ' + quer.length + ' poltrona(s)';
     await S.setJSON('pedidos', db);
     return json({ ok: true, protocolo: p.id, status: p.status, dados });
@@ -503,6 +531,7 @@ export default async (req) => {
       const conflito = nums(p.dados && p.dados.assentos, van).filter((n) => outros.has(n));
       if (conflito.length) return json({ erro: 'A poltrona ' + conflito.join(', ') + ' já é de outra pessoa. Use “📝 Preencher com os dados enviados” e escolha outra poltrona.', conflito }, 409);
     }
+    if (OK.includes(novo) && !OK.includes(p.status)) { p.dados = p.dados || {}; if (!p.dados.confirmadoEm && !p.dados.confirmadoPix) p.dados.confirmadoEm = new Date().toISOString(); }
     p.status = novo; await S.setJSON('pedidos', db); return json({ ok: true });
   }
   if (b.acao === 'link') { // 🔗 Pix copia e cola + QR Code (Nubank CNPJ) com o valor que falta — NÃO dá baixa sozinho: o Gusthavo confere no banco e lança no financeiro
