@@ -64,7 +64,7 @@ const mapaDe = (db, van) => { // dono de cada poltrona = o mesmo que aparece no 
   const dup = Object.keys(cont).filter((n) => cont[n].length > 1).map((n) => ({ n: Number(n), ids: cont[n] }));
   return { conf, pend, nomes, dup };
 };
-const cupomOk = (c) => { const m = String(c || '').toUpperCase().replace(/\s+/g, '').match(/^GUSTHAVO([1-9]\d?|100)$/); return m ? 'GUSTHAVO' + m[1] : ''; }; // 29/12: GUSTHAVO1 … GUSTHAVO100, cada um vale uma vez
+const cupomOk = (c) => { const m = String(c || '').toUpperCase().replace(/\s+/g, '').match(/^GUST(?:H)?AVO([1-9]\d?|100)$/); return m ? 'GUSTHAVO' + m[1] : ''; }; // 29/12: GUSTHAVO1 … GUSTHAVO100, cada um vale uma vez
 const cupomUsado = (db, c, menos) => db.lista.some((p) => p.id !== menos && p.status !== 'cancelado' && String((p.dados || {}).cupom || '') === c);
 const segura = (p) => p.status === 'novo' && (Date.now() - new Date(p.em).getTime() < 2 * 3600000 || (p.dados && (p.dados.jaPagou || (p.dados.pagosEfi || []).length))); // 29/12: pedido do site segura a poltrona por 2 h
 const ocupados = (db, van, semBloq, comNovos) => {
