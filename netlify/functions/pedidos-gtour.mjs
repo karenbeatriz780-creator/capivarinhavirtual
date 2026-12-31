@@ -65,7 +65,7 @@ const mapaDe = (db, van) => { // dono de cada poltrona = o mesmo que aparece no 
   return { conf, pend, nomes, dup };
 };
 const cupomOk = (c) => { const m = String(c || '').toUpperCase().replace(/\s+/g, '').match(/^GUST(?:H)?AVO([1-9]\d?|100)$/); return m ? 'GUSTHAVO' + m[1] : ''; }; // 29/12: GUSTHAVO1 … GUSTHAVO100, cada um vale uma vez
-const cupomUsado = (db, c, menos) => db.lista.some((p) => p.id !== menos && p.status !== 'cancelado' && String((p.dados || {}).cupom || '') === c);
+const cupomUsado = (db, c, menos, tel) => { const t = String(tel || '').replace(/\D/g, '').slice(-8); return db.lista.some((p) => p.id !== menos && (OK.includes(p.status) || (segura(p) && !(t.length === 8 && String((p.dados || {}).tel || '').replace(/\D/g, '').slice(-8) === t))) && String((p.dados || {}).cupom || '') === c); }; // 31/12: pedido que gerou Pix e não pagou (vencido) não queima o cupom
 const segura = (p) => p.status === 'novo' && (Date.now() - new Date(p.em).getTime() < 2 * 3600000 || (p.dados && (p.dados.jaPagou || (p.dados.pagosEfi || []).length))); // 29/12: pedido do site segura a poltrona por 2 h
 const ocupados = (db, van, semBloq, comNovos) => {
   const o = new Set(fixosDe(db, van).concat(semBloq ? [] : bloqDe(db, van)));
@@ -249,7 +249,7 @@ export default async (req) => {
     if (u.searchParams.get('cupom')) { // o site confere o cupom antes de aplicar
       const c = cupomOk(u.searchParams.get('cupom'));
       if (!c) return json({ ok: false, erro: 'Cupom inválido.' });
-      if (cupomUsado(db, c)) return json({ ok: false, erro: 'Esse cupom já foi usado.' });
+      if (cupomUsado(db, c, null, u.searchParams.get('tel'))) return json({ ok: false, erro: 'Esse cupom já foi usado.' });
       return json({ ok: true, cupom: c, porPoltrona: 10 });
     }
     if (u.searchParams.get('efist')) { // 29/12: o site pergunta se o Pix da Efí já caiu
@@ -609,7 +609,7 @@ export default async (req) => {
       return json({ ok: true, protocolo: ja.id, ocupados: ocupados(db, vanDe(ja.dados.van), false, true), repetido: true, ...ex0 });
     }
   }
-  if (dados.cupom) { const c = cupomOk(dados.cupom); if (!c) return json({ erro: 'Cupom inválido. Tire o cupom ou confira o código.' }, 400); if (cupomUsado(db, c)) return json({ erro: 'O cupom ' + c + ' já foi usado. Tire o cupom para continuar.' }, 409); dados.cupom = c; }
+  if (dados.cupom) { const c = cupomOk(dados.cupom); if (!c) return json({ erro: 'Cupom inválido. Tire o cupom ou confira o código.' }, 400); if (cupomUsado(db, c, null, dados.tel)) return json({ erro: 'O cupom ' + c + ' já foi usado. Tire o cupom para continuar.' }, 409); dados.cupom = c; }
   const van = vanDe(dados.van); dados.van = van;
   const quer = [...new Set(nums(dados.assentos, van))];
   if (dados.assentos !== undefined) {
