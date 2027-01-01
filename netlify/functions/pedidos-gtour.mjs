@@ -128,6 +128,15 @@ export function textoResumoDia(db, desde, ate) {
   const cab = '🛒 Hoje: ' + tc + (tc === 1 ? ' compra' : ' compras') + ' · ' + tp + (tp === 1 ? ' poltrona vendida' : ' poltronas vendidas') + (pend ? '\n⏳ ' + pend + (pend === 1 ? ' pedido gerou Pix e ainda não pagou' : ' pedidos geraram Pix e ainda não pagaram') : '');
   return cab + '\n\n' + (blocos.length ? blocos.join('\n\n') : 'Nenhuma compra nova confirmada hoje.') + '\n\n📊 Lotação total\n\n' + textoLotacao(db);
 }
+// 31/12 → 01/01: passageiros + entrada antecipada de cada um (usado no Minha reserva e no comprovante)
+const DE = { '08/01': '09/01', '05/02': '06/02', '07/02': '08/02' };
+const nz = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim().split(/\s+/)[0] || '';
+export const paxEntrada = (A, x, v, bate) => { const dE = DE[VANS[v].data]; if (!dE || /lagoa/i.test(VANS[v].nome)) return { dE: '', pax: [] };
+const m = pn(x, v), es = A.lista.filter((y) => (y.dia || '') === dE && y.status !== 'cancelado' && (String(y.reserva || '').split(/[, ]+/).includes(x.id) || bate(y.tel))), usa = new Set();
+const pax = Object.keys(m).map(Number).sort((a2, c) => a2 - c).map((n) => { const nm = String(m[n] || '').trim();
+let y = es.find((z) => !usa.has(z) && z.status === 'pago' && nz(z.nome) === nz(nm)) || es.find((z) => !usa.has(z) && nz(z.nome) === nz(nm)) || es.find((z) => !usa.has(z) && String(z.poltrona || '').split(/[^0-9]+/).filter(Boolean).length === 1 && Number(z.poltrona) === n);
+if (y) usa.add(y); return { n, nome: nm.split(/\s+/).slice(0, 2).join(' ').slice(0, 24), ent: y ? (y.status === 'pago' ? 'ok' : 'pix') : '' }; });
+return { dE, pax }; };
 export default async (req) => {
   const S = getStore({ name: 'gtour', consistency: 'strong' }), u = new URL(req.url); // strong: sem isso, logo depois de salvar o painel lia a versão antiga (a troca parecia não acontecer)
   const senha = (process.env.ADMIN_SENHA || '').trim(), adm = senha && (req.headers.get('x-admin-key') || '') === senha;
@@ -219,14 +228,7 @@ export default async (req) => {
       const L = db.lista.filter((x) => x.status !== 'cancelado' && x.status !== 'recusado' && (bate(x.dados && x.dados.tel) || String((x.dados && x.dados.telAcomp) || '').split(',').some(bate))).slice(0, 20);
       // 31/12 (Gusthavo): passageiros de cada reserva + se a entrada antecipada do Poço Azul de cada um já está garantida
       const A = (await S.get('antecipadas', { type: 'json' }).catch(() => null)) || { lista: [] };
-      const DE = { '08/01': '09/01', '05/02': '06/02', '07/02': '08/02' };
-      const nz = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim().split(/\s+/)[0] || '';
-      const paxDe = (x, v) => { const dE = DE[VANS[v].data]; if (!dE || /lagoa/i.test(VANS[v].nome)) return { dE: '', pax: [] };
-        const m = pn(x, v), es = A.lista.filter((y) => (y.dia || '') === dE && y.status !== 'cancelado' && (String(y.reserva || '').split(/[, ]+/).includes(x.id) || bate(y.tel))), usa = new Set();
-        const pax = Object.keys(m).map(Number).sort((a2, c) => a2 - c).map((n) => { const nm = String(m[n] || '').trim();
-          let y = es.find((z) => !usa.has(z) && z.status === 'pago' && nz(z.nome) === nz(nm)) || es.find((z) => !usa.has(z) && nz(z.nome) === nz(nm)) || es.find((z) => !usa.has(z) && String(z.poltrona || '').split(/[^0-9]+/).filter(Boolean).length === 1 && Number(z.poltrona) === n);
-          if (y) usa.add(y); return { n, nome: nm.split(/\s+/).slice(0, 2).join(' ').slice(0, 24), ent: y ? (y.status === 'pago' ? 'ok' : 'pix') : '' }; });
-        return { dE, pax }; };
+      const paxDe = (x, v) => paxEntrada(A, x, v, bate);
       return json({ ok: true, reservas: L.map((x) => { const d = x.dados || {}, v = vanDe(d.van), px = paxDe(x, v); return { id: x.id, status: x.status, viagem: d.viagem || '', data: VANS[v].data || '', van: String(VANS[v].nome || '').split('·')[0].trim(), assentos: d.assentos || '', total: d.total || '', falta: faltaDe(x), titular: bate(d.tel), tel4: String(d.tel || '').replace(/\D/g, '').slice(-4), diaEnt: px.dE, pax: px.pax }; }) });
     }
     if (u.searchParams.get('protocolo')) {
@@ -254,7 +256,7 @@ export default async (req) => {
         if (grupo.length > 1) { const tot = Math.round(grupo.reduce((a2, x) => a2 + faltaDe(x), 0) * 100) / 100; op.push({ rot: 'Todas as reservas no meu WhatsApp', det: 'o que falta de cada uma: ' + grupo.map((x) => String((x.dados && x.dados.nome) || '').split(' ')[0] + ' ' + faltaDe(x).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })).join(' + '), valor: tot, ref: p.id + 'RG', grupo: true }); } // 19/12: mostra o valor de cada um, pra não parecer que a 2ª parcela é o total
         pixF = { valor: falta, prazo: VANS[vanDe(d.van)].data || '18/12', parcelas: tP ? { p1: p1v, p2: p2v, p1paga, faltaTudo: p1paga ? falta0 : Math.round((tP - pgX) * 100) / 100 } : null, pix: brcode(falta, p.id + 'R', PIX_GT), opcoes: op.map((o) => ({ rot: o.rot, det: o.det, valor: o.valor, pix: brcode(o.valor, o.ref, PIX_GT), ...(o.grupo ? { grupo: true } : {}), ...(o.cheio ? { cheio: { valor: o.cheio, pix: brcode(o.cheio, o.ref + 'T', PIX_GT) } } : {}) })) };
       }
-      return json({ ok: true, falta: pixF, id: p.id, status: p.status, nome: String(d.nome || '').split(' ')[0], assentos: d.assentos || '', van: VANS[vanDe(d.van)].nome, emb: d.emb || '', viagem: d.viagem || '', total: d.total || '', sinal: d.sinal || '', pago: d.pago || '', restante: d.restante || '', pessoas: d.pessoas || '', cidade: d.cidade || '', acomp: d.acomp || '', em: p.em, /* 30/12: página Minha reserva */ dataV: VANS[vanDe(d.van)].data || '', lagoa: /lagoa/i.test(VANS[vanDe(d.van)].nome), exec: !!(VANS[vanDe(d.van)].vip || /executiva/i.test(VANS[vanDe(d.van)].nome)), faltaN: faltaDe(p), totalN: numBR(d.total), fotoBonus: fotoBonus(p), pagoN: Math.round(Math.max(0, numBR(d.total) - faltaDe(p)) * 100) / 100, fx: d.extras || '', cupom: d.cupom || '' });
+      return json({ ok: true, falta: pixF, id: p.id, status: p.status, nome: String(d.nome || '').split(' ')[0], assentos: d.assentos || '', van: VANS[vanDe(d.van)].nome, emb: d.emb || '', viagem: d.viagem || '', total: d.total || '', sinal: d.sinal || '', pago: d.pago || '', restante: d.restante || '', pessoas: d.pessoas || '', cidade: d.cidade || '', acomp: d.acomp || '', em: p.em, /* 30/12: página Minha reserva */ ent: await (async () => { try { const A = (await S.get('antecipadas', { type: 'json' }).catch(() => null)) || { lista: [] }; const t8 = String(d.tel || '').replace(/\D/g, '').slice(-8); return paxEntrada(A, p, vanDe(d.van), (tl) => t8.length === 8 && String(tl || '').replace(/\D/g, '').slice(-8) === t8); } catch (e) { return null; } })(), dataV: VANS[vanDe(d.van)].data || '', lagoa: /lagoa/i.test(VANS[vanDe(d.van)].nome), exec: !!(VANS[vanDe(d.van)].vip || /executiva/i.test(VANS[vanDe(d.van)].nome)), faltaN: faltaDe(p), totalN: numBR(d.total), fotoBonus: fotoBonus(p), pagoN: Math.round(Math.max(0, numBR(d.total) - faltaDe(p)) * 100) / 100, fx: d.extras || '', cupom: d.cupom || '' });
     }
     if (u.searchParams.get('cupom')) { // o site confere o cupom antes de aplicar
       const c = cupomOk(u.searchParams.get('cupom'));

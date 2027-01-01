@@ -28,6 +28,14 @@ h1{font-size:23px;margin-top:10px;line-height:1.2}
 .pg.cob{margin-top:16px;border:3px solid #F26B0F}.pg.cob .qr,.pg.cob .qr svg{width:270px;height:270px}.cbh{background:#0B3D6B;color:#fff;border-radius:14px;padding:10px 12px;margin:-4px -4px 12px;font-size:15px}.cbh small{color:#cfe3f5}.zap.env{margin-top:14px;font-size:17px}
 
 [hidden]{display:none!important}.pg .md .mdb{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pg .md button{margin:0;border:2px solid #E3E6EB;background:#fff;border-radius:14px;padding:10px 6px;font:800 15px system-ui;color:#1B2B3A}.pg .md button small{display:block;font-weight:700;font-size:13px;color:#E25A00;margin-top:2px}.pg .md button.on{border-color:#E25A00;background:#FFF6EE}.pg button.mais{width:auto;margin:10px auto 0;display:block;background:none;border:0;color:#0B3D6B;font:800 14px system-ui;text-decoration:underline;padding:8px}
+.tp{margin:12px 14px 0;display:grid;gap:10px}
+.tpg,.tpe,.tpok{display:block;padding:14px 16px;border-radius:16px;text-decoration:none;line-height:1.35}
+.tpg b,.tpe b,.tpok b{display:block;font-size:17.5px;margin-bottom:3px}.tpg span,.tpe span,.tpok span{font-size:13.5px}
+.tpg{background:#25D366;color:#053d1c;box-shadow:0 8px 18px -8px rgba(37,211,102,.8);animation:tpP 2.2s ease-in-out infinite}
+.tpe{background:linear-gradient(135deg,#0B3D6B,#1E6FFF);color:#fff;box-shadow:0 8px 18px -8px rgba(30,111,255,.7)}
+.tpe span b{display:inline;font-size:inherit;margin:0}
+.tpok{background:#E8F8EF;border:2px solid #1aa36b;color:#0f5c36}
+@keyframes tpP{0%,100%{transform:scale(1)}50%{transform:scale(1.02)}}
 </style><script src="../pagar/qr.js"></script></head><body><div class="w">
 <div class="top"><img src="../logo.png" alt="Gusthavo Tour"><p>Comprovante de reserva</p></div>
 <div id="c"><div class="er">Carregando…</div></div>
@@ -37,6 +45,17 @@ h1{font-size:23px;margin-top:10px;line-height:1.2}
 (function(){
 var q=new URLSearchParams(location.search),p=(q.get('p')||'').toUpperCase(),t=(q.get('t')||'').replace(/\D/g,'');
 function e(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+
+/* 01/01 (Gusthavo): no topo do comprovante → entrar no grupo + entrada antecipada do Poço Azul */
+var VG={'08/01':['Sexta, 08/01, à noite','Sábado, 09/01, às 18h'],'05/02':['Sexta, 05/02, à noite','Sábado, 06/02, às 18h'],'07/02':['Domingo, 07/02, à noite','Segunda, 08/02, às 18h'],'06/02':['Sábado, 06/02, às 18h','Segunda, 08/02, às 17h · chegada terça, 09/02'],'25/03':['Quinta, 25/03, às 18h','Sábado, 27/03, às 17h · chegada domingo, 28/03']};
+var GRUPO={'08/01':'https://chat.whatsapp.com/JLvdGiVM0VBBx1FE7tOGxd'},DL={'09/01':'','06/02':'0602','08/02':'0802'};
+function topo(j){var conf=j.status==='confirmado'||j.status==='concluido';if(!conf)return '';var h='<div class="tp">';
+ var g=GRUPO[j.dataV];if(g)h+='<a class="tpg" href="'+g+'" target="_blank" rel="noopener"><b>👥 Entrar no grupo da excursão</b><span>Reserva confirmada! Entre no nosso grupo do WhatsApp para receber os avisos da viagem.</span></a>';
+ var E=j.ent;if(E&&E.dE&&E.pax&&E.pax.length){var pend=E.pax.filter(function(x){return x.ent!=='ok'});
+  if(!pend.length)h+='<div class="tpok"><b>🎟️ Sua entrada do Poço Azul está garantida ✅</b><span>Entrada antecipada paga para o dia '+e(E.dE)+'. É só chegar e curtir!</span></div>';
+  else{var u='../antecipada/'+(DL[E.dE]?'?d='+DL[E.dE]+'&':'?')+'n='+encodeURIComponent(pend.map(function(x){return x.nome}).join('|'))+'&pol='+pend.map(function(x){return x.n}).join(',');
+   var ok=E.pax.length-pend.length;h+='<a class="tpe" href="'+u+'"><b>🎟️ Comprar entrada antecipada do Poço Azul · R$ 90</b><span>A entrada <b>não está inclusa</b> na passagem. Com a gente sai R$ 90 (na hora R$ 100) e você já chega com a pulseira garantida.'+(ok?' Já garantida: '+ok+' de '+E.pax.length+'.':'')+' →</span></a>'}}
+ return h+'</div>'}
 var c=document.getElementById('c');
 if(!p||t.length<4){c.innerHTML='<div class="er">Link incompleto. Peça o comprovante de novo no WhatsApp.</div>';return}
 fetch('/.netlify/functions/pedidos-gtour?protocolo='+encodeURIComponent(p)+'&tel='+t,{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
@@ -45,8 +64,8 @@ fetch('/.netlify/functions/pedidos-gtour?protocolo='+encodeURIComponent(p)+'&tel
  var S={confirmado:['','✅ Reserva confirmada'],concluido:['','✅ Viagem concluída'],novo:['pend','⏳ Aguardando pagamento'],cancelado:['no','❌ Reserva cancelada']}[j.status]||['pend','⏳ Em análise'];
  var dt=j.em?new Date(j.em).toLocaleDateString('pt-BR'):'';
  var R=function(a,b){return b?'<div class="r"><span>'+a+'</span><b>'+e(b)+'</b></div>':''};
- c.innerHTML='<div class="cd"><div class="hd"><span class="st '+S[0]+'">'+S[1]+'</span><h1>'+e(j.viagem||'Complexo Poço Azul · 18/12')+'</h1><p class="pr">Protocolo <b>'+e(j.id)+'</b>'+(dt?' · '+dt:'')+'</p></div>'+
-  (function(){var vg=String(j.viagem||''),dm=vg.match(/\d\d\/\d\d/);if(!dm||/lagoa/i.test(vg))return '';var n1=String(j.assentos||'').split(/[^0-9]+/).filter(Boolean)[0]||'';return '<a href="../fotos-passeio/?dt='+encodeURIComponent(dm[0])+'&vn='+encodeURIComponent(j.van||'')+'&n='+n1+'" style="display:block;margin:12px 14px 0;padding:14px 16px;border-radius:16px;background:linear-gradient(135deg,#F7941D,#FFB547);color:#fff;text-decoration:none;box-shadow:0 6px 16px rgba(247,148,29,.35)"><b style="display:block;font-size:18px">📸 Adicionar fotos profissionais</b><span style="font-size:13.5px">Fotos sem limite R$ 15 por pessoa · casal R$ 30 · drone R$ 50 (vagas limitadas) →</span></a>'})()+'<div class="bd">'+R('Passageiro',j.nome)+R('Acompanhantes',j.acomp)+R('Cidade',j.cidade)+R('Embarque',j.emb)+R('Van',j.van)+R('Poltrona(s)',j.assentos)+R('Pessoas',j.pessoas)+(String(j.viagem||'').indexOf('26/12')>=0?R('Saída','26/12 (sábado à noite)')+R('Volta','27/12 (domingo à tarde)'):R('Saída','18/12 (sexta à noite)')+R('Volta','19/12 (sábado à tarde)'))+'</div>'+
+ c.innerHTML='<div class="cd"><div class="hd"><span class="st '+S[0]+'">'+S[1]+'</span><h1>'+e(j.viagem||'Complexo Poço Azul · 18/12')+'</h1><p class="pr">Protocolo <b>'+e(j.id)+'</b>'+(dt?' · '+dt:'')+'</p></div>'+topo(j)+
+  (function(){var vg=String(j.viagem||''),dm=vg.match(/\d\d\/\d\d/);if(!dm||/lagoa/i.test(vg))return '';var n1=String(j.assentos||'').split(/[^0-9]+/).filter(Boolean)[0]||'';return '<a href="../fotos-passeio/?dt='+encodeURIComponent(dm[0])+'&vn='+encodeURIComponent(j.van||'')+'&n='+n1+'" style="display:block;margin:12px 14px 0;padding:14px 16px;border-radius:16px;background:linear-gradient(135deg,#F7941D,#FFB547);color:#fff;text-decoration:none;box-shadow:0 6px 16px rgba(247,148,29,.35)"><b style="display:block;font-size:18px">📸 Adicionar fotos profissionais</b><span style="font-size:13.5px">Sessão de fotos R$ 25 por pessoa · casal R$ 40 · drone R$ 50 (vagas limitadas) →</span></a>'})()+'<div class="bd">'+R('Passageiro',j.nome)+R('Acompanhantes',j.acomp)+R('Cidade',j.cidade)+R('Embarque',j.emb)+R('Van',j.van)+R('Poltrona(s)',j.assentos)+R('Pessoas',j.pessoas)+(VG[j.dataV]?R('Saída',VG[j.dataV][0])+R('Volta',VG[j.dataV][1]):String(j.viagem||'').indexOf('26/12')>=0?R('Saída','26/12 (sábado à noite)')+R('Volta','27/12 (domingo à tarde)'):R('Saída','18/12 (sexta à noite)')+R('Volta','19/12 (sábado à tarde)'))+'</div>'+
   '<div class="tt">'+R('Valor total',j.total)+(j.pago?'<div class="r"><span>Valor pago</span><b class="ok">'+e(j.pago)+'</b></div>':'')+(j.restante?'<div class="r big"><span>Falta pagar</span><b>'+e(j.restante)+'</b></div>':'')+'</div></div>'+
   (j.falta?(function(){var P=j.falta.parcelas,M=function(v){return Number(v).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})};
    var h=P&&!P.p1paga?'💰 Pague a 1ª parcela para garantir sua poltrona':'💰 Falta pagar a 2ª parcela';
