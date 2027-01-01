@@ -66,7 +66,8 @@ $('f').addEventListener('submit',function(ev){ev.preventDefault();var b=$('go');
  var pes=[];for(var i=0;i<N;i++){var v=VAL[i]||{};pes.push({nome:v.nome||'',cpf:v.cpf||''})}
  b.disabled=true;b.textContent='Gerando…';
  fetch(F,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({acao:'antecipada',dia:DIA,tel:$('tel').value,poltrona:$('pol').value,pessoas:pes})}).then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j}})}).then(function(x){
-  var j=x.j||{};if(!x.ok||!j.ok){b.disabled=false;b.textContent='Gerar Pix de '+brl(N*90);$('er').textContent=j.erro||'Não deu certo. Tente de novo.';return}
+  var j=x.j||{};/* 01/01: Efí demorou → tenta sozinho de novo (até 8 vezes) */if(!x.ok&&j.efiErro&&(window.ANTR=(window.ANTR||0)+1)<=8){b.textContent='Gerando seu Pix… ('+window.ANTR+'/8)';setTimeout(function(){b.disabled=false;$('f').requestSubmit()},2500);return}window.ANTR=0;
+  if(!x.ok||!j.ok){b.disabled=false;b.textContent='Gerar Pix de '+brl(N*90);$('er').textContent=j.erro||'Não deu certo. Tente de novo.';return}
   if(j.jaPago){$('c').innerHTML='<div class="pd"><div class="ic">✅</div><h2>Entrada já paga</h2><p>'+e(j.nomes.join(', '))+' já está com a entrada de '+DIA+' confirmada.</p></div>';return}
   var svg='';try{svg=QRCodeGen.toSVG(j.pix,{ec:'M',quiet:2})}catch(_){}
   var fim=Date.now()+10*60000;
