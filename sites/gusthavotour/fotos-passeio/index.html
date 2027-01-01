@@ -114,7 +114,7 @@ $('#go').onclick=function(){var pac=(document.querySelector('input[name=pac]:che
  }).catch(function(){bt.disabled=false;bt.textContent='💳 Gerar o Pix';er.textContent='Sem conexão. Tente de novo.';er.style.display='block'})};
 var FAPI='/.netlify/functions/fotos-gtour',EX=null,EXC=null;
 $('#exb').onclick=function(){var w=$('#exw');w.hidden=!w.hidden;this.textContent=w.hidden?'🖼️ Ver exemplos das nossas fotos':'🔼 Esconder exemplos';if(w.hidden||EX)return;
- EX=[1,2,3,4,5,6,7,8].map(function(n){return {st:'exemplos/exemplo-'+n+'.jpg',mi:'exemplos/mini-'+n+'.jpg',nome:'exemplo-'+n+'.jpg'}});
+ EX=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18].map(function(n){return {st:'exemplos/exemplo-'+n+'.jpg',mi:'exemplos/mini-'+n+'.jpg',nome:'exemplo-'+n+'.jpg'}});
  $('#exg').innerHTML=EX.map(function(f,i){return '<button type="button" data-i="'+i+'"><img loading="lazy" src="'+f.mi+'" alt="Exemplo '+(i+1)+'"></button>'}).join('');
  [].forEach.call(document.querySelectorAll('#exg button'),function(b){b.onclick=function(){EXC=EX[+b.dataset.i];$('#lbi').src=EXC.st;$('#lbd').textContent='⬇️ Baixar em alta qualidade';$('#lb').hidden=false}});return;
  fetch(FAPI+'?alb=exemplos').then(function(r){return r.json()}).then(function(j){EX=(j&&j.fotos)||[];$('#exg').innerHTML=EX.length?EX.map(function(f,i){return '<button type="button" data-i="'+i+'"><img loading="lazy" src="'+FAPI+'?prev='+f.id+'" alt="Exemplo '+(i+1)+'"></button>'}).join(''):'<p style="grid-column:1/-1;color:#5B7590">Em breve os exemplos aparecem aqui.</p>';

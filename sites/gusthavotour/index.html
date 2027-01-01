@@ -551,6 +551,9 @@ html,body{overflow-x:clip;max-width:100%}
 .cmpw{margin:10px 0 8px;font-size:13px;color:#5b3a0e;background:#FFF8EC;border:1px solid #F5D9A8;border-radius:10px;padding:9px 11px;line-height:1.45}
 .cmpb{display:block;text-align:center;padding:14px;border-radius:14px;background:linear-gradient(135deg,#FFB347,#F26B0F);color:#fff!important;font-weight:900;text-decoration:none;box-shadow:0 10px 22px -10px rgba(242,107,15,.8)}
 .cmok{margin:10px 0 0;font-weight:800;color:#0f7a45;font-size:13.5px}
+.hwf{position:absolute;left:0;right:0;top:22px;padding:0 24px;text-align:center;color:#fff;text-wrap:balance;font:italic 600 clamp(19px,5.2vw,32px)/1.2 Fraunces,Georgia,'Times New Roman',serif;letter-spacing:.01em;text-shadow:0 2px 14px rgba(0,0,0,.55),0 1px 3px rgba(0,0,0,.45);animation:hwfIn 1.2s 1s cubic-bezier(.2,.8,.2,1) both;pointer-events:none}
+@keyframes hwfIn{from{opacity:0;transform:translateY(-14px);letter-spacing:.12em}to{opacity:1;transform:none;letter-spacing:.01em}}
+@media(min-width:900px){.hwf{top:auto;bottom:150px;font-size:40px}}
 </style></head>
 <body>
 <header class="hd" id="hd"><div class="wrap hdw"><a href="#topo" class="lg"><img src="logo.png" alt="Gusthavo Tour" width="480" height="325"></a>
@@ -560,7 +563,7 @@ html,body{overflow-x:clip;max-width:100%}
 <section class="hw" id="topo">
 <div class="hwp"><img src="poco.webp" alt="Poço Azul, Maranhão">
 <svg class="hwv" viewBox="0 0 1440 140" preserveAspectRatio="none" aria-hidden="true"><path class="w3" d="M0 70 C 240 10 420 130 720 70 S 1200 10 1440 60 L1440 140 L0 140Z"/><path class="w2" d="M0 90 C 260 40 460 140 760 88 S 1220 40 1440 80 L1440 140 L0 140Z"/><path class="w1" d="M0 100 C 280 60 480 150 780 100 S 1240 60 1440 96 L1440 140 L0 140Z"/><path class="wl" d="M0 100 C 280 60 480 150 780 100 S 1240 60 1440 96"/></svg>
-<span class="hwb">📍 Poço Azul · Lagoa do Japonês</span></div>
+<span class="hwf">Cada viagem, uma lembrança para a vida toda</span></div>
 <div class="hwt">
 <h1 class="hwh"><span class="hg"><i style="--i:0">G</i><i style="--i:1">u</i><i style="--i:2">s</i><i style="--i:3">t</i><i style="--i:4">h</i><i style="--i:5">a</i><i style="--i:6">v</i><i style="--i:7">o</i></span> <span class="ht"><i style="--i:9">T</i><i style="--i:10">o</i><i style="--i:11">u</i><i style="--i:12">r</i></span></h1>
 <p class="hsl">Bora viajar com a gente</p>
