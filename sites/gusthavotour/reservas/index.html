@@ -81,7 +81,7 @@ input,select{width:100%;padding:12px 14px;border-radius:10px;border:1.5px solid 
 .bus.m5 .rw{grid-template-columns:1fr 1fr .4fr 1fr 1fr}
 </style><script src="../pagar/qr.js"></script></head><body>
 <header><img src="../logo.png" alt="Gusthavo Tour" style="height:40px"><b>Reservas do site</b><span id="tt"></span></header>
-<div id="pdw" style="max-width:1000px;margin:0 auto;padding:20px 20px 0"></div><div id="mpw" style="max-width:1000px;margin:0 auto;padding:20px 20px 0"></div><div id="bsw" style="max-width:1000px;margin:0 auto;padding:16px 20px 0"></div><div id="lucw" style="max-width:1000px;margin:0 auto;padding:16px 20px 0"></div><div id="antw" style="max-width:1000px;margin:0 auto;padding:16px 20px 0"></div><div id="ftw" style="max-width:1000px;margin:0 auto;padding:16px 20px 0"></div><div id="solw" style="max-width:1000px;margin:0 auto;padding:16px 20px 0"></div><div id="ltw" style="max-width:1000px;margin:0 auto;padding:0 20px"></div><div id="pxw" style="max-width:1000px;margin:0 auto;padding:16px 20px 0"></div><div id="nvw" hidden style="max-width:1000px;margin:0 auto;padding:0 20px"><div class="nv"><h3>📝 Nova reserva (feita por você) · <span id="nvVan">Van 2</span></h3><p>Para quem reservou pelo WhatsApp. Gera o protocolo, ocupa as poltronas e cria o comprovante para mandar para a pessoa.</p>
+<div id="aprw" style="max-width:1000px;margin:0 auto;padding:20px 20px 0"></div><div id="pdw" style="max-width:1000px;margin:0 auto;padding:20px 20px 0"></div><div id="mpw" style="max-width:1000px;margin:0 auto;padding:20px 20px 0"></div><div id="bsw" style="max-width:1000px;margin:0 auto;padding:16px 20px 0"></div><div id="lucw" style="max-width:1000px;margin:0 auto;padding:16px 20px 0"></div><div id="antw" style="max-width:1000px;margin:0 auto;padding:16px 20px 0"></div><div id="ftw" style="max-width:1000px;margin:0 auto;padding:16px 20px 0"></div><div id="solw" style="max-width:1000px;margin:0 auto;padding:16px 20px 0"></div><div id="ltw" style="max-width:1000px;margin:0 auto;padding:0 20px"></div><div id="pxw" style="max-width:1000px;margin:0 auto;padding:16px 20px 0"></div><div id="nvw" hidden style="max-width:1000px;margin:0 auto;padding:0 20px"><div class="nv"><h3>📝 Nova reserva (feita por você) · <span id="nvVan">Van 2</span></h3><p>Para quem reservou pelo WhatsApp. Gera o protocolo, ocupa as poltronas e cria o comprovante para mandar para a pessoa.</p>
 <div class="nvg"><label>Nome<input id="nNome" placeholder="Nome completo"></label><label>WhatsApp<input id="nTel" inputmode="tel" placeholder="(94) 9 0000-0000"></label>
 <label>Cidade<select id="nCid"><option value="Parauapebas|295">Parauapebas · R$ 295</option><option value="Canaã dos Carajás|349">Canaã dos Carajás · R$ 349</option><option value="Curionópolis|295">Curionópolis · R$ 295</option><option value="Eldorado do Carajás|295">Eldorado · R$ 295</option><option value="Marabá|285">Marabá · R$ 285</option></select><script>(function(){return; /* voltou para o 1º lote (09/12) */var M={'295':'325','275':'295'};[].forEach.call(document.querySelectorAll('#nCid option'),function(o){var a=o.value.split('|');if(M[a[1]]){o.value=a[0]+'|'+M[a[1]];o.textContent=o.textContent.replace('R$ '+a[1],'R$ '+M[a[1]])}})})();</script></label>
 <label>Ponto de embarque<select id="nEmb"></select></label>
@@ -509,7 +509,7 @@ function mapaHtml(){if(!MP)return '<div class="mp"><h3>🚐 Poltronas</h3><p>Car
   return '<button class="st lv'+(SS===n?' on':'')+(nSel().indexOf(n)>=0?' sl':'')+'" data-st="'+n+'">'+n+(nSel().indexOf(n)>=0?'<small>nesta reserva</small>':'')+'</button>'}).join('')+'</div>'}).join('')+'</div>'+
   (Object.keys(GP).length?'<p style="color:#1D4ED8;font-weight:700;margin:8px 0 0">🔵 Em azul: quem está na mesma conta (mesmo WhatsApp).</p>':'')+stMenu()+'<div class="lgd"><span><i style="background:#fff"></i>Livre</span><span><i style="background:#FEF9C3;border:2px dashed #EAB308"></i>Pedido do site (ainda não pago)</span><span><i style="background:#1E1F24;border-color:#1E1F24"></i>Organização (ocupada sem nome)</span><span><i style="background:#FACC15;border-color:#EAB308"></i>Confirmada, nada pago</span><span><i style="background:#2563EB;border-color:#1D4ED8"></i>Pagou a metade</span><span><i style="background:linear-gradient(135deg,#F6D365,#C9962B);border-color:#C9962B"></i>Pago tudo (1ª e 2ª)</span><span><i style="background:#E9EAEC"></i>Organização</span></div></div>'}
 function load(){mapa();antLoad();ftLoad();solLoad();api().then(function(l){L=l;draw()}).catch(function(j){sessionStorage.removeItem('gk');K='';document.getElementById('m').innerHTML='';location.reload()})}
-function draw(){var m=document.getElementById('m');document.getElementById('nvw').hidden=false;var l=L.filter(function(p){return F==='todos'||p.status===F});
+function draw(){var m=document.getElementById('m');try{aprDraw()}catch(_e){}document.getElementById('nvw').hidden=false;var l=L.filter(function(p){return F==='todos'||p.status===F});
  document.getElementById('tt').textContent=L.filter(function(p){return p.status==='novo'}).length+' novos';
  document.getElementById('pdw').innerHTML=pdHtml()+cidHtml();document.getElementById('mpw').innerHTML=mapaHtml();document.getElementById('nvVan').textContent='Van '+PV;document.getElementById('lucw').innerHTML=lucHtml();antDraw();solDraw();var bw=document.getElementById('bsw');if(bw&&!bw.firstChild)bw.innerHTML='<div class="mp"><h3>🔎 Buscar passageiro</h3><input id="bsq" placeholder="Digite o nome (ex.: Jamile)" autocomplete="off" style="width:100%;padding:12px 14px;border:1.5px solid #E3E4E7;border-radius:12px;font:16px system-ui"><div id="bsr"></div></div>';else bsRun();if(!document.getElementById('ltT')||!LT)ltDraw();document.getElementById('pxw').innerHTML=pxHtml();m.innerHTML='<div class="flt">'+['todos','novo','confirmado','concluido','cancelado'].map(function(s){return '<button data-f="'+s+'" class="'+(s===F?'on':'')+'">'+s[0].toUpperCase()+s.slice(1)+'</button>'}).join('')+'</div>'+
  (l.length?l.map(function(p){var t=(p.dados.tel||'').replace(/\D/g,'');if(t&&t.length<=11)t='55'+t;
@@ -594,6 +594,57 @@ document.getElementById('nCriar').addEventListener('click',function(){var b=this
   o.innerHTML='<p class="nver">'+e((j&&j.erro)||'Erro')+'</p>'})});
 nCalc();
 var lf=document.getElementById('lf');lf.addEventListener('submit',function(ev){ev.preventDefault();K=document.getElementById('pw').value;api().then(function(l){sessionStorage.setItem('gk',K);L=l;draw();mapa()}).catch(function(j){document.getElementById('er').textContent=(j&&j.erro)||'Erro'})});
+/* 01/01 (Gusthavo): 📸 MODO APRESENTAÇÃO — foto em alta qualidade com todos os passageiros confirmados da viagem, pra postar */
+var APR_DT='';
+function aprVolta(dt){return {'08/01':'09/01','05/02':'06/02','07/02':'08/02','06/02':'09/02','25/03':'28/03'}[dt]||''}
+function aprCap(n){return String(n||'').toLowerCase().replace(/\s+/g,' ').trim().split(' ').filter(Boolean).map(function(w,i){return (i>0&&['de','da','do','das','dos','e'].indexOf(w)>=0)?w:w.charAt(0).toUpperCase()+w.slice(1)}).join(' ')}
+function aprCurto(n){var w=aprCap(n).split(' ').filter(function(x){return ['de','da','do','das','dos','e'].indexOf(x)<0});return w.slice(0,2).join(' ')}
+function aprConf(dt){var D=donos();return L.filter(function(x){return (x.status==='confirmado'||x.status==='concluido')&&DTo((x.dados||{}).van)===dt&&visivel(x,D)})}
+function aprNomes(dt){var out=[];aprConf(dt).forEach(function(x){var d=x.dados||{},n=nPes(x),ns=[];
+  String(d.pnomes||'').split(';').forEach(function(t){var v=t.split('=').slice(1).join('=').trim();if(v)ns.push(v)});
+  if(!ns.length){ns=[d.nome].concat(String(d.acomp||'').split(/\s*(?:,|;|\/|\+|\be\b)\s*/))}
+  ns=ns.map(aprCurto).filter(Boolean);var seen={};ns=ns.filter(function(v){var k=v.toLowerCase();if(seen[k])return false;seen[k]=1;return true});
+  var t=aprCurto(d.nome);if(t&&ns.map(function(v){return v.toLowerCase()}).indexOf(t.toLowerCase())<0)ns.unshift(t);
+  ns=ns.slice(0,n);while(ns.length<n)ns.push((t?t.split(' ')[0]:'Passageiro')+' (acomp.)');out=out.concat(ns)});
+ return out.sort(function(a,b){return a.localeCompare(b,'pt-BR')})}
+function aprDatas(){var m={};L.forEach(function(x){if((x.status==='confirmado'||x.status==='concluido')){var dt=DTo((x.dados||{}).van);m[dt]=(m[dt]||0)+nPes(x)}});
+ var ord=function(d){var p=d.split('/');var mm=+p[1];return (mm<6?mm+12:mm)*100+(+p[0])};return Object.keys(m).sort(function(a,b){return ord(a)-ord(b)})}
+function aprDraw(){var w=document.getElementById('aprw');if(!w||!L)return;var ds=aprDatas();var hoje=new Date(),ano=hoje.getFullYear();
+ var fut=ds.filter(function(d){var p=d.split('/');var y=(+p[1]<6&&hoje.getMonth()>=6)?ano+1:ano;return new Date(y,+p[1]-1,+p[0],23)>=hoje});
+ if(!APR_DT||ds.indexOf(APR_DT)<0)APR_DT=(fut[0]||ds[ds.length-1]||'');
+ w.innerHTML='<div style="background:linear-gradient(135deg,#0B2A47,#15508A);color:#fff;border-radius:16px;padding:14px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between"><div><b style="font-size:16px">📸 Modo apresentação</b><br><small style="opacity:.85">Foto com todos os passageiros confirmados, pronta para postar</small></div><div style="display:flex;gap:8px;align-items:center"><select id="aprDt" style="padding:9px 10px;border-radius:10px;border:0;font-weight:700">'+ds.map(function(d){return '<option value="'+d+'"'+(d===APR_DT?' selected':'')+'>'+d+' · '+aprConf(d).reduce(function(a,x){return a+nPes(x)},0)+' confirmados</option>'}).join('')+'</select><button type="button" id="aprGo" style="padding:10px 14px;border-radius:10px;border:0;background:linear-gradient(135deg,#FFB347,#F26B0F);color:#fff;font-weight:800;cursor:pointer">Abrir</button></div></div>'}
+document.addEventListener('change',function(ev){if(ev.target&&ev.target.id==='aprDt')APR_DT=ev.target.value});
+document.addEventListener('click',function(ev){var t=ev.target;if(t.closest&&t.closest('#aprGo'))aprAbrir();if(t.closest&&t.closest('#aprX'))document.getElementById('aprOv').remove();
+ if(t.closest&&t.closest('#aprBx')){var c=document.getElementById('aprCv');c.toBlob(function(b){var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='gusthavo-tour-confirmados-'+APR_DT.replace('/','-')+'.png';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500)},'image/png')}});
+function aprRR(x,X,Y,W,H,r){x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+W,Y,X+W,Y+H,r);x.arcTo(X+W,Y+H,X,Y+H,r);x.arcTo(X,Y+H,X,Y,r);x.arcTo(X,Y,X+W,Y,r);x.closePath()}
+function aprWrap(x,t,X,Y,mw,lh){var ws=t.split(' '),l='',ls=[];ws.forEach(function(w){var tt=l?l+' '+w:w;if(x.measureText(tt).width>mw&&l){ls.push(l);l=w}else l=tt});if(l)ls.push(l);ls.forEach(function(s,i){x.fillText(s,X,Y+i*lh)});return ls.length*lh}
+function aprAbrir(){var dt=APR_DT,ns=aprNomes(dt),tot=ns.length,conf=aprConf(dt),des=conf.length?dsDe((conf[0].dados||{}).van):'Complexo Poço Azul',vt=aprVolta(dt);
+ var ov=document.createElement('div');ov.id='aprOv';ov.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(4,16,30,.92);overflow:auto;padding:14px;display:flex;flex-direction:column;align-items:center;gap:12px';
+ ov.innerHTML='<div style="display:flex;gap:8px;position:sticky;top:0;z-index:2"><button id="aprBx" type="button" style="padding:12px 18px;border-radius:12px;border:0;background:linear-gradient(135deg,#FFB347,#F26B0F);color:#fff;font-weight:800;font-size:15px">⬇️ Baixar foto</button><button id="aprX" type="button" style="padding:12px 16px;border-radius:12px;border:0;background:#fff;color:#0B2A47;font-weight:800">Fechar</button></div><canvas id="aprCv" style="width:min(100%,540px);height:auto;border-radius:14px;box-shadow:0 20px 50px rgba(0,0,0,.5)"></canvas>';
+ document.body.appendChild(ov);
+ var lg=new Image();lg.onload=lg.onerror=function(){aprPint(dt,ns,tot,des,vt,lg)};lg.src='../logo.png'}
+function aprPint(dt,ns,tot,des,vt,lg){var c=document.getElementById('aprCv');if(!c)return;var x=c.getContext('2d'),W=1080,F='"Plus Jakarta Sans",Inter,system-ui,Arial,sans-serif',FS='Fraunces,Georgia,serif';
+ var cols=tot>60?3:2,fs=tot>90?26:tot>60?28:tot>30?32:36,lh=Math.round(fs*1.55),rows=Math.ceil(tot/cols),topN=640,listH=rows*lh+60,H=Math.max(1350,topN+listH+420);
+ c.width=W;c.height=H;
+ var g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0B2A47');g.addColorStop(.55,'#0E3A66');g.addColorStop(1,'#0B2A47');x.fillStyle=g;x.fillRect(0,0,W,H);
+ x.globalAlpha=.07;x.fillStyle='#fff';for(var i=0;i<14;i++){x.beginPath();x.arc(W-120,120,120+i*90,0,Math.PI*2);x.lineWidth=2;x.strokeStyle='#fff';x.stroke()}x.globalAlpha=1;
+ aprRR(x,40,40,W-80,H-80,40);x.lineWidth=4;x.strokeStyle='rgba(255,179,71,.55)';x.stroke();
+ if(lg.naturalWidth){var lw=380,lh2=lw*lg.naturalHeight/lg.naturalWidth;x.save();x.shadowColor='rgba(0,0,0,.35)';x.shadowBlur=30;x.drawImage(lg,(W-lw)/2,70,lw,lh2);x.restore()}
+ x.textAlign='center';x.fillStyle='#FFB347';x.font='800 30px '+F;x.fillText('✅  LISTA DE CONFIRMADOS',W/2,380);
+ x.fillStyle='#fff';x.font='italic 700 58px '+FS;x.fillText(des,W/2,452);
+ x.font='700 32px '+F;x.fillStyle='#CFE0F1';x.fillText(dt+(vt?'  →  '+vt:''),W/2,500);
+ x.font='900 38px '+F;var bw=Math.max(560,x.measureText(tot+' passageiros confirmados').width+100),bx=(W-bw)/2;aprRR(x,bx,530,bw,84,42);var go=x.createLinearGradient(bx,0,bx+bw,0);go.addColorStop(0,'#FFB347');go.addColorStop(1,'#F26B0F');x.fillStyle=go;x.fill();
+ x.fillStyle='#fff';x.font='900 38px '+F;x.fillText(tot+' passageiros confirmados',W/2,585);
+ aprRR(x,80,topN,W-160,listH,28);x.fillStyle='rgba(255,255,255,.96)';x.fill();
+ var cw=(W-160-60)/cols;x.textAlign='left';x.font='700 '+fs+'px '+F;
+ ns.forEach(function(n,i){var cI=Math.floor(i/rows),r=i%rows,X=110+cI*cw,Y=topN+50+r*lh;x.fillStyle='#1FA35B';x.beginPath();x.arc(X+fs*.42,Y-fs*.34,fs*.42,0,Math.PI*2);x.fill();x.strokeStyle='#fff';x.lineWidth=Math.max(3,fs*.11);x.lineCap='round';x.lineJoin='round';x.beginPath();x.moveTo(X+fs*.22,Y-fs*.34);x.lineTo(X+fs*.37,Y-fs*.2);x.lineTo(X+fs*.63,Y-fs*.5);x.stroke();
+  x.fillStyle='#0B2A47';var t=n,mw=cw-fs*1.3-14;while(x.measureText(t).width>mw&&t.length>3)t=t.slice(0,-2)+'…';x.fillText(t,X+fs*1.1,Y)});
+ var y=topN+listH+70;x.textAlign='center';x.fillStyle='#FFB347';x.font='900 50px '+F;x.fillText('VAGAS LIMITADAS',W/2,y);
+ x.fillStyle='#fff';x.font='700 34px '+F;x.fillText('Garanta já a sua e venha com a gente!',W/2,y+54);
+ aprRR(x,100,y+92,W-200,150,26);x.fillStyle='rgba(255,255,255,.1)';x.fill();x.strokeStyle='rgba(255,255,255,.35)';x.lineWidth=2;x.stroke();
+ x.fillStyle='#fff';x.font='700 29px '+F;aprWrap(x,'🤝 Nosso compromisso: mesmo que o veículo não lote, levamos todos. Não cancelamos a sua reserva.',W/2,y+150,W-280,40);
+ x.fillStyle='#CFE0F1';x.font='700 28px '+F;x.fillText('📲 (94) 99115-6831  ·  capivarinhalove.com.br/sites/gusthavotour',W/2,H-78)}
+
 if(K)load();
 })();
 </script></body></html>

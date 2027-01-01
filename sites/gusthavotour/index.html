@@ -556,7 +556,7 @@ html,body{overflow-x:clip;max-width:100%}
 @media(min-width:900px){.hwf{top:auto;bottom:150px;font-size:40px}}
 
 .hss>img.hsx{opacity:0;animation:none}
-.hss>img.hsx.z{transition:opacity .9s ease,transform 3.4s cubic-bezier(.2,.8,.2,1);transform:scale(1.18)}
+.hss>img.hsx.z{transition:opacity 1.4s ease-in-out,transform 4s ease-out;transform:scale(1.07)}
 .hss>img.hsx.z.on{opacity:1;transform:scale(1.03)}
 .hss>img.hsx.c{opacity:1;clip-path:circle(0% at 50% 45%);transition:clip-path 1s cubic-bezier(.6,0,.2,1),transform 3.4s ease-out;transform:scale(1.1)}
 .hss>img.hsx.c.on{clip-path:circle(150% at 50% 45%);transform:scale(1.02)}
@@ -1275,6 +1275,6 @@ lote();window.__gtr=1;setInterval(lote,30000);
 var hd=$('#hd');function sc(){hd.classList.toggle('on',scrollY>30)}addEventListener('scroll',sc,{passive:true});sc();
 if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){x.target.classList.add('vis');io.unobserve(x.target)}})},{threshold:.12,rootMargin:'0px 0px -40px 0px'});$$('[data-r]').forEach(function(e){io.observe(e)})}else $$('[data-r]').forEach(function(e){e.classList.add('vis')});
 })();</script><script>/* 01/01 (Gusthavo): foto do topo trocando sozinha a cada 2,5 s, loop infinito */
-(function(){var w=document.querySelector('.hss');if(!w)return;var im=[].slice.call(w.querySelectorAll('img')),i=0,z=1,ef=['z','c','l'],k=0;
+(function(){var w=document.querySelector('.hss');if(!w)return;var im=[].slice.call(w.querySelectorAll('img')),i=0,z=1,ef=['z'],k=0;
 function go(){im.slice(1).forEach(function(x){if(!x.src)x.src=x.dataset.src});setInterval(function(){var n=(i+1)%im.length,x=im[n];if(!x.complete){return}x.className='hsx';x.style.zIndex=++z;void x.offsetWidth;x.classList.add(ef[k++%3]);void x.offsetWidth;x.classList.add('on');i=n},2500)}
 if(document.readyState==='complete')setTimeout(go,300);else addEventListener('load',function(){setTimeout(go,300)})})();</script></body></html>
