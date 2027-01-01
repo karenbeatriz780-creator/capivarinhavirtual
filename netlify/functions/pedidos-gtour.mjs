@@ -103,6 +103,28 @@ export function textoLotacao(db, so) {
 }
 // 31/12 (Gusthavo): resumo do dia → compras novas confirmadas hoje, por van e por poltrona, + lotação geral
 export function compraEm(p) { const d = p.dados || {}; const t = Date.parse(d.confirmadoPix || d.confirmadoEm || p.em || ''); return isNaN(t) ? 0 : t; }
+// 01/01 (Gusthavo): cobranças programadas — reservas no cartão/dinheiro (ou com data pra cobrar) que ainda têm valor em aberto
+export function dtCob(ddmm, agora) { const m = String(ddmm || '').match(/(\d{1,2})\/(\d{1,2})/); if (!m) return 0; const h = new Date((agora || Date.now()) - 3 * 3600e3); let y = h.getUTCFullYear(); const mm = +m[2]; if (mm <= 6 && h.getUTCMonth() + 1 >= 8) y++; if (mm >= 8 && h.getUTCMonth() + 1 <= 3) y--; return Date.UTC(y, mm - 1, +m[1]); }
+export function cobrancasGT(db, agora) {
+  const h = new Date((agora || Date.now()) - 3 * 3600e3), hoje = Date.UTC(h.getUTCFullYear(), h.getUTCMonth(), h.getUTCDate());
+  return (db.lista || []).filter((p) => p.tipo === 'res' && p.status !== 'cancelado' && p.status !== 'concluido').map((p) => {
+    const d = p.dados || {}, forma = String(d.forma || ''), quando = dtCob(d.cobrarEm, agora);
+    if (!(forma === 'cartao' || forma === 'dinheiro' || quando)) return null;
+    const falta = Math.round(Math.max(0, numBR(d.total) - numBR(d.pago)) * 100) / 100; if (falta < 1) return null;
+    const v = vanDe(d.van);
+    return { id: p.id, nome: d.nome || '', tel: d.tel || '', forma, cobrarEm: d.cobrarEm || '', quando, atraso: quando && quando < hoje, hoje: quando === hoje, van: String((VANS[v] && VANS[v].nome) || '').replace(/ · \d\d\/\d\d$/, '').replace(/^[^A-Za-zÀ-ú]+/, ''), data: (VANS[v] && VANS[v].data) || '', assentos: d.assentos || '', falta };
+  }).filter(Boolean).sort((a, b) => (a.quando || 9e15) - (b.quando || 9e15));
+}
+export function textoCobrancas(db, agora, so) {
+  const L = cobrancasGT(db, agora).filter((c) => !so || c.atraso || c.hoje); if (!L.length) return '';
+  const F = { cartao: '💳 cartão', dinheiro: '💵 dinheiro' }, R = (n) => 'R$ ' + n.toLocaleString('pt-BR', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
+  const linha = (c) => '• ' + c.nome + ' · ' + (F[c.forma] || 'Pix') + ' · falta ' + R(c.falta) + '\n   🚐 ' + c.van + (c.data ? ' (' + c.data + ')' : '') + ' · poltrona ' + (c.assentos || '—') + '\n   📱 ' + c.tel + ' · ' + c.id;
+  const at = L.filter((c) => c.atraso), hj = L.filter((c) => c.hoje), pr = L.filter((c) => !c.atraso && !c.hoje);
+  let t = ''; if (hj.length) t += '📌 COBRAR HOJE (' + hj.length + ')\n' + hj.map(linha).join('\n') + '\n\n';
+  if (at.length) t += '⚠️ JÁ PASSOU DA DATA (' + at.length + ')\n' + at.map((c) => linha(c) + ' · era ' + c.cobrarEm).join('\n') + '\n\n';
+  if (pr.length && !so) t += '🗓️ PRÓXIMAS\n' + pr.map((c) => linha(c) + (c.cobrarEm ? ' · dia ' + c.cobrarEm : '')).join('\n') + '\n\n';
+  return t.trim() + '\n\nTotal a receber: ' + R(L.reduce((a, c) => a + c.falta, 0));
+}
 export function textoResumoDia(db, desde, ate) {
   const NM = { '08/01': '🌊 Poço Azul · 08/01', '05/02': '🌊 Poço Azul · Carnaval 05/02', '07/02': '🌊 Poço Azul · Carnaval 07/02', '06/02': '🏕️ Lagoa do Japonês · Carnaval 06/02', '25/03': '🏕️ Lagoa do Japonês · Semana Santa 25/03' };
   const ORD = ['08/01', '05/02', '06/02', '07/02', '25/03'];
@@ -594,7 +616,7 @@ export default async (req) => {
     if (!adm) return json({ erro: 'Senha incorreta.' }, 401);
     const p = db.lista.find((x) => x.id === b.id); if (!p) return json({ erro: 'Pedido não encontrado' }, 404);
     const d = p.dados = p.dados || {}, van = vanDe(d.van);
-    Object.entries(b.dados || {}).forEach(([k, v]) => { if (['total', 'pago', 'acomp', 'nome', 'tel', 'obs', 'parc'].includes(k)) d[k] = limpa(v, 300); });
+    Object.entries(b.dados || {}).forEach(([k, v]) => { if (['total', 'pago', 'acomp', 'nome', 'tel', 'obs', 'parc', 'forma', 'cobrarEm'].includes(k)) d[k] = limpa(v, 300); });
     if (b.dados && ('total' in b.dados || 'pago' in b.dados)) { const t = numBR(d.total), g = numBR(d.pago); d.restante = t - g > 0 ? brl(t - g) : ''; }
     if (b.assento) { const n = Number(b.assento.n), m = pn(p, van); if (m[n] !== undefined) { m[n] = limpa(b.assento.nome, 30) || m[n]; d.pnomes = pnStr(m); } }
     await S.setJSON('pedidos', db);
