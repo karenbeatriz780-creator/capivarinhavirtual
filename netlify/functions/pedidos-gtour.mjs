@@ -277,6 +277,12 @@ export default async (req) => {
         op.push({ rot: pes > 1 ? 'Minha passagem e dos meus acompanhantes' : 'A minha passagem', det: (d.assentos ? 'poltronas ' + d.assentos : ''), valor: falta, ref: p.id + 'R', cheio: !p1paga && tP - pgX > falta + 0.5 ? Math.round((tP - pgX) * 100) / 100 : 0 }); // 21/12: valor cheio = total − o que já pagou de verdade (o faltaDe supõe a 1ª parcela paga)
         if (grupo.length > 1) { const tot = Math.round(grupo.reduce((a2, x) => a2 + faltaDe(x), 0) * 100) / 100; op.push({ rot: 'Todas as reservas no meu WhatsApp', det: 'o que falta de cada uma: ' + grupo.map((x) => String((x.dados && x.dados.nome) || '').split(' ')[0] + ' ' + faltaDe(x).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })).join(' + '), valor: tot, ref: p.id + 'RG', grupo: true }); } // 19/12: mostra o valor de cada um, pra não parecer que a 2ª parcela é o total
         pixF = { valor: falta, prazo: VANS[vanDe(d.van)].data || '18/12', parcelas: tP ? { p1: p1v, p2: p2v, p1paga, faltaTudo: p1paga ? falta0 : Math.round((tP - pgX) * 100) / 100 } : null, pix: brcode(falta, p.id + 'R', PIX_GT), opcoes: op.map((o) => ({ rot: o.rot, det: o.det, valor: o.valor, pix: brcode(o.valor, o.ref, PIX_GT), ...(o.grupo ? { grupo: true } : {}), ...(o.cheio ? { cheio: { valor: o.cheio, pix: brcode(o.cheio, o.ref + 'T', PIX_GT) } } : {}) })) };
+        // 01/01 (Gusthavo): o comprovante também cobra pela Efí (cai sozinho e confirma), nunca pelo Nubank. Reaproveita a cobrança por até 100 min.
+        { const ce = (p.efiK = p.efiK || {}); let mudou = false, falhou = false; const gIds = grupo.map((x) => x.id);
+          const ef = async (ref, valor, ids) => { if (!(valor >= 1)) return ''; const ca = ce['C' + ref]; if (ca && Math.abs(ca.valor - valor) < 0.01 && Date.now() - ca.em < 100 * 60000) return ca.payload; try { const c = await cobGT(ids, valor, 'Gusthavo Tour ' + p.id, { parte: 'C' + ref }); ce['C' + ref] = { txid: c.txid, payload: c.payload, valor, em: Date.now() }; mudou = true; return c.payload; } catch (e) { falhou = true; return ''; } };
+          pixF.pix = await ef(p.id + 'R', falta, [p.id]);
+          await Promise.all(pixF.opcoes.map(async (o, i) => { const src = op[i]; o.pix = src.ref === p.id + 'R' ? pixF.pix : await ef(src.ref, o.valor, src.grupo ? gIds : [p.id]); if (o.cheio) o.cheio.pix = await ef(src.ref + 'T', o.cheio.valor, src.grupo ? gIds : [p.id]); }));
+          pixF.efi = !falhou; if (falhou) pixF.efiErro = true; if (mudou) await S.setJSON('pedidos', db).catch(() => {}); }
       }
       return json({ ok: true, falta: pixF, id: p.id, status: p.status, nome: String(d.nome || '').split(' ')[0], assentos: d.assentos || '', van: VANS[vanDe(d.van)].nome, emb: d.emb || '', viagem: d.viagem || '', total: d.total || '', sinal: d.sinal || '', pago: d.pago || '', restante: d.restante || '', pessoas: d.pessoas || '', cidade: d.cidade || '', acomp: d.acomp || '', em: p.em, /* 30/12: página Minha reserva */ ent: await (async () => { try { const A = (await S.get('antecipadas', { type: 'json' }).catch(() => null)) || { lista: [] }; const t8 = String(d.tel || '').replace(/\D/g, '').slice(-8); return paxEntrada(A, p, vanDe(d.van), (tl) => t8.length === 8 && String(tl || '').replace(/\D/g, '').slice(-8) === t8); } catch (e) { return null; } })(), dataV: VANS[vanDe(d.van)].data || '', lagoa: /lagoa/i.test(VANS[vanDe(d.van)].nome), exec: !!(VANS[vanDe(d.van)].vip || /executiva/i.test(VANS[vanDe(d.van)].nome)), faltaN: faltaDe(p), totalN: numBR(d.total), fotoBonus: fotoBonus(p), pagoN: Math.round(Math.max(0, numBR(d.total) - faltaDe(p)) * 100) / 100, fx: d.extras || '', cupom: d.cupom || '' });
     }
@@ -331,6 +337,7 @@ export default async (req) => {
         else { const c = await cobGT(achou.grupo || [dono.id], achou.valor, 'Gusthavo Tour ' + dono.id, { parte: k }); efi = { txid: c.txid, payload: c.payload, valor: achou.valor, em: Date.now() }; ce[k] = efi; Object.keys(ce).forEach((x) => { if (Date.now() - ce[x].em > 6 * 3600000) delete ce[x]; }); await S.setJSON('pedidos', db); }
       } catch (e) { efi = null; }
       if (efi) achou = Object.assign({}, achou, { pix: efi.payload, txid: efi.txid });
+      else return json({ erro: 'Não consegui gerar o Pix agora. Espere alguns segundos e toque em tentar de novo.', efiErro: true }, 503); // 01/01: nunca mais Nubank
       return json({ ok: true, id: dono.id, data: VANS[vanDe(d.van)].data || '18/12', viagem: d.viagem || '', nome: String(d.nome || '').split(' ')[0], valor: achou.valor, pix: achou.pix, cartao: achou.cartao || '', assentos: achou.grupo ? (achou.assentos || d.assentos || '') : (d.assentos || ''), qtd: achou.qtd || 0, bruto: achou.bruto || 0, desc: achou.desc || 0, bonus: achou.bonus || '', rot: achou.rot || '', totG: achou.totG || 0, pagoG: achou.pagoG || 0, grupo: achou.grupo ? achou.grupo.length : 0, txid: achou.txid || '', efi: !!achou.txid, recebedor: achou.txid ? 'Gusthavo Tour (Efí)' : 'Gusthavo Tour (Nubank)' });
     }
     if (!u.searchParams.get('admin')) return json({ ok: true });
@@ -409,8 +416,9 @@ export default async (req) => {
     await S.setJSON('antecipadas', A);
     if (!novos.length) return json({ ok: true, jaPago: true, nomes: ja.map((x) => x.nome), dia });
     const valor = novos.length * ANT_VALOR;
-    let pix = brcode(valor, grp, PIX_GT), txid = '', efi = false;
-    try { const c = await cobANT(novos.map((x) => x.id), valor, 'Entrada Poço Azul ' + dia + ' · ' + grp); pix = c.payload; txid = c.txid; efi = true; } catch (e) { console.error('Efí entrada:', e && e.message); }
+    let pix = '', txid = '', efi = false, er0;
+    for (let t = 0; t < 3 && !efi; t++) { try { const c = await cobANT(novos.map((x) => x.id), valor, 'Entrada Poço Azul ' + dia + ' · ' + grp); pix = c.payload; txid = c.txid; efi = true; } catch (e) { er0 = e; await new Promise((r) => setTimeout(r, t ? 1600 : 700)); } }
+    if (!efi) { console.error('Efí entrada:', er0 && er0.message); return json({ erro: 'Não consegui gerar o Pix agora. Espere alguns segundos e toque de novo.', efiErro: true }, 503); } // 01/01: entrada só pela Efí
     return json({ ok: true, grp, ids: novos.map((x) => x.id), nomes: novos.map((x) => x.nome), jaPagos: ja.map((x) => x.nome), qtd: novos.length, valor, dia, pix, txid, efi, reserva, poltrona: pol || assRes, id: novos[0].id, nome: novos[0].nome, status: 'pendente' });
   }
   if (b.acao === 'fotoPedido' || b.acao === 'fotoStatus') {
@@ -574,8 +582,8 @@ export default async (req) => {
     const valor = Math.round(numBR(b.valor) * 100) / 100;
     if (!(valor >= 1)) return json({ erro: 'Coloque o valor do link.' }, 400);
     const k = Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-4);
-    let pix = brcode(valor, p.id + 'P' + ((p.links || []).length + 2), PIX_GT), efi = false;
-    try { const c = await cobGT([p.id], valor, 'Gusthavo Tour ' + p.id, { parte: k }); pix = c.payload; efi = true; p.efiK = Object.assign(p.efiK || {}, { [k]: { txid: c.txid, payload: c.payload, valor, em: Date.now() } }); } catch (e) {} // 29/12: Pix automático da Efí
+    let pix = '', efi = false;
+    try { const c = await cobGT([p.id], valor, 'Gusthavo Tour ' + p.id, { parte: k }); pix = c.payload; efi = true; p.efiK = Object.assign(p.efiK || {}, { [k]: { txid: c.txid, payload: c.payload, valor, em: Date.now() } }); } catch (e) { return json({ erro: 'A Efí não respondeu agora. Tente de novo em alguns segundos.' }, 503); } // 01/01: só Efí // 29/12: Pix automático da Efí
     const cartao = /^https:\/\/[^\s<>"]+$/.test(String(b.cartao || '').trim()) ? String(b.cartao).trim().slice(0, 300) : '';
     p.links = (p.links || []).concat([{ k, valor, pix, cartao, em: new Date().toISOString() }]).slice(-10);
     await S.setJSON('pedidos', db);
@@ -593,8 +601,8 @@ export default async (req) => {
     ps.forEach((p, i) => { const d = p.dados = p.dados || {}; d.finId = pf.id; d.telFin = df.tel || ''; d.nomeFin = df.nome || '';
       if (!b.fixo && desc > 0 && F > 0) { const c = i === ps.length - 1 ? resto : Math.round(desc * 100 * fal[i] / F); resto -= c; if (!d.totalOrig) d.totalOrig = d.total || ''; d.descVinc = brl(numBR(d.descVinc) + c / 100); d.total = brl(Math.max(0, numBR(d.total) - c / 100)); const rr = Math.max(0, numBR(d.total) - (numBR(d.pago) || 0)); if (d.restante) d.restante = rr > 0 ? brl(rr) : ''; } });
     const k = Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-4);
-    let pix = brcode(valor, pf.id + 'G' + ((pf.links || []).length + 2), PIX_GT);
-    try { const c = await cobGT(ps.map((x) => x.id), valor, 'Gusthavo Tour ' + pf.id, { parte: k }); pix = c.payload; pf.efiK = Object.assign(pf.efiK || {}, { [k]: { txid: c.txid, payload: c.payload, valor, em: Date.now() } }); } catch (e) {}
+    let pix = '';
+    try { const c = await cobGT(ps.map((x) => x.id), valor, 'Gusthavo Tour ' + pf.id, { parte: k }); pix = c.payload; pf.efiK = Object.assign(pf.efiK || {}, { [k]: { txid: c.txid, payload: c.payload, valor, em: Date.now() } }); } catch (e) { return json({ erro: 'A Efí não respondeu agora. Tente de novo em alguns segundos.' }, 503); } // 01/01: só Efí
     const qtd = ps.reduce((a2, p) => a2 + Math.max(1, nums(p.dados && p.dados.assentos, vanDe(p.dados && p.dados.van)).length || Number(p.dados && p.dados.pessoas) || 1), 0);
     const assentos = String(b.assentos || '').replace(/[<>"]/g, '').slice(0, 200);
     pf.links = (pf.links || []).concat([{ k, valor, pix, cartao: '', em: new Date().toISOString(), grupo: ps.map((p) => p.id), qtd: Number(b.qtd) || qtd, assentos, bruto: bruto || valor, desc, bonus: String(b.bonus || '').replace(/[<>]/g, '').trim().slice(0, 80), rot: String(b.rot || '').replace(/[<>]/g, '').slice(0, 60), totG: Math.round(numBR(b.totG) * 100) / 100 || 0, pagoG: Math.round(numBR(b.pagoG) * 100) / 100 || 0 }]).slice(-10);
@@ -638,8 +646,8 @@ export default async (req) => {
   if (dados.ck) {
     const ja = db.lista.find((x) => x.status === 'novo' && x.dados && x.dados.ck === dados.ck && Date.now() - new Date(x.em).getTime() < 3600000);
     if (ja) {
-      const v0 = Math.round(numBR(String(ja.dados.sinal || '').replace(/\(.*\)/, '')) * 100) / 100; let ex0 = v0 >= 1 ? { valor: v0, pix: brcode(v0, ja.id, PIX_GT) } : {};
-      if (ex0.pix) { try { const c = await cobGT([ja.id], v0, 'Gusthavo Tour ' + ja.id, { parte: 'reserva' }); ex0 = { valor: v0, pix: c.payload, txid: c.txid, efi: true }; } catch (e) {} }
+      const v0 = Math.round(numBR(String(ja.dados.sinal || '').replace(/\(.*\)/, '')) * 100) / 100; let ex0 = {};
+      if (v0 >= 1) { ex0 = { valor: v0, efiErro: true }; try { const c = await cobGT([ja.id], v0, 'Gusthavo Tour ' + ja.id, { parte: 'reserva' }); ex0 = { valor: v0, pix: c.payload, txid: c.txid, efi: true }; } catch (e) {} } // 01/01: só Efí
       return json({ ok: true, protocolo: ja.id, ocupados: ocupados(db, vanDe(ja.dados.van), false, true), repetido: true, ...ex0 });
     }
   }
@@ -659,8 +667,8 @@ export default async (req) => {
   await S.setJSON('pedidos', db);
   // 27/12: o site já mostra o Pix da reserva (valor da 1ª parcela ou do total que o cliente escolheu)
   const vPix = Math.round(numBR(String(dados.sinal || '').replace(/\(.*\)/, '')) * 100) / 100;
-  let extra = vPix >= 1 && vPix <= 20000 ? { valor: vPix, pix: brcode(vPix, id, PIX_GT) } : {};
-  if (extra.pix) { try { const c = await cobGT([id], vPix, 'Gusthavo Tour ' + id, { parte: 'reserva' }); extra = { valor: vPix, pix: c.payload, txid: c.txid, efi: true }; const p0 = db.lista.find((x) => x.id === id); if (p0) { p0.dados.efiTx = c.txid; await S.setJSON('pedidos', db); } } catch (e) { console.error('gtour efi:', e && e.message); } }
+  let extra = vPix >= 1 && vPix <= 20000 ? { valor: vPix, pix: 'x' } : {}; // 01/01: só Pix da Efí (sem Nubank)
+  if (extra.pix) { extra = { valor: vPix, efiErro: true }; try { const c = await cobGT([id], vPix, 'Gusthavo Tour ' + id, { parte: 'reserva' }); extra = { valor: vPix, pix: c.payload, txid: c.txid, efi: true }; const p0 = db.lista.find((x) => x.id === id); if (p0) { p0.dados.efiTx = c.txid; await S.setJSON('pedidos', db); } } catch (e) { console.error('gtour efi:', e && e.message); } }
   { const pN = db.lista.find((x) => x.id === id); if (pN) await avisoGTbg('🆕 NOVA RESERVA pelo site (aguardando o Pix)', pN, extra.valor ? '💵 Pix gerado: ' + brl(extra.valor) : ''); }
   return json({ ok: true, protocolo: id, ocupados: ocupados(db, van, false, true), ...extra });
 };

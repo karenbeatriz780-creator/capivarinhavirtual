@@ -8,9 +8,16 @@ const brl = (v) => 'R$ ' + Number(v || 0).toLocaleString('pt-BR', { minimumFract
 const nums = (s) => String(s || '').split(/[^0-9]+/).filter(Boolean).map(Number);
 const recebido = (p) => { const d = p.dados || {}; if (String(d.pago == null ? '' : d.pago).trim() !== '') return numBR(d.pago); if (!OK.includes(p.status)) return 0; const t = numBR(d.total); return numBR(String(d.sinal || '').replace(/\(.*\)/, '')) || t / 2; };
 
+// 01/01 (Gusthavo): TUDO pela Efí. Tenta 3 vezes antes de desistir; se mesmo assim falhar, avisa no WhatsApp dele (o site não cai mais no Pix do Nubank).
 export async function cobGT(ids, valor, desc, extra) {
-  const r = await cobrancaEfi('GT:' + ids[0], valor, desc, Object.assign({ gt: ids }, extra || {}));
-  return r; // { payload, txid }
+  let err;
+  for (let t = 0; t < 3; t++) {
+    try { const r = await cobrancaEfi('GT:' + ids[0], valor, desc, Object.assign({ gt: ids }, extra || {})); if (r && r.payload) return r; err = new Error('Efí sem payload'); } catch (e) { err = e; }
+    await new Promise((r) => setTimeout(r, t === 0 ? 700 : 1600));
+  }
+  console.error('gtour efi falhou 3x:', ids.join(','), valor, err && err.message);
+  try { const { enviarTexto } = await import('./_zap.mjs'); const txt = '⚠️ Gusthavo Tour · a Efí não gerou o Pix (3 tentativas)\n🔖 ' + ids.join(', ') + ' · ' + brl(valor) + '\nO cliente viu "tente de novo" (não foi para o Nubank). Se ele chamar, gere o link no painel.\nErro: ' + String((err && err.message) || '').slice(0, 160); await Promise.race([Promise.all(['5591988039960', '5594991156831'].map((n) => enviarTexto(n, txt))), new Promise((r) => setTimeout(r, 4000))]); } catch (e) {}
+  throw err || new Error('Efí indisponível');
 }
 
 
