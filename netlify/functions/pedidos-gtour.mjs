@@ -67,6 +67,8 @@ const mapaDe = (db, van) => { // dono de cada poltrona = o mesmo que aparece no 
 const cupomOk = (c) => { const m = String(c || '').toUpperCase().replace(/\s+/g, '').match(/^GUST(?:H)?AVO([1-9]\d?|100)$/); return m ? 'GUSTHAVO' + m[1] : ''; }; // 29/12: GUSTHAVO1 … GUSTHAVO100, cada um vale uma vez
 const cupomUsado = (db, c, menos, tel) => { const t = String(tel || '').replace(/\D/g, '').slice(-8); return db.lista.some((p) => p.id !== menos && (OK.includes(p.status) || (segura(p) && !(t.length === 8 && String((p.dados || {}).tel || '').replace(/\D/g, '').slice(-8) === t))) && String((p.dados || {}).cupom || '') === c); }; // 31/12: pedido que gerou Pix e não pagou (vencido) não queima o cupom
 // 02/01 (Gusthavo): vans excluídas (o painel exclui só se estiver vazia) e limite de vagas saindo de Canaã (vai de van até Parauapebas e faz o traslado)
+// 02/01 (Gusthavo): veículos extras criados no painel ("➕ adicionar micro/van" = duplica o modelo, vazio)
+const vx = (db) => { ((db && db.vansExtra) || []).forEach((e) => { if (!VANS[e.id] && VANS[e.base]) VANS[e.id] = { total: VANS[e.base].total, fixos: [], nome: e.nome, data: e.data, base: e.base }; }); return db; };
 const vOff = (db) => new Set(['14'].concat((db && db.vansOff) || []));
 const CANAA_MAX = { '08/01': 18 };
 const ehCanaa = (d) => /^cana/i.test(String((d && (d.cidade || d.emb)) || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim());
@@ -82,7 +84,7 @@ const ocupados = (db, van, semBloq, comNovos) => {
 const EXEC_CORTE = Date.UTC(2026, 11, 30, 20, 0);
 export function fotoBonus(p) { const d = (p && p.dados) || {}; if (d.bonusFoto) return true; if (vanDe(d.van) !== '16') return false; return new Date(p.em).getTime() < EXEC_CORTE || /^cana/i.test(String(d.cidade || d.emb || '')); }
 // 30/12 (Gusthavo): lotação por viagem — pessoas reservadas, restantes, % e por cidade de embarque
-export function lotacaoGT(db) {
+export function lotacaoGT(db) { vx(db);
   const por = {};
   Object.keys(VANS).forEach((v) => {
     const dt = VANS[v].data; if (!dt) return; if (vOff(db).has(v) && !db.lista.some((p) => daVan(p, v) && OK.includes(p.status))) return; // 02/01: van excluída não conta
@@ -111,7 +113,7 @@ export function textoLotacao(db, so) {
 export function compraEm(p) { const d = p.dados || {}; const t = Date.parse(d.confirmadoPix || d.confirmadoEm || p.em || ''); return isNaN(t) ? 0 : t; }
 // 01/01 (Gusthavo): cobranças programadas — reservas no cartão/dinheiro (ou com data pra cobrar) que ainda têm valor em aberto
 export function dtCob(ddmm, agora) { const m = String(ddmm || '').match(/(\d{1,2})\/(\d{1,2})/); if (!m) return 0; const h = new Date((agora || Date.now()) - 3 * 3600e3); let y = h.getUTCFullYear(); const mm = +m[2]; if (mm <= 6 && h.getUTCMonth() + 1 >= 8) y++; if (mm >= 8 && h.getUTCMonth() + 1 <= 3) y--; return Date.UTC(y, mm - 1, +m[1]); }
-export function cobrancasGT(db, agora) {
+export function cobrancasGT(db, agora) { vx(db);
   const h = new Date((agora || Date.now()) - 3 * 3600e3), hoje = Date.UTC(h.getUTCFullYear(), h.getUTCMonth(), h.getUTCDate());
   return (db.lista || []).filter((p) => p.tipo === 'res' && p.status !== 'cancelado' && p.status !== 'concluido').map((p) => {
     const d = p.dados || {}, forma = String(d.forma || ''), quando = dtCob(d.cobrarEm, agora);
@@ -131,7 +133,7 @@ export function textoCobrancas(db, agora, so) {
   if (pr.length && !so) t += '🗓️ PRÓXIMAS\n' + pr.map((c) => linha(c) + (c.cobrarEm ? ' · dia ' + c.cobrarEm : '')).join('\n') + '\n\n';
   return t.trim() + '\n\nTotal a receber: ' + R(L.reduce((a, c) => a + c.falta, 0));
 }
-export function textoResumoDia(db, desde, ate) {
+export function textoResumoDia(db, desde, ate) { vx(db);
   const NM = { '08/01': '🌊 Poço Azul · 08/01', '05/02': '🌊 Poço Azul · Carnaval 05/02', '07/02': '🌊 Poço Azul · Carnaval 07/02', '06/02': '🏕️ Lagoa do Japonês · Carnaval 06/02', '25/03': '🏕️ Lagoa do Japonês · Semana Santa 25/03' };
   const ORD = ['08/01', '05/02', '06/02', '07/02', '25/03'];
   let tc = 0, tp = 0, pend = 0; const blocos = [];
@@ -168,7 +170,7 @@ return { dE, pax }; };
 export default async (req) => {
   const S = getStore({ name: 'gtour', consistency: 'strong' }), u = new URL(req.url); // strong: sem isso, logo depois de salvar o painel lia a versão antiga (a troca parecia não acontecer)
   const senha = (process.env.ADMIN_SENHA || '').trim(), adm = senha && (req.headers.get('x-admin-key') || '') === senha;
-  const db = (await S.get('pedidos', { type: 'json' }).catch(() => null)) || { seq: 1000, lista: [] };
+  const db = vx((await S.get('pedidos', { type: 'json' }).catch(() => null)) || { seq: 1000, lista: [] });
   if (!db.mig2412b) { // 24/12 (pedido do Gusthavo): van 5 virou de 20 → cada grupo na mesma posição física; o trio da 2ª fileira vai para a 1ª fileira de 3 e o casal da 1ª vai para trás
     const M = { 1: 1, 2: 2, 3: 6, 4: 7, 5: 10, 6: 3, 7: 4, 8: 5, 9: 8, 10: 9, 11: 12, 12: 17, 13: 18, 14: 19, 15: 20 };
     const mapa = (L) => (Array.isArray(L) ? L.map((n) => M[n] || n) : L);
@@ -233,7 +235,7 @@ export default async (req) => {
   }
   if (req.method === 'GET') {
     const van = vanDe(u.searchParams.get('van'));
-    if (u.searchParams.get('cfg')) return json({ ok: true, off: [...vOff(db)], canaa: canaaInfo(db) }); // 02/01
+    if (u.searchParams.get('cfg')) return json({ ok: true, off: [...vOff(db)], canaa: canaaInfo(db), extra: (db.vansExtra || []).map((e) => ({ id: e.id, base: e.base, data: e.data, nome: e.nome, total: (VANS[e.base] || {}).total })), lot: lotacaoGT(db).map((x) => ({ data: x.data, cap: x.cap, livres: x.livres, mao: x.mao })) }); // 02/01
     if (u.searchParams.get('vans')) return json({ ok: true, vans: Object.keys(VANS).map((k) => ({ van: k, data: VANS[k].data, nome: VANS[k].nome, total: VANS[k].total, livres: VANS[k].total - ocupados(db, k, false, true).length })) });
     if (u.searchParams.get('assentos')) { // + primeiro nome de quem já tem a poltrona confirmada (o Gusthavo pediu para aparecer no mapa)
       const nomes = {}; fixosDe(db, van).concat(bloqDe(db, van)).forEach((n) => { nomes[n] = 'Organização'; });
@@ -550,6 +552,17 @@ export default async (req) => {
     p.dados = dados; p.status = 'confirmado'; p.veiculo = VANS[van].nome + ' · ' + quer.length + ' poltrona(s)';
     await S.setJSON('pedidos', db);
     return json({ ok: true, protocolo: p.id, status: p.status, dados });
+  }
+  if (b.acao === 'addVan') { // 02/01: duplica o modelo de um veículo (micro, van ou executiva) — novo, vazio, na mesma viagem
+    if (!adm) return json({ erro: 'Senha incorreta.' }, 401);
+    const bs = String(b.base || ''), B = VANS[bs]; if (!B || !B.data) return json({ erro: 'Modelo não encontrado.' }, 404);
+    const base = B.base || bs, M = VANS[base] || B, off = vOff(db);
+    const id = String(Math.max(...Object.keys(VANS).map(Number).filter((n) => n < 900)) + 1);
+    const tipo = base === '23' || /micro/i.test(M.nome) ? 'micro' : base === '16' || /execut/i.test(M.nome) ? 'exec' : 'van';
+    const mesmos = Object.keys(VANS).filter((v) => VANS[v].data === B.data && !off.has(v) && (tipo === 'micro' ? /micro/i.test(VANS[v].nome) : tipo === 'exec' ? /execut/i.test(VANS[v].nome) : !/micro|execut|cana/i.test(VANS[v].nome))).length;
+    const nome = (tipo === 'micro' ? 'Micro-ônibus ' + (mesmos + 1) + ' · ' + M.total + ' lugares' : tipo === 'exec' ? 'Van Executiva ' + (mesmos + 1) + ' · ' + M.total + ' lugares' : 'Van ' + (mesmos + 1) + ' · ' + M.total + ' lugares') + ' · ' + B.data;
+    db.vansExtra = (db.vansExtra || []).concat([{ id, base, data: B.data, nome, em: Date.now() }]); vx(db);
+    await S.setJSON('pedidos', db); return json({ ok: true, id, nome, off: [...vOff(db)] });
   }
   if (b.acao === 'excluirVan' || b.acao === 'restaurarVan') { // 02/01: excluir van só se estiver totalmente vazia (dupla confirmação no painel)
     if (!adm) return json({ erro: 'Senha incorreta.' }, 401);
