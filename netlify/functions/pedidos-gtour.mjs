@@ -66,6 +66,12 @@ const mapaDe = (db, van) => { // dono de cada poltrona = o mesmo que aparece no 
 };
 const cupomOk = (c) => { const m = String(c || '').toUpperCase().replace(/\s+/g, '').match(/^GUST(?:H)?AVO([1-9]\d?|100)$/); return m ? 'GUSTHAVO' + m[1] : ''; }; // 29/12: GUSTHAVO1 … GUSTHAVO100, cada um vale uma vez
 const cupomUsado = (db, c, menos, tel) => { const t = String(tel || '').replace(/\D/g, '').slice(-8); return db.lista.some((p) => p.id !== menos && (OK.includes(p.status) || (segura(p) && !(t.length === 8 && String((p.dados || {}).tel || '').replace(/\D/g, '').slice(-8) === t))) && String((p.dados || {}).cupom || '') === c); }; // 31/12: pedido que gerou Pix e não pagou (vencido) não queima o cupom
+// 02/01 (Gusthavo): vans excluídas (o painel exclui só se estiver vazia) e limite de vagas saindo de Canaã (vai de van até Parauapebas e faz o traslado)
+const vOff = (db) => new Set(['14'].concat((db && db.vansOff) || []));
+const CANAA_MAX = { '08/01': 18 };
+const ehCanaa = (d) => /^cana/i.test(String((d && (d.cidade || d.emb)) || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim());
+const canaaUsadas = (db, dt) => db.lista.reduce((a, p) => { const d = p.dados || {}, v = vanDe(d.van); if (!VANS[v] || VANS[v].data !== dt || !ehCanaa(d) || !(OK.includes(p.status) || segura(p))) return a; return a + (nums(d.assentos, v).length || Number(d.pessoas) || 1); }, 0);
+const canaaInfo = (db) => { const o = {}; Object.keys(CANAA_MAX).forEach((dt) => { const u = canaaUsadas(db, dt); o[dt] = { max: CANAA_MAX[dt], usadas: u, restam: Math.max(0, CANAA_MAX[dt] - u) }; }); return o; };
 const segura = (p) => p.status === 'novo' && (Date.now() - new Date(p.em).getTime() < 2 * 3600000 || (p.dados && (p.dados.jaPagou || (p.dados.pagosEfi || []).length))); // 29/12: pedido do site segura a poltrona por 2 h
 const ocupados = (db, van, semBloq, comNovos) => {
   const o = new Set(fixosDe(db, van).concat(semBloq ? [] : bloqDe(db, van)));
@@ -79,7 +85,7 @@ export function fotoBonus(p) { const d = (p && p.dados) || {}; if (d.bonusFoto) 
 export function lotacaoGT(db) {
   const por = {};
   Object.keys(VANS).forEach((v) => {
-    const dt = VANS[v].data; if (!dt) return;
+    const dt = VANS[v].data; if (!dt) return; if (vOff(db).has(v) && !db.lista.some((p) => daVan(p, v) && OK.includes(p.status))) return; // 02/01: van excluída não conta
     const x = por[dt] = por[dt] || { data: dt, lagoa: /lagoa/i.test(VANS[v].nome), cap: 0, conf: 0, mao: 0, pend: 0, livres: 0, cid: {}, vans: 0 };
     const fx = fixosDe(db, v), bq = bloqDe(db, v).filter((n) => !fx.includes(n));
     x.vans++; x.cap += VANS[v].total - fx.length; x.mao += bq.length;
@@ -227,6 +233,7 @@ export default async (req) => {
   }
   if (req.method === 'GET') {
     const van = vanDe(u.searchParams.get('van'));
+    if (u.searchParams.get('cfg')) return json({ ok: true, off: [...vOff(db)], canaa: canaaInfo(db) }); // 02/01
     if (u.searchParams.get('vans')) return json({ ok: true, vans: Object.keys(VANS).map((k) => ({ van: k, data: VANS[k].data, nome: VANS[k].nome, total: VANS[k].total, livres: VANS[k].total - ocupados(db, k, false, true).length })) });
     if (u.searchParams.get('assentos')) { // + primeiro nome de quem já tem a poltrona confirmada (o Gusthavo pediu para aparecer no mapa)
       const nomes = {}; fixosDe(db, van).concat(bloqDe(db, van)).forEach((n) => { nomes[n] = 'Organização'; });
@@ -544,6 +551,18 @@ export default async (req) => {
     await S.setJSON('pedidos', db);
     return json({ ok: true, protocolo: p.id, status: p.status, dados });
   }
+  if (b.acao === 'excluirVan' || b.acao === 'restaurarVan') { // 02/01: excluir van só se estiver totalmente vazia (dupla confirmação no painel)
+    if (!adm) return json({ erro: 'Senha incorreta.' }, 401);
+    const v = String(b.van || ''); if (!VANS[v]) return json({ erro: 'Van não encontrada.' }, 404);
+    db.vansOff = (db.vansOff || []).filter((x) => x !== v);
+    if (b.acao === 'excluirVan') {
+      if (b.conf !== 'EXCLUIR') return json({ erro: 'Confirmação inválida.' }, 400);
+      const tem = db.lista.filter((p) => daVan(p, v) && p.status !== 'cancelado'), fx = fixosDe(db, v), bq = bloqDe(db, v).filter((n) => !fx.includes(n));
+      if (tem.length || bq.length) return json({ erro: 'Não excluí: essa van ainda tem ' + (tem.length ? tem.length + (tem.length > 1 ? ' reservas/pedidos' : ' reserva/pedido') + ' (' + tem.map((p) => p.id).slice(0, 6).join(', ') + ')' : '') + (tem.length && bq.length ? ' e ' : '') + (bq.length ? bq.length + ' poltrona(s) marcada(s) à mão' : '') + '. Tire todo mundo antes.' }, 409);
+      db.vansOff.push(v);
+    } else if (v === '14') return json({ erro: 'Essa van já foi retirada de vez.' }, 400);
+    await S.setJSON('pedidos', db); return json({ ok: true, off: [...vOff(db)] });
+  }
   if (b.acao === 'criar') {
     if (!adm) return json({ erro: 'Senha incorreta.' }, 401);
     const dados = {}; Object.entries(b.dados || {}).slice(0, 20).forEach(([k, v]) => { dados[limpa(k, 20)] = limpa(v, 300); });
@@ -654,6 +673,8 @@ export default async (req) => {
   if (dados.cupom) { const c = cupomOk(dados.cupom); if (!c) return json({ erro: 'Cupom inválido. Tire o cupom ou confira o código.' }, 400); if (cupomUsado(db, c, null, dados.tel)) return json({ erro: 'O cupom ' + c + ' já foi usado. Tire o cupom para continuar.' }, 409); dados.cupom = c; }
   const van = vanDe(dados.van); dados.van = van;
   const quer = [...new Set(nums(dados.assentos, van))];
+  if (vOff(db).has(van)) return json({ erro: 'Essa van não está mais disponível nesta viagem. Escolha outro veículo.' }, 409); // 02/01
+  { const dt0 = VANS[van] && VANS[van].data, mx = CANAA_MAX[dt0]; if (mx && ehCanaa(dados)) { const rs = mx - canaaUsadas(db, dt0); if ((quer.length || 1) > rs) return json({ erro: rs > 0 ? 'Saindo de Canaã dos Carajás só restam ' + rs + (rs === 1 ? ' vaga' : ' vagas') + ' nesta viagem.' : 'As vagas saindo de Canaã dos Carajás acabaram para esta viagem. Fale com a gente no WhatsApp.', canaa: canaaInfo(db) }, 409); } }
   if (dados.assentos !== undefined) {
     if (!quer.length) return json({ erro: 'Escolha pelo menos uma poltrona.' }, 400);
     const ja = ocupados(db, van, false, true), conflito = quer.filter((n) => ja.includes(n));
